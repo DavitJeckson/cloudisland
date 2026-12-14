@@ -61,11 +61,11 @@ for (const [i, line] of prompts.entries()) {
 }
 console.log('PASS', schoolUnits.length, 'unit structures,', art.length, 'art links,', prompts.length, 'audio keys and headers');
 
-// The root page and dist/ must work as a self-contained, relocatable release.
-const page = read('index.html').toString();
-assert.ok(page.includes('href="./dist/game.css"') && page.includes('src="./dist/game.js"'));
+// The contents of dist/ must work as a self-contained, relocatable release.
+const page = read('dist/index.html').toString();
+assert.ok(page.includes('href="./game.css"') && page.includes('src="./game.js"'));
 assert.doesNotMatch(page, /<style|<script>|data:|base64|\.\.\//i);
-assert.ok(!fs.existsSync(path.join(root, 'dist/index.html')));
+assert.ok(!fs.existsSync(path.join(root, 'index.html')));
 const script = read('dist/game.js').toString();
 assert.doesNotMatch(script, /data:(?:image\/webp|audio\/mpeg)|base64,[A-Za-z0-9+/]{100}|radioSwitch|toggleSong/);
 const media = [
@@ -74,7 +74,7 @@ const media = [
   ...songs.map(({file})=>'music/'+file)
 ];
 for (const asset of media) {
-  assert.ok(script.includes('"./dist/'+asset+'"'), 'Missing URL '+asset);
+  assert.ok(script.includes('"./'+asset+'"'), 'Missing URL '+asset);
   assert.ok(read('dist/'+asset).equals(read('assets/'+asset)), 'Copy mismatch '+asset);
 }
 console.log('PASS root page, external JS, CSS and', media.length, 'published media files');
@@ -82,12 +82,12 @@ console.log('PASS root page, external JS, CSS and', media.length, 'published med
 // Check the preview handler in memory, without opening a network port.
 const preview = require('../scripts/dev.cjs');
 for (const [method, url, expected, mime] of [
-  ['GET', '/', 200, 'text/html'], ['GET', '/dist/game.js?v=1', 200, 'text/javascript'],
-  ['GET', '/dist/game.css', 200, 'text/css'], ['GET', '/dist/art/atlas.webp', 200, 'image/webp'],
-  ['HEAD', '/dist/music/jump.mp3', 200, 'audio/mpeg'],
-  ['GET', '/dist/audio/'+prompts.indexOf('Good morning.')+'.mp3', 200, 'audio/mpeg'],
+  ['GET', '/', 200, 'text/html'], ['GET', '/game.js?v=1', 200, 'text/javascript'],
+  ['GET', '/game.css', 200, 'text/css'], ['GET', '/art/atlas.webp', 200, 'image/webp'],
+  ['HEAD', '/music/jump.mp3', 200, 'audio/mpeg'],
+  ['GET', '/audio/'+prompts.indexOf('Good morning.')+'.mp3', 200, 'audio/mpeg'],
   ['GET', '/.env', 404], ['GET', '/../src/js/main.js', 404], ['GET', '/dist/../src/js/main.js', 404],
-  ['GET', '/dist/music/missing.mp3', 404], ['GET', '/dist/index.html', 404], ['POST', '/', 404]
+  ['GET', '/music/missing.mp3', 404], ['GET', '/dist/index.html', 404], ['POST', '/', 404]
 ]) {
   let done = false;
   const file = url==='/'?'index.html':url.slice(1).split('?')[0];
@@ -99,7 +99,7 @@ for (const [method, url, expected, mime] of [
       return this;
     },
     end(body) {
-      if (expected === 200 && method === 'GET') assert.ok(body.equals(read(file)));
+      if (expected === 200 && method === 'GET') assert.ok(body.equals(read('dist/'+file)));
       else assert.equal(body, undefined);
       done = true;
     }

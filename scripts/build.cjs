@@ -23,7 +23,7 @@ function publishAsset(file) {
   if (!fs.existsSync(target) || !content.equals(fs.readFileSync(target))) {
     fs.writeFileSync(target, content);
   }
-  return './dist/' + file;
+  return './' + file;
 }
 
 function build() {
@@ -56,8 +56,8 @@ function build() {
   new vm.Script(script, { filename: 'dist/game.js', displayErrors: false });
   fs.writeFileSync(path.join(root, 'dist/game.js'), script);
   fs.writeFileSync(path.join(root, 'dist/game.css'), styles);
-  fs.copyFileSync(path.join(root, 'src/template.html'), path.join(root, 'index.html'));
-  console.log('index.html + dist/', art.length, 'images,', include.size, 'speech clips and', songs.length, 'songs');
+  fs.copyFileSync(path.join(root, 'src/template.html'), path.join(root, 'dist/index.html'));
+  console.log('dist/index.html', art.length, 'images,', include.size, 'speech clips and', songs.length, 'songs');
 }
 module.exports = { build, root };
 if (require.main === module) build();

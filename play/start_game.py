@@ -7,11 +7,11 @@ import re
 import threading
 import webbrowser
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "dist"
 PAGE = (ROOT / "index.html").read_bytes().replace(
     b"<head>", b'<head><meta name="cloud-bridge" content="local-v2">', 1
 )
-STATIC = re.compile(r"/dist/(?:game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+\.mp3|music/[\w-]+\.mp3)", re.ASCII)
+STATIC = re.compile(r"/(?:game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+\.mp3|music/[\w-]+\.mp3)", re.ASCII)
 MIME = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".webp": "image/webp", ".mp3": "audio/mpeg"}
 HOSTS = {"cn": "dashscope.aliyuncs.com", "sg": "dashscope-intl.aliyuncs.com"}

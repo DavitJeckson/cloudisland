@@ -2,7 +2,7 @@
 
 ## 从地图进入课程
 
-项目使用原生 HTML、CSS 和 JavaScript。`scripts/build.cjs` 将模块按清单拼接成一段经典脚本，最后由 `settings.js` 调用 `init()`。通过 `npm test` 从 `src/template.html` 生成根目录 `index.html`，同时更新 `dist/game.js`、`dist/game.css` 和 `dist/` 下的媒体文件。页面使用相对路径，可直接打开或在子目录部署。只修改源码。
+项目使用原生 HTML、CSS 和 JavaScript。`scripts/build.cjs` 将模块按清单拼接成一段经典脚本，最后由 `settings.js` 调用 `init()`。通过 `npm test` 从 `src/template.html` 生成 `dist/index.html`，同时更新 `dist/game.js`、`dist/game.css` 和 `dist/` 下的媒体文件。页面使用相对路径，可直接打开或在子目录部署。只修改源码。
 
 - `curriculum.js` 定义 12 个单元，原顺序及 ID 保持不变，详见[课程对照表](GRADE-ONE.md)。`data.unit` 和 `sel` 现在都使用全年索引 0–11。地图和学习册显示 1–12。
 - `island.js` 的 `hosts` 按单元给出老师中英文名和地图百分比坐标。地图复用同一幅世界画，选课仅更新地标状态和下方面板。每个单元用各自的 `guideN`、`siteN` 进入动画、练习和对话屋。
@@ -32,7 +32,7 @@
 
 ## 素材制作
 
-先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 113 幅 WebP、345 条语音和 4 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`speechFiles`、`islandSongs` 保存相对于根目录入口的资源路径。
+先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 113 幅 WebP、345 条语音和 4 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
 
 | 素材 | 用途 |
 | --- | --- |
@@ -62,7 +62,7 @@
 
 ## 模型和验证
 
-`bailian.js` 负责地域、模型、请求、WAV 转码、语音合成结果和检测按钮。`play/start_game.py` 是可选的本机转发服务，从项目根目录读取页面并按限定路径提供 `dist/` 的资源。百炼识别检测需要通过 HTTP 读取课程音频样例。模型请求使用固定域名、路径和模型白名单，仅供本机使用。更换模型时同时核对前端和转发白名单、消息格式、返回值、声音 ID 与测试。联调使用虚构语句，避免采集真实儿童的声音和个人信息。
+`bailian.js` 负责地域、模型、请求、WAV 转码、语音合成结果和检测按钮。`play/start_game.py` 是可选的本机转发服务，从 dist 目录读取页面并按限定路径提供 `dist/` 的资源。百炼识别检测需要通过 HTTP 读取课程音频样例。模型请求使用固定域名、路径和模型白名单，仅供本机使用。更换模型时同时核对前端和转发白名单、消息格式、返回值、声音 ID 与测试。联调使用虚构语句，避免采集真实儿童的声音和个人信息。
 
 `tests/game.cjs` 和 `tests/school.cjs` 模拟两轮全年课程，覆盖两遍示范、旁白动作、九种游戏、回看、继续学习、导入和对话。`tests/bailian.cjs` 使用虚构凭据和模拟响应。`tests/resources.cjs` 检查教材内容、图像、语音和预览入口。`tests/relay_test.py` 使用模拟数据。
 

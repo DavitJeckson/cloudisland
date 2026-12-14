@@ -7,6 +7,6 @@ if %errorlevel%==0 (
   python start_game.py
 )
 if errorlevel 1 (
-  echo Please install Python 3.9 or later, or open ..\index.html directly.
+  echo Please install Python 3.9 or later, or open ..\dist\index.html directly.
   pause
 )

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = (ROOT / "index.html").as_uri()
+GAME = (ROOT / "dist/index.html").as_uri()
 sys.path.insert(0, str(ROOT / "play"))
 import start_game
 

@@ -4,7 +4,7 @@
 
 ## 直接试玩
 
-用桌面浏览器打开项目根目录的 [index.html](index.html)。请将 `dist/` 与 `index.html` 放在同一目录。课程、插画、示范音和音乐均可离线使用。麦克风、系统语音、浏览器识别与联网请求受设备和浏览器权限影响。
+用桌面浏览器打开[dist/index.html](dist/index.html)，保留完整的 `dist/` 目录。课程、插画、示范音和音乐均可离线使用。麦克风、系统语音、浏览器识别与联网请求受设备和浏览器权限影响。
 
 - [一年级课程对照表](docs/GRADE-ONE.md) 可查上下册的学习目标、练习和存档规则。
 - [原画与提示词](docs/ART-PROMPTS.md) 记录了新地图、老师、主角、场景和道具的制作来源。
@@ -43,7 +43,7 @@ npm run dev
 
 | 工作 | 命令 | 结果 |
 | --- | --- | --- |
-| 构建 | `npm run build` | 生成根目录 `index.html` 和配套的 `dist/` 目录 |
+| 构建 | `npm run build` | 生成 `dist/index.html` 和同目录的资源 |
 | 游戏与资源回归 | `npm test` | 重新构建，跑完两轮全年任务与动画讲解，检查对话、模型请求、资源和预览路由 |
 | 浏览器离线回归（可选） | `python -B tests/classroom_browser.py` | 构建后用 Python Playwright 与本机 Chrome 检查真实音频播放、两种屏幕尺寸、答错重试和刷新续学 |
 | 比对原版 | `npm run verify:baseline` | 只用于核对历史 v2 单文件版本的原始 SHA-256 |
@@ -55,19 +55,9 @@ Windows 也可使用 `py -3 -B tests/relay_test.py`。若只有 Node.js，可直
 
 ## 静态发布
 
-只需一起发布以下文件和目录，保留相对位置。入口可以放在站点根目录或子目录。无需部署源码、原始大图、测试和本机启动器。
+[在线试玩](https://davitjeckson.github.io/cloudisland/)。向 `main` 推送后，GitHub Actions 仅将 `dist/` 中的文件发布到 Pages。手动部署时也只需上传该目录的内容。公开仓库中的源码仍可在 GitHub 查看。
 
-```text
-index.html
-dist/
-  game.js
-  game.css
-  art/       游戏图
-  audio/     课堂语音
-  music/     地图音乐
-```
-
-构建会从 `src/template.html` 生成根目录入口。`dist/` 随源码提交。GitHub Pages 可从 `main` 分支的根目录发布。修改源码后运行 `npm test`，将更新的 `index.html` 和 `dist/` 一并提交。
+修改源码后运行 `npm test`，将更新后的 `dist/` 一并提交。入口由 `src/template.html` 生成。
 
 ## 百炼与隐私
 
