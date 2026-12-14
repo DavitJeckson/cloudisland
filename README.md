@@ -67,7 +67,7 @@ dist/
   music/     地图音乐
 ```
 
-构建会从 `src/template.html` 生成根目录入口。`dist/` 已列入 Git 忽略规则，从源码获取项目后先运行 `npm run build`。
+构建会从 `src/template.html` 生成根目录入口。`dist/` 随源码提交。GitHub Pages 可从 `main` 分支的根目录发布。修改源码后运行 `npm test`，将更新的 `index.html` 和 `dist/` 一并提交。
 
 ## 百炼与隐私
 
