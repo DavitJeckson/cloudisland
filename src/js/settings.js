@@ -1,0 +1,81 @@
+
+const providers={llm:['LLM · 对话屋','chat/completions','对话模型'],tts:['TTS · 英语朗读','audio/speech','语音合成模型'],asr:['ASR · 语音识别','audio/transcriptions','语音识别模型']};
+function readProgress(payload){
+  if(payload.app!=='CloudIsland-v1')throw Error();
+  if(!payload.year){
+    if(Array.isArray(payload.progress)&&payload.progress.length===6)return null;
+    throw Error();
+  }
+  const year=newYear();
+  for(const u of schoolUnits){
+    const value=payload.year[u.id],max={taught:u.parts.length,pos:u.steps.length,stars:3,finished:1e9};
+    for(const key in max){
+      const n=value[key];
+      if(!Number.isSafeInteger(n)||n<0||n>max[key])throw Error();
+      year[u.id][key]=n;
+    }
+  }
+  return year;
+}
+function settings(page=0){
+if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
+let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
+const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${round('close','close','取消')}</div>
+<div class="tabs">${['阿里云百炼','声音与练习','其他接口','学习记录'].map((x,i)=>button('tab:'+i,x,i===0?'active':'')).join('')}</div>
+<form id="prefs" autocomplete="off">
+<section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+<label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
+<label>英语示范声音<select name="voice"><option value="">优先使用内置示范音</option><option value="builtin" ${selected(data.voice==='builtin')}>内置课程示范音（离线）</option>${options}</select></label>
+<label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
+<p class="sub">启用自定义 ASR 后会优先用它识别语音。默认使用内置示范音，也可选系统语音。百炼开启时，中英文都使用百炼合成。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
+<section class="pane" hidden><p class="sub">高级设置。填写百炼 Key 后会优先使用百炼。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
+${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><label><input name="${k}On" type="checkbox"${checked(data[k].enabled)}>${name}</label></legend>
+<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model)}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
+<p class="sub">启用后，对话文字、英文朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
+<label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
+<section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
+<h3>一年级口语</h3>
+<div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>第 ${i+1} 单元</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
+<p class="sub">每单元三段小课堂，每完成一段得一星。导出文件包含 12 个单元的学习进度。</p>
+<div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></section>
+<div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
+</form>`,'prefs');
+setupAction('tab',page);$('#aliSecret').value=aliKey;
+function resetProbe(){stopProbe();$('[data-a="testAli"]').disabled=false;$$('.modelList small').forEach(el=>{el.textContent='待检测';el.className=''})}
+$('#aliSecret').oninput=resetProbe;$('#prefs').elements.aliArea.onchange=resetProbe;
+for(const k in providers)$('#prefs').elements[k+'Key'].value=keys[k];
+$('#prefs').onsubmit=e=>{e.preventDefault();saveSettings()};
+$('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
+if(file.size>100000)throw Error();
+const year=readProgress(JSON.parse(await file.text()));
+if(!year)toast('这份旧文件没有一年级单元记录，现有进度已保留。');
+else if(confirm('导入会替换当前学习进度，确定继续吗？')){data.year=year;save();map();toast('进度已恢复。')}
+}catch{toast('文件不符合本游戏的进度格式。')}e.target.value=''}
+}
+function saveSettings(){
+let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs={},any=false;
+const secret=val('aliKey');if(secret&&!validAliKey(secret)){setupAction('tab',0);return toast('请使用百炼按量付费 API Key。')}
+
+for(const k in providers){
+let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id');any||=enabled;
+if(enabled&&(!url||!model)){setupAction('tab',2);return toast('请填写 '+k.toUpperCase()+' 的完整地址和模型 ID。')}
+if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))||u.username||u.password||u.search||u.hash)throw Error()}catch{setupAction('tab',2);return toast('请使用无密码、无查询参数的 HTTPS 或本机地址。')}}
+configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
+}
+if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
+if(secret!==aliKey||aliArea!==val('aliArea'))readings.clear();aliKey=secret;aliArea=val('aliArea');data.aliArea=aliArea;
+for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
+for(const k in providers)keys[k]=val(k+'Key');
+Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
+micAllowed=false;save();closePop(false);
+if(scene==='map')map();else if(scene==='chat')renderChat();
+toast(aliActive()?'百炼已启用 · Key 仅在本页有效':'设置已保存')
+}
+function setupAction(k,i){if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
+if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',j===i))}
+if(k==='save')saveSettings();
+if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+if(k==='restore')$('#import').click()
+}
+init();

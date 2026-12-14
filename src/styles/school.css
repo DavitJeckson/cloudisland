@@ -1,0 +1,112 @@
+.schoolBook{width:min(54em,94vw)}
+.schoolBook h3{font-size:1em;margin:.9em 0 .45em;color:#207a90}
+.wordShelf{display:flex;align-items:stretch;gap:.52em}
+.schoolBook .row:last-child{margin-top:1em}
+.vocabBtn{white-space:normal;flex:1;min-width:0;padding:.52em;gap:.2em;font-size:.94em;overflow-wrap:anywhere}
+.cardArt{width:1.28em;height:1.28em;display:inline-block;object-fit:contain;vertical-align:middle}
+.vocabBtn em,.pairField em,.catchCards em{font-style:normal;font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif;font-size:1.55em}
+.vocabBtn small{display:block;font-size:.85em}
+/* A full window scene with the guide on the left and a game board on the right. */
+.schoolStage{--size:min(1.51vw,2.62vh);position:absolute;inset:0;font-size:var(--size);background:linear-gradient(180deg,#103f683d,transparent 34%,#14547718);display:grid;grid-template-rows:auto 1fr;gap:1em;padding:1.1em 2.2% 1.7em}
+.schoolStage header,.schoolHeading,.schoolTrail,.schoolTrail span,.schoolHeading>b,.steps,.schoolChoices,.catchCards,.schoolPrompt,.schoolTools,.trainSlots,.catchLine,.speakModel div,.schoolWon{display:flex;align-items:center;justify-content:center;gap:.6em}
+.schoolStage header,.schoolHeading{justify-content:space-between}
+.schoolTrail{background:#144b73e8;color:white;padding:.4em .5em .4em 1em;border:2px solid #fffd;border-radius:2em;font-size:.82em;box-shadow:0 4px 6px #10305633}
+.schoolTrail b{padding-right:.5em}
+.schoolTrail span{font-size:.94em;line-height:1.25;padding:.55em .95em;background:#fff2;gap:.34em;border-radius:2em}
+.schoolTrail .here{background:#ffde66;color:#703d07;box-shadow:inset 0 -3px #ffa539}
+.schoolTrail .done{background:#108a78}
+.schoolTrail .ic{width:1em;height:1em}
+.schoolPlay{width:min(93vw,153vh);margin:auto;display:grid;grid-template-columns:29% 68%;gap:3%;align-items:center;min-height:0}
+.schoolPlay aside{display:grid;justify-items:center;gap:1.7em;margin-top:1.5em}
+.schoolTip{background:white;position:relative;padding:.9em 1.2em 1em;border-radius:1.3em;line-height:1.57;border:3px solid #e1f5ff;box-shadow:0 .23em #6cbbd9,0 .55em 1em #1b547446}
+.schoolTip:after{content:"";position:absolute;background:white;left:42%;bottom:-.75em;width:1.6em;height:1.6em;transform:rotate(45deg);border-radius:.16em;box-shadow:.2em .2em #6cbbd9}
+.schoolTip b{display:block;font-size:1.12em;margin-bottom:.15em;color:#0d81ad}
+.schoolPlay .actor{width:92%}
+.schoolPlay .actor img{height:15em}
+.schoolPlay .actor span{font-size:.9em}
+#trophy:not(:empty){position:absolute;right:-5%;bottom:15%;border-radius:50%;background:#fff6c4;border:4px solid white;box-shadow:0 .08em #f4a22a,0 .16em .45em #7444274d;font-size:3em;width:1.8em;height:1.8em;display:grid;place-items:center;animation:pop .5s}
+.schoolCard{display:grid;grid-template-rows:auto 1fr auto;height:min(73vh,43vw);padding:1.1em 1.7em .7em;overflow:auto;scrollbar-width:thin;animation:appear .25s;isolation:isolate}
+.schoolHeading{border-bottom:2px dashed #efcf91;padding-bottom:.82em;color:#235887}
+.schoolHeading>b{font-size:1.16em;gap:.4em}
+.steps{flex:1;padding:0 1.2em;gap:.32em}
+.steps i{background:#e1ebee;border-radius:2em;flex:1;height:.55em}
+.steps .done{background:#28bf9c}
+.steps .now{background:#ffb333}
+#activity{display:flex;flex-direction:column;gap:1.25em;align-items:center;justify-content:center;text-align:center;padding:.8em 0;min-height:min-content}
+.schoolPrompt{line-height:1.25;color:#1c527f;font-size:1.5em;font-weight:900;max-width:100%}
+.schoolPrompt small{display:block;margin-top:.35em;font-size:.63em;font-weight:600}
+.schoolPrompt .demo{font-size:.64em}
+#schoolFeedback{color:#ad4517;text-align:center;font-size:.94em;min-height:1.8em}
+.schoolChoices,.trainSlots{flex-wrap:wrap;gap:.7em}
+.schoolChoices .btn{font-size:1.17em;white-space:normal;background:linear-gradient(#fff,#e8f8ff);border-color:#abdff6;color:#165d91;box-shadow:0 .18em #73bada}
+.schoolChoices .btn:disabled,.catchCards button:disabled{filter:grayscale(.8);opacity:.38}
+.trainSlots i,.catchLine i{font-style:normal;display:grid;place-items:center;min-width:2.9em;min-height:2.65em;border:2px dashed #d8bc82;border-radius:.8em;color:#9b7638;background:#fff3d6}
+.trainSlots i.filled,.catchLine i:has(.ic){color:#086754;background:#d6fae5;border:2px solid #5dd0a3;padding:0 .5em}
+.pairField{display:grid;width:100%;grid-template-columns:43% 20% 37%;align-items:stretch}
+.pairField>div{display:grid;grid-auto-rows:1fr}
+.pairField{position:relative}
+.pairField svg:not(.ic){width:20%;height:100%;min-height:0;position:absolute;top:0;left:43%}
+.pairField>div:last-child{grid-column:3}
+.pairField button,.catchCards button{position:relative;display:flex;align-items:center;justify-content:center;gap:.5em;border:2px solid #a8def2;color:#145b89;background:linear-gradient(white,#e9faff);border-radius:1em;box-shadow:0 .15em #8ec8e1;min-height:2.92em;padding:.25em .64em;margin:.35em 0;line-height:1.18;font-size:1.13em}
+.pairField button:after{content:"";position:absolute;right:-.34em;width:.58em;height:.58em;border-radius:50%;background:#248fcb;box-shadow:0 0 0 .12em white}
+.pairField>div:last-child button:after{left:-.34em;background:#df9121}
+.pairField>div:last-child button{background:linear-gradient(white,#fff1c2);border-color:#f5d487;box-shadow:0 .15em #dfb455;color:#875415}
+.pairField .ic{color:#2691c4;width:1.08em}
+.pairField .lit{background:#ffe285;border-color:#ef9e23;box-shadow:0 .18em #e28a13}
+.pairField button:disabled{opacity:1!important;border-color:#72c7b2!important;color:#14765f!important;background:#dbf5e9!important;box-shadow:0 .15em #60bca2!important}
+.catchCards{width:100%;gap:.64em}
+.catchCards button{flex:1;min-width:0;flex-direction:column;font-size:1em;min-height:6.1em;padding:.6em .25em}
+.catchCards em{font-size:2.4em}
+.catchLine i{min-width:2.5em;min-height:2.2em}
+.countPad{display:grid;grid-template-columns:repeat(5,1fr);gap:.52em}
+.countPad .btn{border:2px solid #f5da8c;box-shadow:none;padding:.2em;min-height:1.97em;width:2em;border-radius:.7em;background:#fff3d6;font-size:1.88em}
+.countPad .counted{background:#c5ffdc;border-color:#55c893;transform:scale(.85)}
+.speakModel{display:grid;gap:.5em;background:#effaff;border:2px solid #bbe2ed;padding:1em 1.3em;border-radius:1.3em;min-width:70%}
+.speakModel span{color:#417597}
+.speakModel b{font-size:1.55em;line-height:1.3;color:#126991}
+.schoolWon{flex-direction:column;gap:1.2em;animation:pop .38s}
+.schoolWon>div{font-size:2.8em;line-height:1;color:#13a184}
+.schoolWon>b{font-size:1.46em}
+.schoolWon .primary{min-width:8em;font-size:1.15em}
+/* Four spatial relationships, drawn with the same book and bag. */
+.positionPic{width:100%;height:5.8em;display:block}
+@media(max-aspect-ratio:4/3){
+  .schoolPlay{width:95vw}.schoolCard{height:min(76vh,54vw)}
+}
+@media(max-width:960px){
+  .wordShelf{flex-wrap:wrap}
+  .wordShelf .btn{min-width:7em}
+}
+@media(max-aspect-ratio:1/1){
+  .schoolStage{font-size:min(2.1vw,2.35vh);padding:2vw}
+  .schoolStage header{flex-wrap:wrap}.schoolTrail{order:3;width:100%;margin-top:.8em}
+  .schoolPlay{display:flex;flex-direction:column;gap:1em}
+  .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
+  .schoolPlay .actor{width:7em}.schoolPlay .actor img{height:7em}.schoolPlay .actor span{display:none}
+  .schoolTip{flex:1}.schoolTip:after{display:none}
+  .schoolCard{width:95vw;height:62vh}
+}
+
+/* The mole peeks at different times. No timers or penalties for missing a turn. */
+.burrows{display:flex;justify-content:center;gap:.25em 1em;flex-wrap:wrap;width:100%;padding:.35em .7em .64em;background:linear-gradient(#cbedbb,#91da98);box-shadow:inset 0 -.26em #5bbf84;border-radius:1.3em;border:2px solid #7dcf8a}
+.burrows button{position:relative;width:28%;height:6.1em;background:none;padding:0}
+.burrows button:before{content:"";position:absolute;bottom:0;left:4%;width:92%;height:20%;border-radius:50%;background:#795140;box-shadow:inset 0 .25em #5a3424,0 .18em #ffe197}
+.burrows button:disabled{opacity:1}
+.burrows .ic{width:2.8em;height:2.8em;animation:float 1.6s infinite}
+.burrow{position:absolute;inset:0 0 7%;overflow:hidden;border-radius:0 0 35% 35%}
+.visitor{display:flex;flex-direction:column;align-items:center;animation:peek 4.4s var(--delay) ease-in-out infinite}
+.visitor .mole{width:5.4em}
+.visitor b{position:relative;top:-1.1em;display:flex;align-items:center;justify-content:center;gap:.24em;background:#fff9d8;box-shadow:inset 0 -.13em #ffc562;border:.12em solid #ac6030;border-radius:.58em;width:90%;color:#713d1d;line-height:1.9}
+.visitor em{font-size:1.22em;font-style:normal}
+@keyframes peek{0%,67%,100%{transform:translateY(0)}76%,90%{transform:translateY(95%)}}
+.still .visitor,.burrows button:focus-visible .visitor,.burrows button:hover .visitor{animation:none}
+body:has(dialog[open]) .visitor{animation-play-state:paused}
+#activity:has(.pickLine){gap:.5em;padding:.33em 0}
+.pickLine{display:flex;justify-content:center;gap:.55em}
+.pickLine button{font:1.6em "Segoe UI Emoji","Apple Color Emoji",sans-serif;min-height:1.9em;min-width:2.2em;padding:.08em .55em .16em;border-radius:.62em}
+.pickLine .selected{background:#ffedab;border-color:#ffa838;box-shadow:0 .12em #ec8e1c}
+#trophy.platter{font-size:1.9em;width:auto;padding:0 .3em;border-radius:1em}
+@media(prefers-reduced-motion:no-preference){
+  #trophy:not(:empty){animation:bringGift .75s cubic-bezier(.25,.9,.42,1.2)}
+  @keyframes bringGift{from{opacity:0;transform:translate(6em,-2em) scale(.5)}50%{opacity:1;transform:translate(3em,-4em) rotate(-18deg)}}
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "jump.mp3",
+    "title": "一起跳",
+    "en": "Jump With Me",
+    "bpm": 112,
+    "lyrics": [
+      "One, two, three, jump with me!",
+      "Four, five, six, kick, kick, kick!",
+      "Clap your hands and tap your feet.",
+      "One, two, three, sing with me!",
+      "Swim, swim, swim. Fish can swim!",
+      "Jump, jump, jump. Frogs can jump!",
+      "Flap your wings and fly with me.",
+      "One, two, three, sing with me!"
+    ]
+  },
+  {
+    "file": "sails.mp3",
+    "title": "小帆船",
+    "en": "Paper Sails",
+    "bpm": 92
+  },
+  {
+    "file": "colors.mp3",
+    "title": "彩色风筝",
+    "en": "My Red Kite",
+    "bpm": 104,
+    "lyrics": [
+      "Red, red, red, my kite is red.",
+      "Blue, blue, blue, my boat is blue.",
+      "Green, green, green, my hat is green.",
+      "I like pink. What do you like?"
+    ]
+  },
+  {
+    "file": "market.mp3",
+    "title": "海岛集市",
+    "en": "Market Day",
+    "bpm": 118
+  }
+]

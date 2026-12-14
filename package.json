@@ -1,0 +1,21 @@
+{
+  "name": "cloud-island-english",
+  "version": "2.0.0",
+  "private": true,
+  "description": "云朵英语岛 · 一年级英语动画课堂与口语游戏",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "dev": "node scripts/dev.cjs",
+    "start": "node scripts/dev.cjs",
+    "test": "node scripts/build.cjs && node tests/game.cjs && node tests/bailian.cjs && node tests/resources.cjs",
+    "verify:baseline": "node scripts/build.cjs && node tests/baseline.cjs",
+    "assets:art": "node scripts/art.cjs",
+    "assets:audio": "node scripts/audio.cjs",
+    "assets:catalog": "node scripts/catalog.cjs",
+    "assets:check": "node scripts/course.cjs"
+  }
+}

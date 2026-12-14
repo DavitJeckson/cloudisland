@@ -1,0 +1,172 @@
+/* The native dialog keeps a half-completed puzzle inert behind the play. */
+dialog.cinema{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;box-shadow:none;border-radius:0;padding:0;overflow:hidden;background:#77caef;font-size:min(1.48vw,2.62vh);margin:0}
+dialog.cinema:modal{animation:none}
+.cinema::backdrop{background:#80d3ef;backdrop-filter:none}
+.film,.setPainting,.setAir,#filmCast{position:absolute;inset:0;overflow:hidden}
+.setPainting{background-size:cover;background-position:center;animation:walkIn .95s ease-out}
+@keyframes walkIn{from{transform:scale(1.065);filter:brightness(1.22)}}
+.setAir{background:linear-gradient(#0c446a48,transparent 25%,transparent 75%,#67382845);pointer-events:none}
+.setAir i{position:absolute;width:.22em;height:.22em;background:#fffbbe;box-shadow:0 0 .44em .14em #ffe88a;border-radius:50%;animation:dustOnSet 6.4s linear infinite}
+@keyframes dustOnSet{0%,100%{transform:translate(0,2em);opacity:0}44%{opacity:.9}95%{transform:translate(3em,-4em);opacity:0}}
+.setAir .piece{position:absolute;object-fit:contain}
+.passingBoat{top:45%;width:5%;left:54%;animation:bayTrip 28s ease-in-out infinite alternate}
+.set11 .passingBoat{top:36.7%;left:48%;width:2.8%}
+@keyframes bayTrip{to{translate:210% -5%}}
+.passingSky{right:6%;top:28%;width:8%;animation:floatSky 15s ease-in-out infinite alternate}
+.passingCloud{top:-6%;left:18%;width:14%;opacity:.68;animation:northWind 55s ease-in-out infinite alternate}
+.film.paused :is(.setAir,#filmCast) *{animation-play-state:paused}
+.film header{display:flex;justify-content:space-between;align-items:center;position:absolute;top:2.5%;left:2.3%;right:2.3%;z-index:3}
+.film header .hud{font-size:.89em}
+.filmTitle,.performer b{display:flex;align-items:center;gap:.9em;position:absolute;left:50%;translate:-50% 0;border:2px solid #fffffff2;border-radius:4em;box-shadow:0 4px 8px #203c6540;padding:.45em 1.35em;background:#144772e8;color:white;white-space:nowrap}
+.filmTitle small{color:#d2f7ff;font-size:.87em}
+.filmTitle b{color:#ffe392;letter-spacing:.05em}
+.performer{position:absolute;bottom:23%;width:26%;height:45%;display:flex;align-items:flex-end;justify-content:center;z-index:1}
+.performer:before{content:"";position:absolute;bottom:-1%;left:20%;width:60%;height:8%;background:#59371a5c;border-radius:50%;filter:blur(.32em)}
+.performer img{width:100%;height:100%;object-fit:contain;object-position:center bottom;position:relative;filter:drop-shadow(0 .18em .14em #59371a42);animation:breatheOnSet 3.4s ease-in-out infinite}
+.performer b{font-size:.84em;bottom:-6%;padding:.36em 1.15em}
+.guideActor{left:6%;animation:arriveLeft .7s ease-out}
+.pupilActor{right:6%;height:45%;animation:arriveRight .75s ease-out}
+.pupilActor b{background:#e67926eb}
+.teacherSpeaks .guideActor b,.sunnySpeaks .pupilActor b,.together .performer b{background:linear-gradient(#ffdf67,#ffb637);color:#783609;box-shadow:0 .19em #b96319}
+.teacherSpeaks .guideActor img,.sunnySpeaks .pupilActor img{animation:expressOnSet 1.18s ease-in-out infinite}
+.together .performer img{animation:celebrateOnSet .8s ease-out}
+@keyframes breatheOnSet{50%{translate:0 -.18em}}
+@keyframes expressOnSet{0%,55%,100%{translate:0 0}30%{translate:0 -.42em}75%{translate:0 -.14em}}
+@keyframes celebrateOnSet{40%{translate:0 -15%}}
+@keyframes arriveLeft{from{translate:-100% 0;opacity:0}}
+@keyframes arriveRight{from{translate:100% 0;opacity:0}}
+#filmCaption{position:absolute;z-index:2;top:12%;width:54%;min-height:13%;left:23%;padding:.5em 1.22em;display:flex;align-items:center;justify-content:center;gap:.84em;line-height:1.43;background:#fffffff5;border:3px solid white;border-radius:1.5em;box-shadow:0 .24em #74cae7,0 .45em 1em #07366340;color:#173f67;text-align:center;transition:left .28s}
+#filmCaption:after{content:"";position:absolute;bottom:-.76em;left:6%;background:white;clip-path:polygon(30% 0,100% 0,0 100%);width:1.88em;height:.8em}
+#filmCaption.sunnySpeaks{left:32%;background:#fff9df;box-shadow:0 .24em #ffb147,0 .45em 1em #07366340}
+#filmCaption.sunnySpeaks:after{left:auto;right:6%;transform:scaleX(-1);background:#fff9df}
+#filmCaption.teacherSpeaks{left:16%}
+#filmCaption.together:after{display:none}
+#filmCaption.together{font-size:1.68em;background:#fffad9;color:#894614}
+#filmCaption.explanation{font-size:1.08em;text-align:left;line-height:1.43}
+#filmCaption b{display:block;font-size:1.88em;line-height:1.16}
+#filmCaption.longLine b{font-size:1.5em;text-wrap:balance}
+#filmCaption small{display:block;font-size:1.05em;margin-top:.28em;color:#3f6983}
+#filmCaption .btn{font-size:.88em}
+.film footer{position:absolute;left:12%;right:12%;bottom:3.1%;padding:.56em 1.1em .76em;border-radius:1.56em;box-shadow:inset 0 0 0 3px #ffe4a5,0 .25em #e8af51,0 .42em #af7137,0 .75em 1em #59361247}
+.actBar{display:flex;gap:.2em}
+.actBar span{flex:1;border-radius:2.5em;text-align:center;font-size:.83em;line-height:1.91;color:#4a7487;background:#e5eff2}
+.actBar .done{color:#087562;background:#bcefe1}
+.actBar .now{background:#138ac6;color:white;box-shadow:inset 0 -.14em #0966ac}
+.filmTools,#teacherBtns,#reel,#reel div{display:flex;align-items:center;gap:.65em}
+.filmTools{justify-content:space-between;margin:.42em .33em 0}
+#reel b{font-size:.94em;color:#375a74}
+#reel div{gap:.2em}
+#reel i{width:.8em;height:.45em;border-radius:2em;background:#dfdfcb}
+#reel .filled{background:#ffab21}
+#teacherBtns .btn{font-size:.93em;min-height:2.52em}
+.scriptPage{position:absolute;inset:6% 18%;overflow:auto;z-index:5;padding:1.4em 1.8em;box-shadow:0 .35em #f1b95b,0 0 0 100vmax #0c325787}
+.scriptPage .modalTitle{margin:0}
+.scriptPage h2{font-size:1.3em}
+.scriptPage p{font-size:.95em}
+.scriptPage .scriptRow{display:grid;grid-template-columns:auto 1.42fr 1fr;width:100%;text-align:left;white-space:normal;gap:1em;margin:.45em 0;min-height:2.3em;padding:.45em .8em;border-radius:.72em;box-shadow:none}
+.scriptPage .scriptRow .ic{color:#1283ce}
+.scriptPage .scriptRow span{color:#42738a;font-size:.86em}
+/* Staging is bound to each utterance. Groups enter together and move on independent paths. */
+#actionArt{position:absolute;inset:34% 31% 25%;font-size:min(1.55vw,2.7vh);pointer-events:none}
+#actionArt .piece{object-fit:contain;width:100%;height:100%;filter:drop-shadow(0 .24em .14em #582d153d)}
+.arrangement,.countParade,.locationDemo,.visitorCard{width:100%;height:100%;display:flex;justify-content:center;align-items:flex-end;gap:.25em;position:relative}
+.arrangement span{position:relative;min-width:0;width:46%;height:78%;animation:dropProp .63s calc(var(--i)*.18s) backwards cubic-bezier(.24,.84,.38,1.21)}
+.arrangement span img{object-position:center bottom}
+@keyframes dropProp{from{opacity:0;translate:0 -37%;scale:.65}}
+.arrangement.welcome span,.family span{height:97%}
+.prizeBurst span{width:28%;animation:starLift 1s calc(var(--i)*.13s) both}
+@keyframes starLift{from{translate:0 42%;opacity:0;rotate:-24deg}65%{translate:0 -27%;rotate:12deg}to{translate:0 -17%}}
+.visitorCard{margin:auto;width:55%;height:98%;display:grid;justify-items:center;grid-template-rows:72% 28%;padding:.7em;background:linear-gradient(#e4f9ff,white);border:.29em solid #fff1aa;border-radius:1.15em;box-shadow:0 .3em #d58e3d,0 .64em 1.2em #63331635;animation:dropProp .7s;rotate:-4deg}
+.visitorCard .sunnyYear{height:100%}
+.visitorCard b{font:900 2em/1.17 "Trebuchet MS",sans-serif;color:#1075a9;animation:writeSunny 1.8s both}
+#actionArt .visitorCard .signPencil{position:absolute;right:-13%;height:44%;width:42%;bottom:4%;animation:writePen 1.8s both}
+@keyframes writeSunny{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes writePen{from{translate:-144% 0}30%{rotate:6deg}60%{rotate:-5deg}to{translate:0 0}}
+.packUp span{animation:layOut .55s calc(var(--i)*.57s) backwards}
+@keyframes layOut{from{translate:8em -5em;opacity:0;rotate:26deg}}
+.mystery span{filter:brightness(.15);animation:scout 1s ease-out}
+@keyframes scout{from{scale:.7;opacity:0}}
+.sign0 .sunnyYear{animation:pastePhoto 1s ease-out}
+.sign0 b{visibility:hidden}
+.sign2 b{animation:none}
+.visitorCard.sign2{height:77%;top:14%}
+.lanyard:before,.lanyard:after{position:absolute;content:"";border-radius:50%;width:.48em;height:.48em;background:#bb5419;box-shadow:0 0 0 .12em white;top:-.15em}
+.lanyard:before{left:-.36em}.lanyard:after{right:-.36em}
+@keyframes pastePhoto{from{translate:-100% -24%;rotate:25deg;opacity:0}}
+.lanyard{position:absolute;top:2%;width:75%;height:32%;border:solid .25em #ff8545;border-top:0;border-radius:0 0 100% 100%;rotate:180deg;translate:0 -85%;animation:thread 1.55s ease-out}
+@keyframes thread{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.storyBook{width:68%;height:61%;bottom:8%;position:absolute;left:16%;perspective:42em;filter:drop-shadow(0 .38em .25em #4836285a)}
+.storyBook>div,.storyBook .cover>*{position:absolute;right:0;width:50%;height:100%;border-radius:.3em .93em .93em .3em}
+.storyBook .leaf{background:linear-gradient(90deg,#e6bb86,#fff6d7 12%,#fffdf1);border:.22em solid #2b6da8;padding:7%}
+.storyBook .cover{transform-origin:left;transform-style:preserve-3d;transform:rotateY(-177deg);animation:pageTurn 1.25s ease-out both}
+.storyBook .cover>*{backface-visibility:hidden;width:100%;background:#357cb7}
+.storyBook .cover .leaf{transform:rotateY(180deg);border-radius:.93em .3em .3em .93em;background:linear-gradient(-90deg,#e6bb86,#fff6d7 12%,#fffdf1)}
+.storyBook.closing .cover{transform:rotateY(0);animation-direction:reverse}
+.storyBook.closing{translate:-16% 0;animation:slideBook 1.25s reverse both}
+.storyBook.opening{animation:slideBook 1.25s both}
+@keyframes slideBook{from{translate:-16% 0}to{translate:0 0}}
+@keyframes pageTurn{from{transform:rotateY(0)}to{transform:rotateY(-177deg)}}
+.lunch{width:100%;height:100%;position:relative}
+.snackTrain span{animation:eatBite .54s calc(.62s + var(--i)*.82s) forwards;transform-origin:center bottom}
+#actionArt .lunch .eater{position:absolute;width:28%;height:47%;left:35%;bottom:32%;animation:snackWalk 4.25s linear both}
+@keyframes snackWalk{from{left:-19%;bottom:17%}to{left:80%;bottom:-1%}}
+@keyframes eatBite{35%{scale:1.22;translate:0 -5%}to{scale:.12;opacity:0;translate:0 -12%}}
+.countParade{flex-direction:column;align-items:center;justify-content:end}
+.countParade b{color:#ffcb35;font:900 3.25em/1 "Trebuchet MS",sans-serif;-webkit-text-stroke:.05em white;text-shadow:0 .07em #c66716,0 .1em .25em #3f240f99}
+.countParade div{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:.05em;width:100%}
+.countParade span{width:19.4%;height:4.6em;animation:countHop .4s calc(var(--i)*.18s) backwards}
+@keyframes countHop{0%{opacity:0;translate:-25% 30%}65%{translate:0 -25%}}
+.balloonsYear span{height:85%;width:27%;animation:balloonRise 1.28s calc(var(--i)*.22s) both}
+@keyframes balloonRise{from{translate:0 114%}68%{translate:0 -22%}to{translate:0 -11%}}
+.signalFlag span{animation:liftFlag 2.3s ease-in-out}
+@keyframes liftFlag{40%{translate:0 -27%}}
+.toyTrack span,.rollAway span,.scamper span,.stroll span,.serve span,.swimBy span{animation:ride 1.45s calc(var(--i)*.28s) backwards ease-out}
+.rollAway span{animation:ride 1.4s reverse both}
+.stroll span{animation-duration:2.7s}
+.scamper span{animation-duration:.68s}
+.serve span{animation-name:serveSnack}
+@keyframes ride{0%{translate:-85% 0;opacity:0}100%{translate:0 0;opacity:1}}
+@keyframes serveSnack{0%{translate:80% -30%;opacity:0}60%{translate:10% 0}}
+.bounceOver span{animation:leap 1.5s ease-in-out both}
+@keyframes leap{0%{translate:-70% 0}25%{translate:-50% -38%}50%{translate:-30% 0}75%{translate:0 -38%}100%{translate:26% 0}}
+.swingBranch span{transform-origin:60% top;animation:vine 2s ease-in-out infinite alternate}
+@keyframes vine{0%{rotate:30deg}100%{rotate:-30deg}}
+.flyBy span{animation:birdFlight 2.1s both}
+@keyframes birdFlight{0%{translate:-95% 15%}40%{translate:-28% -32%}65%{translate:-10% -12%}100%{translate:18% -21%}}
+.swimBy span{animation:swimmer 1.9s ease-in-out both}
+@keyframes swimmer{0%{translate:-83% -12%;rotate:12deg}50%{translate:0 2%;rotate:-9deg}100%{translate:45% -12%}}
+.shortTall span:first-child,.bigSmall span:last-child,.little span{height:57%;width:31%}
+.brandNew span:after{content:"✦";position:absolute;right:-8%;top:2%;color:#fffbc1;font-size:2.9em;text-shadow:0 0 .16em #e27609;animation:twinkle 1.2s infinite}
+.feeding span:last-child{width:20%;height:37%;animation:feedPet 2.2s ease-in-out both}
+@keyframes feedPet{from{translate:90% -70%}to{translate:-55% 0;scale:.65}}
+.pointOut{position:absolute;border-radius:50%;border:.27em dashed #fffef2;box-shadow:0 0 .5em #ca821a,inset 0 0 1.5em #ffcd45;background:#ffdb634d}
+.pointOut.wall{width:31%;height:40%;left:-7%;top:1%}
+.pointOut.floor{width:60%;height:20%;bottom:-1%;left:20%}
+.pointOut:after{content:"";position:absolute;bottom:64%;left:45%;width:2.6em;height:3.4em;background:#ffb41d;clip-path:polygon(30% 0,70% 0,70% 50%,100% 50%,50% 100%,0 50%,30% 50%);animation:pointTo 1s ease-in-out infinite alternate}
+@keyframes pointTo{from{translate:0 -25%}}
+.washPup span:last-child{animation:leap 1.2s}
+.nap span{rotate:-12deg}
+.nap:after{content:"z Z";position:absolute;top:4%;right:21%;font-size:2em;color:white;text-shadow:0 2px 5px #23588c;animation:float 2s infinite}
+.locationDemo{isolation:isolate}
+.locationDemo .piece{width:100%;height:100%;object-fit:contain}
+@keyframes putInside{from{translate:150% -76%;rotate:14deg}55%{translate:0 -114%}}
+
+:is(#actionArt,.positionPic) .anchorProp,:is(#actionArt,.positionPic) .pocketMask{position:absolute;width:49%;height:65%;bottom:6%}
+:is(#actionArt,.positionPic) .movingProp{position:absolute;width:24%;height:32%;left:38%;bottom:20%}
+#actionArt .movingProp{animation:positionMove 1.35s both ease-in-out}
+#actionArt .loc-in .movingProp{animation-name:putInside}
+@keyframes positionMove{0%{transform:translate(150%,-45%) rotate(15deg)}50%{transform:translate(80%,-60%)}}
+:is(#actionArt,.positionPic) .loc-on .movingProp{bottom:63%}
+:is(#actionArt,.positionPic) .loc-under .movingProp{bottom:0}
+:is(#actionArt,.positionPic) .loc-under .anchorProp{bottom:28%}
+:is(#actionArt,.positionPic) .loc-behind .movingProp{z-index:-1;left:55%;bottom:31%}
+:is(#actionArt,.positionPic) .loc-in .movingProp{bottom:18%;width:27%;left:39%}
+:is(#actionArt,.positionPic) .pocketMask{clip-path:inset(53% 0 0)}
+#actionArt .loc-in:has(.closetDoors) .movingProp{left:39%;bottom:19%;width:22%;background:linear-gradient(#67371d,#ba7242);border-radius:.4em;scale:-1 1;animation:none}
+#actionArt .closetDoors{position:absolute;width:49%;height:65%;bottom:6%;clip-path:inset(25% 0 18% 51%);transform-origin:75% 50%;scale:.57 1;animation:openCloset 1.45s both}
+@keyframes openCloset{from{scale:1 1}to{scale:.57 1}}
+@media(max-aspect-ratio:4/3){
+  .film{inset:50% 0 auto;height:75vw;translate:0 -50%}
+  .film footer{left:6%;right:6%}
+  #filmCaption{font-size:1.15em}
+}

@@ -1,0 +1,79 @@
+"""Offline checks for the optional Python launcher. No HTTP requests or real keys."""
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "play"))
+import start_game as game
+
+
+class LauncherTests(unittest.TestCase):
+    def test_local_bridge(self):
+        self.assertEqual(game.PAGE.count(b'<meta name="cloud-bridge" content="local-v2">'), 1)
+        self.assertIn(b'src="./dist/game.js"', game.PAGE)
+        self.assertIn(b'href="./dist/game.css"', game.PAGE)
+
+    def test_release_routes(self):
+        handler = Mock()
+        handler.server.authority = "127.0.0.1:18539"
+        handler.headers = {"Host": handler.server.authority}
+        for file, mime in [
+            ("game.js", "text/javascript; charset=utf-8"),
+            ("game.css", "text/css; charset=utf-8"),
+            ("art/atlas.webp", "image/webp"),
+            ("music/jump.mp3", "audio/mpeg"),
+        ]:
+            handler.path = "/dist/" + file + "?v=1"
+            game.Handler.do_GET(handler)
+            handler.answer.assert_called_with(200, (game.ROOT / "dist" / file).read_bytes(), mime)
+        for handler.path in ["/src/js/main.js", "/dist/../index.html", "/dist/index.html",
+                             "/dist/art/missing.webp", "/dist/music/playlist.json"]:
+            game.Handler.do_GET(handler)
+            handler.answer.assert_called_with(404)
+        handler.path = "/dist/game.js"
+        handler.headers["Host"] = "example.invalid"
+        game.Handler.do_GET(handler)
+        handler.answer.assert_called_with(404)
+
+    @patch.object(game, "HTTPSConnection")
+    def test_destinations(self, client):
+        result = client.return_value.getresponse.return_value
+        result.status = 200
+        result.read.return_value = b'{"ok":true}'
+        auth = 'Bearer sk-sampleonly'
+        for region, host in game.HOSTS.items():
+            for task, (target, model) in game.TARGETS.items():
+                with self.subTest(region=region, task=task):
+                    path = f'/bailian/{region}/{task}'
+                    raw = json.dumps({"model": model}).encode()
+                    self.assertEqual(game.relay(path, raw, auth), (200, b'{"ok":true}'))
+                    client.assert_called_with(host, timeout=19)
+                    client.return_value.request.assert_called_with(
+                        'POST', target, raw, {'Content-Type': 'application/json', 'Authorization': auth}
+                    )
+        self.assertEqual(client.call_count, 6)
+
+    @patch.object(game, "HTTPSConnection")
+    def test_rejects_invalid_input(self, client):
+        auth = 'Bearer sk-sampleonly'
+        data = b'{"model":"qwen3.5-flash"}'
+        for req in [
+            ('/other', data, auth), ('/bailian/xx/llm', data, auth),
+            ('/bailian/cn/llm', data, ''), ('/bailian/cn/llm', b'{}', auth),
+            ('/bailian/cn/tts', data, auth)
+        ]:
+            self.assertEqual(game.relay(*req)[0], 400)
+        client.assert_not_called()
+
+    @patch.object(game, "HTTPSConnection")
+    def test_no_redirects(self, client):
+        client.return_value.getresponse.return_value.status = 302
+        self.assertEqual(game.relay('/bailian/cn/llm', b'{"model":"qwen3.5-flash"}',
+                                    'Bearer sk-sampleonly'), (502, b'{}'))
+        self.assertEqual(client.call_count, 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

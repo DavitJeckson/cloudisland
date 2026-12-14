@@ -1,0 +1,12 @@
+/dist/
+/play/CloudIsland.html
+/work/
+/node_modules/
+*.log
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.DS_Store
+Thumbs.db
+CloudIsland-Progress*.json
