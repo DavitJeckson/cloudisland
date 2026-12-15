@@ -1,0 +1,451 @@
+{
+  "id": "1-5",
+  "place": "玩具小铺",
+  "title": "Here's my scooter",
+  "words": {
+    "plane": ["plane", "飞机", "✈️"],
+    "car": ["car", "汽车", "🚗"],
+    "puzzle": ["puzzle", "拼图", "🧩"],
+    "train": ["train", "火车", "🚂"],
+    "bus": ["bus", "公共汽车", "🚌"],
+    "scooter": ["scooter", "滑板车", "🛴"],
+    "skip-rope": ["skip rope", "跳绳", "➰"],
+    "bag": ["bag", "包", "🎒"],
+    "cap": ["cap", "帽子", "🧢"],
+    "watch": ["watch", "手表", "⌚"],
+    "tail": ["tail", "尾巴", "🐒"],
+    "this": ["this", "这个", "👉"],
+    "yes": ["yes", "是的", "✅"],
+    "no": ["no", "不", "❌"],
+    "what": ["what", "什么", "❓"],
+    "red": ["red", "红色", "🔴"],
+    "new": ["new", "新的", "✨"],
+    "p-s": ["P, S", "字母名", "🔤"]
+  },
+  "lines": {
+    "heres-my-puzzle": ["Here's my puzzle.", "这是我的拼图。", 10],
+    "heres-my-plane": ["Here's my plane.", "这是我的飞机。", 8],
+    "heres-my-doll": ["Here's my doll.", "这是我的娃娃。", 62],
+    "heres-my-train": [
+      "Here's my train.",
+      "这是我的火车。",
+      {
+        "id": 11,
+        "action": "toyTrack"
+      }
+    ],
+    "heres-my-scooter-in-the-rain": ["Here's my scooter in the rain.", "这是我雨中的滑板车。", "🌧️🛴"],
+    "heres-my-skip-rope": ["Here's my skip rope.", "这是我的跳绳。", 13],
+    "a-car-a-train-and-a-plane": [
+      "A car, a train and a plane.",
+      "一辆汽车、一列火车和一架飞机。",
+      [
+        9,
+        11,
+        8
+      ]
+    ],
+    "is-it-a-bus": ["Is it a bus?", "它是一辆公共汽车吗？", "🚌"],
+    "yes-it-is": ["Yes, it is.", "是的。", "🚌"],
+    "no-it-isnt": ["No, it isn't.", "不是。", 9],
+    "do-you-have-a-plane": ["Do you have a plane?", "你有一架飞机吗？", 8],
+    "yes-i-do": ["Yes, I do.", "我有。", 8],
+    "no-i-dont": ["No, I don't.", "我没有。", "❌"],
+    "heres-my-scooter": [
+      "Here's my scooter.",
+      "这是我的滑板车。",
+      {
+        "id": 12,
+        "action": "toyTrack"
+      }
+    ],
+    "i-have-a-bag-do-you-have-a-bag": ["I have a bag. Do you have a bag?", "我有包。你有包吗？", 0],
+    "i-have-a-cap-do-you-have-a-cap": ["I have a cap. Do you have a cap?", "我有帽子。你有帽子吗？", 14],
+    "i-have-a-watch-do-you-have-a-watch": ["I have a watch. Do you have a watch?", "我有手表。你有手表吗？", 15],
+    "i-have-a-scooter-do-you-have-a-scooter": ["I have a scooter. Do you have a scooter?", "我有滑板车。你有滑板车吗？", 12],
+    "i-have-a-tail": ["I have a tail.", "我有尾巴。", 19],
+    "do-you-have-a-tail": ["Do you have a tail?", "你有尾巴吗？", 19],
+    "no-i-dont-sentence": ["No, I don't!", "我没有！", "🙅"],
+    "i-have-a-train": ["I have a train.", "我有一列火车。", 11],
+    "its-red-and-green": ["It's red and green.", "它是红绿相间的。", "🔴🟢"],
+    "its-new": ["It's new.", "它是新的。", "✨"],
+    "i-like-my-train": ["I like my train.", "我喜欢我的火车。", 11],
+    "i-have-a-skip-rope": ["I have a skip rope.", "我有一根跳绳。", 13],
+    "its-red": ["It's red.", "它是红色的。", "🔴"],
+    "i-like-my-skip-rope": ["I like my skip rope.", "我喜欢我的跳绳。", 13],
+    "do-you-have-a-scooter": ["Do you have a scooter?", "你有滑板车吗？", 12]
+  },
+  "stages": [
+    {
+      "id": "show",
+      "title": "雨中玩具歌",
+      "note": "用“这是我的”来展示玩具。听飞机和拼图开头的声音，再听滑板车和跳绳，哪一组像小蛇在嘶嘶叫？",
+      "words": [
+        "p-s",
+        "plane",
+        "car",
+        "puzzle",
+        "train"
+      ],
+      "lines": [
+        "heres-my-puzzle",
+        "heres-my-plane",
+        "heres-my-doll",
+        "heres-my-train",
+        "heres-my-scooter-in-the-rain",
+        "heres-my-skip-rope",
+        "a-car-a-train-and-a-plane"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "听 plane，找另一个 p 开头的玩具。",
+              "voice": "听 plane，找另一个 p 开头的玩具。",
+              "answer": "heres-my-puzzle",
+              "other": [
+                "heres-my-doll",
+                "heres-my-scooter-in-the-rain"
+              ],
+              "ask": "heres-my-plane"
+            },
+            {
+              "clue": "听 scooter，找另一个 s 开头的玩具。",
+              "voice": "听 scooter，找另一个 s 开头的玩具。",
+              "answer": "heres-my-skip-rope",
+              "other": [
+                "heres-my-plane",
+                "heres-my-train"
+              ],
+              "ask": "heres-my-scooter-in-the-rain"
+            }
+          ]
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "heres-my-puzzle",
+            "heres-my-plane",
+            "heres-my-doll",
+            "heres-my-train",
+            "heres-my-scooter-in-the-rain"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "heres-my-plane",
+            "heres-my-puzzle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "title": "神秘玩具箱",
+      "note": "猜东西，问它是不是。问朋友有没有，听听回答的结尾有什么不同。",
+      "words": [
+        "bus",
+        "scooter",
+        "skip-rope",
+        "plane"
+      ],
+      "lines": [
+        "is-it-a-bus",
+        "yes-it-is",
+        "no-it-isnt",
+        "do-you-have-a-plane",
+        "yes-i-do",
+        "no-i-dont",
+        "heres-my-scooter",
+        "do-you-have-a-scooter"
+      ],
+      "games": [
+        {
+          "type": "mole"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🚌　猜对了！",
+              "voice": "公共汽车，猜对了。",
+              "answer": "yes-it-is",
+              "other": [
+                "no-it-isnt",
+                "yes-i-do"
+              ],
+              "ask": "is-it-a-bus"
+            },
+            {
+              "clue": "🚗　这次是小汽车。",
+              "voice": "这次是小汽车。",
+              "answer": "no-it-isnt",
+              "other": [
+                "yes-it-is",
+                "no-i-dont"
+              ],
+              "ask": "is-it-a-bus"
+            },
+            {
+              "clue": "✈️　你有一架。",
+              "voice": "你有一架。",
+              "answer": "yes-i-do",
+              "other": [
+                "yes-it-is",
+                "no-i-dont"
+              ],
+              "ask": "do-you-have-a-plane"
+            },
+            {
+              "clue": "你只有滑板车。",
+              "voice": "你只有滑板车。",
+              "answer": "no-i-dont",
+              "other": [
+                "no-it-isnt",
+                "yes-i-do"
+              ],
+              "ask": "do-you-have-a-plane"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "is-it-a-bus",
+            [
+              "is-it-a-bus",
+              "yes-it-is"
+            ],
+            [
+              "is-it-a-bus",
+              "no-it-isnt"
+            ],
+            "do-you-have-a-plane",
+            [
+              "do-you-have-a-plane",
+              "yes-i-do"
+            ],
+            [
+              "do-you-have-a-plane",
+              "no-i-dont"
+            ],
+            "heres-my-scooter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tail",
+      "title": "谁有尾巴",
+      "note": "听小猴问你有没有包、帽子、手表和滑板车。最后它问起尾巴，你会怎么回答？",
+      "words": [
+        "bag",
+        "cap",
+        "watch",
+        "scooter",
+        "tail"
+      ],
+      "lines": [
+        "i-have-a-bag-do-you-have-a-bag",
+        "i-have-a-cap-do-you-have-a-cap",
+        "i-have-a-watch-do-you-have-a-watch",
+        "i-have-a-scooter-do-you-have-a-scooter",
+        "yes-i-do",
+        "i-have-a-tail",
+        "do-you-have-a-tail",
+        "no-i-dont-sentence"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "read",
+          "words": [
+            "this",
+            "yes",
+            "no",
+            "what"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "i-have-a-bag-do-you-have-a-bag",
+              "yes-i-do"
+            ],
+            [
+              "i-have-a-cap-do-you-have-a-cap",
+              "yes-i-do"
+            ],
+            [
+              "i-have-a-watch-do-you-have-a-watch",
+              "yes-i-do"
+            ],
+            [
+              "i-have-a-scooter-do-you-have-a-scooter",
+              "yes-i-do"
+            ],
+            "do-you-have-a-tail",
+            [
+              "do-you-have-a-tail",
+              "no-i-dont-sentence"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "title": "四句话展台",
+      "note": "换一件玩具也能做介绍。按顺序说出玩具、颜色、新旧和喜好。先听火车的介绍，再轮到你展示红色跳绳。",
+      "words": [
+        "train",
+        "skip-rope",
+        "red",
+        "new"
+      ],
+      "lines": [
+        "i-have-a-train",
+        "its-red-and-green",
+        "its-new",
+        "i-like-my-train",
+        "i-have-a-skip-rope",
+        "its-red",
+        "i-like-my-skip-rope"
+      ],
+      "games": [
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "先说你有跳绳。",
+              "voice": "先说你有跳绳。",
+              "answer": "i-have-a-skip-rope",
+              "other": [
+                "i-like-my-skip-rope",
+                "i-have-a-train"
+              ]
+            },
+            {
+              "clue": "再介绍红色。",
+              "voice": "再介绍红色。",
+              "answer": "its-red",
+              "other": [
+                "its-red-and-green",
+                "its-new"
+              ]
+            },
+            {
+              "clue": "最后说喜欢跳绳。",
+              "voice": "最后说喜欢跳绳。",
+              "answer": "i-like-my-skip-rope",
+              "other": [
+                "i-have-a-skip-rope",
+                "i-like-my-train"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-have-a-train",
+            "its-red-and-green",
+            "its-new",
+            "i-like-my-train"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-have-a-skip-rope",
+            "its-red",
+            "its-new",
+            "i-like-my-skip-rope"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "想知道朋友有没有飞机。",
+              "voice": "想知道朋友有没有飞机。",
+              "answer": "do-you-have-a-plane",
+              "other": [
+                "heres-my-plane",
+                "do-you-have-a-scooter"
+              ]
+            },
+            {
+              "clue": "你只有一架飞机。",
+              "voice": "你只有一架飞机。",
+              "answer": "no-i-dont",
+              "other": [
+                "no-it-isnt",
+                "yes-i-do"
+              ],
+              "ask": "do-you-have-a-scooter"
+            },
+            {
+              "clue": "🚌　玩具猜对了！",
+              "voice": "公共汽车，猜对了。",
+              "answer": "yes-it-is",
+              "other": [
+                "yes-i-do",
+                "no-it-isnt"
+              ],
+              "ask": "is-it-a-bus"
+            },
+            {
+              "clue": "🛴　展示自己的滑板车。",
+              "voice": "展示自己的滑板车。",
+              "answer": "heres-my-scooter",
+              "other": [
+                "heres-my-train",
+                "do-you-have-a-scooter"
+              ]
+            },
+            {
+              "clue": "🚂　介绍完火车，用喜好收尾。",
+              "voice": "介绍完火车，用喜好收尾。",
+              "answer": "i-like-my-train",
+              "other": [
+                "i-have-a-train",
+                "its-new"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "Do you have a plane?",
+      "你有玩具飞机吗？",
+      "Yes, I do.",
+      "No, I don't."
+    ],
+    "first": [
+      "What colour is your plane?",
+      "你的飞机是什么颜色的？",
+      "It's green.",
+      "It is red."
+    ],
+    "second": [
+      "Do you have a scooter?",
+      "那你有没有滑板车？",
+      "Yes, I do.",
+      "No, I don't."
+    ]
+  },
+  "extra": []
+}

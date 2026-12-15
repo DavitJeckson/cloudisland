@@ -1,0 +1,612 @@
+{
+  "id": "2-3",
+  "place": "整理房间",
+  "title": "This is my room",
+  "words": {
+    "room": ["room", "房间", "🏠"],
+    "bed": ["bed", "床", "🛏️"],
+    "desk": ["desk", "书桌", "📝"],
+    "chair": ["chair", "椅子", "椅"],
+    "door": ["door", "门", "🚪"],
+    "floor": ["floor", "地板", "🟫"],
+    "what": ["what", "什么", "❓"],
+    "wheres": ["where's", "在哪里", "🔎"],
+    "lets": ["let's", "让我们", "🤝"],
+    "put": ["put", "放", "📥"],
+    "come": ["come", "来", "👋"],
+    "in": ["in", "在里面", "↘"],
+    "on": ["on", "在上面", "↑"],
+    "under": ["under", "在下面", "↓"],
+    "behind": ["behind", "在后面", "↶"],
+    "on-the-bed": ["on the bed", "在床上", "🛏️"],
+    "in-the-pencil-case": ["in the pencil case", "在笔袋里", "👝"],
+    "under-the-desk": ["under the desk", "在书桌下", "📝"],
+    "behind-the-door": ["behind the door", "在门后", "🚪"],
+    "wall": ["wall", "墙", "🧱"],
+    "clock": ["clock", "钟", "🕰️"],
+    "spider": ["spider", "蜘蛛", "🕷️"],
+    "bird": ["bird", "鸟", "🐦"],
+    "cat": ["cat", "猫", "🐱"],
+    "this": ["this", "这个", "👉"],
+    "its": ["it's", "它是", "🟰"],
+    "is-it": ["is it", "它是……吗", "❓"],
+    "it": ["it", "它", "📦"],
+    "i-j-k-l-m": ["I, J, K, L, M", "字母名", "🔤"],
+    "mum": ["mum", "妈妈", "👩"],
+    "monkey": ["monkey", "猴子", "🐒"],
+    "morning": ["morning", "早晨", "🌅"]
+  },
+  "lines": {
+    "this-is-my-room": [
+      "This is my room.",
+      "这是我的房间。",
+      [
+        50,
+        53,
+        54
+      ]
+    ],
+    "what-is-it": ["What is it?", "这是什么？", 54],
+    "its-a-chair": ["It's a chair.", "这是一把椅子。", 54],
+    "its-a-door": ["It's a door.", "它是一扇门。", 55],
+    "its-a-bed": ["It's a bed.", "它是一张床。", 50],
+    "where-is-the-book": ["Where is the book?", "书在哪里？", 1],
+    "its-under-the-chair": [
+      "It's under the chair.",
+      "它在椅子下面。",
+      {
+        "ref": 54,
+        "moving": 1,
+        "pos": "under"
+      }
+    ],
+    "look-here-is-my-book": ["Look, here is my book.", "看，这是我的书。", 1],
+    "put-your-book-in-your-bag": [
+      "Put your book in your bag.",
+      "把书放进书包里。",
+      {
+        "ref": 0,
+        "moving": 1,
+        "pos": "in"
+      }
+    ],
+    "put-your-book-on-your-bag": [
+      "Put your book on your bag.",
+      "把书放到书包上。",
+      {
+        "ref": 0,
+        "moving": 1,
+        "pos": "on"
+      }
+    ],
+    "put-your-book-under-your-bag": [
+      "Put your book under your bag.",
+      "把书放到书包下面。",
+      {
+        "ref": 0,
+        "moving": 1,
+        "pos": "under"
+      }
+    ],
+    "put-your-book-behind-your-bag": [
+      "Put your book behind your bag.",
+      "把书放到书包后面。",
+      {
+        "ref": 0,
+        "moving": 1,
+        "pos": "behind"
+      }
+    ],
+    "its-on-the-floor": ["It's on the floor.", "它在地板上。", 29],
+    "its-under-the-desk": [
+      "It's under the desk.",
+      "它在书桌下。",
+      {
+        "ref": 53,
+        "moving": 29,
+        "pos": "under"
+      }
+    ],
+    "its-behind-the-door": [
+      "It's behind the door.",
+      "它在门后。",
+      {
+        "ref": 55,
+        "moving": 29,
+        "pos": "behind"
+      }
+    ],
+    "its-in-the-bag": [
+      "It's in the bag.",
+      "它在包里。",
+      {
+        "ref": 0,
+        "moving": 29,
+        "pos": "in"
+      }
+    ],
+    "books-in-the-bag": [
+      "Books in the bag.",
+      "书在书包里。",
+      {
+        "ref": 0,
+        "moving": 1,
+        "pos": "in"
+      }
+    ],
+    "books-on-the-floor": [
+      "Books on the floor.",
+      "书在地板上。",
+      [
+        1,
+        1
+      ]
+    ],
+    "books-under-the-chair": [
+      "Books under the chair.",
+      "书在椅子下。",
+      {
+        "ref": 54,
+        "moving": 1,
+        "pos": "under"
+      }
+    ],
+    "books-behind-the-door": [
+      "Books behind the door.",
+      "书在门后。",
+      {
+        "ref": 55,
+        "moving": 1,
+        "pos": "behind"
+      }
+    ],
+    "your-room-is-messy-mr-gore": [
+      "Your room is messy, Mr. Gore.",
+      "你的房间真乱，戈尔先生。",
+      [
+        1,
+        0,
+        1,
+        9
+      ]
+    ],
+    "its-green-its-on-the-bed": [
+      "It's green. It's on the bed.",
+      "它是绿色的。它在床上。",
+      {
+        "ref": 50,
+        "moving": 1,
+        "pos": "on"
+      }
+    ],
+    "its-the-book": ["It's the book.", "是那本书。", "🟢📗"],
+    "its-red-its-under-the-chair": [
+      "It's red. It's under the chair.",
+      "它是红色的。它在椅子下。",
+      {
+        "ref": 54,
+        "moving": 9,
+        "pos": "under"
+      }
+    ],
+    "its-the-car": ["It's the car.", "是那辆车。", "🔴🚗"],
+    "look-under-the-chair": [
+      "Look under the chair.",
+      "看看椅子下。",
+      {
+        "ref": 54,
+        "moving": 24,
+        "pos": "under"
+      }
+    ],
+    "its-a-bird-its-green-and-red": ["It's a bird. It's green and red.", "是小鸟。它是绿红相间的。", "🟢🐦🔴"],
+    "look-on-the-wall-behind-the-clock": ["Look on the wall, behind the clock.", "看墙上的钟后面。", "🕰️🕷️"],
+    "ah-its-a-spider-a-black-spider": ["Ah! It's a spider! A black spider!", "啊！是蜘蛛！一只黑蜘蛛！", 29],
+    "look-in-the-bag": [
+      "Look in the bag.",
+      "看看包里。",
+      {
+        "ref": 0,
+        "moving": 16,
+        "pos": "in"
+      }
+    ],
+    "its-a-cat-its-a-blue-cat": ["It's a cat. It's a blue cat.", "是猫。一只蓝色的猫。", "🔵🐱"],
+    "its-the-bag": ["It's the bag.", "是那个书包。", 0],
+    "in": ["in", "在里面", "📥"],
+    "jump": [
+      "jump",
+      "跳",
+      {
+        "id": 20,
+        "action": "bounceOver"
+      }
+    ],
+    "kite": ["kite", "风筝", "风筝"],
+    "lion": ["lion", "狮子", 18],
+    "mum": ["mum", "妈妈", 67],
+    "monkey": ["monkey", "猴子", 19],
+    "morning": ["morning", "早上", "🌅"],
+    "room": ["room", "房间", 48]
+  },
+  "stages": [
+    {
+      "id": "room",
+      "title": "问物还是问位置",
+      "note": "想知道是什么，就问物品。要找书，就问它在哪里。看看椅子下面！",
+      "words": [
+        "room",
+        "bed",
+        "desk",
+        "chair",
+        "door",
+        "floor"
+      ],
+      "lines": [
+        "this-is-my-room",
+        "what-is-it",
+        "its-a-chair",
+        "its-a-door",
+        "its-a-bed",
+        "where-is-the-book",
+        "its-under-the-chair",
+        "look-here-is-my-book"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "read",
+          "words": [
+            "what",
+            "wheres",
+            "lets",
+            "put",
+            "come"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "what-is-it",
+            [
+              "what-is-it",
+              "its-a-door"
+            ],
+            [
+              "what-is-it",
+              "its-a-bed"
+            ],
+            "where-is-the-book",
+            [
+              "where-is-the-book",
+              "its-under-the-chair"
+            ],
+            "look-here-is-my-book"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "positions",
+      "title": "书包藏书术",
+      "note": "听到书包，先别着急。仔细听是里面、上面、下面还是后面，再把书放好。",
+      "words": [
+        "in",
+        "on",
+        "under",
+        "behind"
+      ],
+      "lines": [
+        "put-your-book-in-your-bag",
+        "put-your-book-on-your-bag",
+        "put-your-book-under-your-bag",
+        "put-your-book-behind-your-bag",
+        "its-on-the-floor",
+        "its-under-the-desk",
+        "its-behind-the-door",
+        "its-in-the-bag",
+        "books-in-the-bag",
+        "books-on-the-floor",
+        "books-under-the-chair",
+        "books-behind-the-door",
+        "your-room-is-messy-mr-gore"
+      ],
+      "games": [
+        {
+          "type": "place",
+          "ref": 0,
+          "moving": 1
+        },
+        {
+          "type": "read",
+          "words": [
+            "on-the-bed",
+            "in-the-pencil-case",
+            "under-the-desk",
+            "behind-the-door"
+          ]
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "books-in-the-bag",
+            "books-on-the-floor",
+            "books-under-the-chair",
+            "books-behind-the-door",
+            "your-room-is-messy-mr-gore"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "put-your-book-in-your-bag",
+            "put-your-book-on-your-bag",
+            "put-your-book-under-your-bag",
+            "put-your-book-behind-your-bag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clues",
+      "title": "两条线索猜物",
+      "note": "先说颜色，再说位置，最后让朋友猜猜看。绿色的书在床上，红色的汽车在椅子下。听清两条线索才能猜中。",
+      "words": [
+        "wall",
+        "clock",
+        "spider",
+        "bird",
+        "cat"
+      ],
+      "lines": [
+        "its-green-its-on-the-bed",
+        "what-is-it",
+        "its-the-book",
+        "its-red-its-under-the-chair",
+        "its-the-car",
+        "look-under-the-chair",
+        "its-a-bird-its-green-and-red",
+        "look-on-the-wall-behind-the-clock",
+        "ah-its-a-spider-a-black-spider",
+        "look-in-the-bag",
+        "its-a-cat-its-a-blue-cat",
+        "its-the-bag"
+      ],
+      "games": [
+        {
+          "type": "mole"
+        },
+        {
+          "type": "read",
+          "words": [
+            "this",
+            "its",
+            "is-it",
+            "it",
+            "on"
+          ]
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🟢📗 在床上　🔴🚗 在椅子下　🎒 在门后",
+              "voice": "绿色的书在床上，红色的汽车在椅子下，书包在门后。",
+              "answer": "its-the-book",
+              "other": [
+                "its-the-car",
+                "its-the-bag"
+              ],
+              "ask": "its-green-its-on-the-bed"
+            },
+            {
+              "clue": "🟢📗 在床上　🔴🚗 在椅子下　🎒 在门后",
+              "voice": "绿色的书在床上，红色的汽车在椅子下，书包在门后。",
+              "answer": "its-the-car",
+              "other": [
+                "its-the-book",
+                "its-the-bag"
+              ],
+              "ask": "its-red-its-under-the-chair"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "its-green-its-on-the-bed",
+            "what-is-it",
+            [
+              "its-green-its-on-the-bed",
+              "its-the-book"
+            ],
+            "its-red-its-under-the-chair",
+            "what-is-it",
+            [
+              "its-red-its-under-the-chair",
+              "its-the-car"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "title": "听见小鼻音",
+      "note": "先看字母，再听单词。读妈妈时，开头和结尾都闭上嘴唇，轻轻哼出鼻音。听小猴、早晨的开头，还有房间的末尾。",
+      "words": [
+        "i-j-k-l-m",
+        "mum",
+        "monkey",
+        "morning",
+        "room"
+      ],
+      "lines": [
+        "in",
+        "jump",
+        "kite",
+        "lion",
+        "mum",
+        "monkey",
+        "morning",
+        "room"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "i　听开头，找“在里面”。",
+              "voice": "i　听开头，找“在里面”。",
+              "answer": "in",
+              "other": [
+                "jump",
+                "kite"
+              ]
+            },
+            {
+              "clue": "j　哪个动作是跳？",
+              "voice": "j　哪个动作是跳？",
+              "answer": "jump",
+              "other": [
+                "lion",
+                "in"
+              ]
+            },
+            {
+              "clue": "k　风筝的开头。",
+              "voice": "k　风筝的开头。",
+              "answer": "kite",
+              "other": [
+                "mum",
+                "lion"
+              ]
+            },
+            {
+              "clue": "l　狮子的开头。",
+              "voice": "l　狮子的开头。",
+              "answer": "lion",
+              "other": [
+                "in",
+                "jump"
+              ]
+            },
+            {
+              "clue": "m　和 mum 开头相同的动物。",
+              "voice": "m　和 mum 开头相同的动物。",
+              "answer": "monkey",
+              "other": [
+                "lion",
+                "kite"
+              ],
+              "ask": "mum"
+            },
+            {
+              "clue": "哪个词的末尾也有这个鼻音？",
+              "voice": "哪个词的末尾也有这个鼻音？",
+              "answer": "room",
+              "other": [
+                "monkey",
+                "jump"
+              ],
+              "ask": "morning"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "mum",
+            "monkey",
+            "morning",
+            "room"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "请朋友把书放在书包后面。",
+              "voice": "请朋友把书放在书包后面。",
+              "answer": "put-your-book-behind-your-bag",
+              "other": [
+                "put-your-book-under-your-bag",
+                "put-your-book-in-your-bag"
+              ]
+            },
+            {
+              "clue": "要找书，应该问什么？",
+              "voice": "要找书，应该问什么？",
+              "answer": "where-is-the-book",
+              "other": [
+                "what-is-it",
+                "this-is-my-room"
+              ]
+            },
+            {
+              "clue": "椅子下面有本书。",
+              "voice": "椅子下面有本书。",
+              "answer": "its-under-the-chair",
+              "other": [
+                "its-under-the-desk",
+                "its-behind-the-door"
+              ],
+              "ask": "where-is-the-book"
+            },
+            {
+              "clue": "🚗　给红色小汽车出个谜语。",
+              "voice": "给红色小汽车出个谜语。",
+              "answer": "its-red-its-under-the-chair",
+              "other": [
+                "its-green-its-on-the-bed",
+                "its-the-car"
+              ]
+            },
+            {
+              "clue": "椅子　告诉朋友这件家具的名称。",
+              "voice": "告诉朋友这件家具的名称。",
+              "answer": "its-a-chair",
+              "other": [
+                "its-under-the-chair",
+                "its-a-bed"
+              ],
+              "ask": "what-is-it"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What is it?",
+      "猜猜这是什么。",
+      "It's a book.",
+      "It's a car."
+    ],
+    "first": [
+      "Where is the book?",
+      "书在哪里？",
+      "It's on the bed.",
+      "It's in the bag."
+    ],
+    "second": [
+      "Where is the car?",
+      "汽车在哪里？",
+      "It's under the chair.",
+      "It's behind the door."
+    ]
+  },
+  "extra": [
+    [
+      "It's on the bed. What is it?",
+      "它在床上。它是什么？"
+    ]
+  ]
+}

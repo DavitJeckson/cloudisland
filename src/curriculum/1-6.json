@@ -1,0 +1,496 @@
+{
+  "id": "1-6",
+  "place": "动物过河",
+  "title": "I can jump",
+  "words": {
+    "lion": ["lion", "狮子", "🦁"],
+    "monkey": ["monkey", "猴子", "🐒"],
+    "rabbit": ["rabbit", "兔子", "🐰"],
+    "elephant": ["elephant", "大象", "🐘"],
+    "kangaroo": ["kangaroo", "袋鼠", "袋鼠"],
+    "can": ["can", "能，会", "💪"],
+    "far": ["far", "远", "↔️"],
+    "see": ["see", "看见", "👀"],
+    "fly": ["fly", "飞", "🐦"],
+    "run": ["run", "跑", "🏃"],
+    "jump": ["jump", "跳", "袋鼠"],
+    "walk": ["walk", "走", "🚶"],
+    "swing": ["swing", "荡来荡去", "🐒"],
+    "fish": ["fish", "鱼", "🐟"],
+    "bird": ["bird", "鸟", "🐦"],
+    "swim": ["swim", "游泳", "🏊"],
+    "over": ["over", "从上方越过", "🌉"],
+    "across": ["across", "从一边到另一边", "↔️"],
+    "river": ["river", "河", "🌊"]
+  },
+  "lines": {
+    "a-bird-can-fly": [
+      "A bird can fly.",
+      "鸟会飞。",
+      {
+        "id": 24,
+        "action": "flyBy"
+      }
+    ],
+    "a-fish-can-swim": [
+      "A fish can swim.",
+      "鱼会游。",
+      {
+        "id": 23,
+        "action": "swimBy"
+      }
+    ],
+    "a-lion-can-run": [
+      "A lion can run.",
+      "狮子会跑。",
+      {
+        "id": 18,
+        "action": "scamper"
+      }
+    ],
+    "a-monkey-can-swing": [
+      "A monkey can swing.",
+      "猴子会摆荡。",
+      {
+        "id": 19,
+        "action": "swingBranch"
+      }
+    ],
+    "an-elephant-can-walk": [
+      "An elephant can walk.",
+      "大象会走。",
+      {
+        "id": 21,
+        "action": "stroll"
+      }
+    ],
+    "a-kangaroo-can-jump-far": [
+      "A kangaroo can jump far.",
+      "袋鼠能跳得远。",
+      {
+        "id": 22,
+        "action": "bounceOver"
+      }
+    ],
+    "a-rabbit-can-run": [
+      "A rabbit can run.",
+      "兔子会跑。",
+      {
+        "id": 20,
+        "action": "scamper"
+      }
+    ],
+    "run-like-a-lion": ["Run like a lion.", "像狮子一样跑。", 18],
+    "jump-like-a-kangaroo": ["Jump like a kangaroo.", "像袋鼠一样跳。", 22],
+    "walk-like-an-elephant": ["Walk like an elephant.", "像大象一样走。", 21],
+    "swing-like-a-monkey": ["Swing like a monkey.", "像猴子一样荡。", 19],
+    "andy-is-a-monkey-andy-can-swing": [
+      "Andy is a monkey. Andy can swing.",
+      "安迪是猴子，会摆荡。",
+      {
+        "id": 19,
+        "action": "swingBranch"
+      }
+    ],
+    "amy-is-a-rabbit-amy-can-run": [
+      "Amy is a rabbit. Amy can run.",
+      "艾米是兔子，会跑。",
+      {
+        "id": 20,
+        "action": "scamper"
+      }
+    ],
+    "bobby-is-an-elephant-bobby-can-walk": [
+      "Bobby is an elephant. Bobby can walk.",
+      "博比是大象，会走。",
+      {
+        "id": 21,
+        "action": "stroll"
+      }
+    ],
+    "koto-the-kangaroo-can-jump-far": [
+      "Koto the kangaroo can jump far.",
+      "袋鼠科托跳得远。",
+      {
+        "id": 22,
+        "action": "bounceOver"
+      }
+    ],
+    "swim-like-a-fish": [
+      "Swim like a fish.",
+      "像鱼一样游。",
+      {
+        "id": 23,
+        "action": "swimBy"
+      }
+    ],
+    "fly-like-a-bird": [
+      "Fly like a bird.",
+      "像鸟一样飞。",
+      {
+        "id": 24,
+        "action": "flyBy"
+      }
+    ],
+    "jump-like-a-rabbit": [
+      "Jump like a rabbit.",
+      "像兔子一样跳。",
+      {
+        "id": 20,
+        "action": "bounceOver"
+      }
+    ],
+    "can-you-jump": ["Can you jump?", "你会跳吗？", 22],
+    "yes-i-can": [
+      "Yes, I can.",
+      "我会。",
+      {
+        "id": 22,
+        "action": "bounceOver"
+      }
+    ],
+    "no-i-cant": ["No, I can't.", "我不会。", 23],
+    "i-can-fly-too": ["I can fly, too.", "我也会飞。", "🐦"],
+    "im-a-kangaroo-i-can-jump": ["I'm a kangaroo. I can jump.", "我是袋鼠。我会跳。", 22],
+    "i-can-fly-over-the-river": [
+      "I can fly over the river.",
+      "我能飞过这条河。",
+      {
+        "id": 24,
+        "action": "flyBy"
+      }
+    ],
+    "i-can-swing-over-the-river": [
+      "I can swing over the river.",
+      "我能荡过这条河。",
+      {
+        "id": 19,
+        "action": "swingBranch"
+      }
+    ],
+    "i-can-swim-across-the-river": [
+      "I can swim across the river.",
+      "我能游过这条河。",
+      {
+        "id": 23,
+        "action": "swimBy"
+      }
+    ],
+    "i-can-walk-across-the-river": [
+      "I can walk across the river.",
+      "我能走过这条河。",
+      {
+        "id": 21,
+        "action": "stroll"
+      }
+    ],
+    "let-me-help-you": ["Let me help you.", "让我来帮你。", 21],
+    "thank-you": ["Thank you.", "谢谢你。", "💗"]
+  },
+  "stages": [
+    {
+      "id": "animals",
+      "title": "动物本领秀",
+      "note": "谁在树上荡？谁能跳得远？先说动物，再说它会做的动作。",
+      "words": [
+        "lion",
+        "monkey",
+        "rabbit",
+        "elephant",
+        "kangaroo"
+      ],
+      "lines": [
+        "a-bird-can-fly",
+        "a-fish-can-swim",
+        "a-lion-can-run",
+        "a-monkey-can-swing",
+        "an-elephant-can-walk",
+        "a-kangaroo-can-jump-far",
+        "a-rabbit-can-run"
+      ],
+      "games": [
+        {
+          "type": "mole"
+        },
+        {
+          "type": "read",
+          "words": [
+            "can",
+            "far",
+            "see",
+            "fly"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "a-bird-can-fly",
+            "a-fish-can-swim",
+            "a-lion-can-run",
+            "a-monkey-can-swing",
+            "an-elephant-can-walk",
+            "a-kangaroo-can-jump-far",
+            "a-rabbit-can-run"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "title": "跟我做动作",
+      "note": "动动手指，学小动物走、跑、跳、荡。听到动物名字就模仿它，再换你来发口令。",
+      "words": [
+        "run",
+        "jump",
+        "walk",
+        "swing"
+      ],
+      "lines": [
+        "run-like-a-lion",
+        "jump-like-a-kangaroo",
+        "walk-like-an-elephant",
+        "swing-like-a-monkey",
+        "andy-is-a-monkey-andy-can-swing",
+        "amy-is-a-rabbit-amy-can-run",
+        "bobby-is-an-elephant-bobby-can-walk",
+        "koto-the-kangaroo-can-jump-far"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "谁是艾米？",
+              "voice": "谁是艾米？",
+              "answer": "amy-is-a-rabbit-amy-can-run",
+              "other": [
+                "andy-is-a-monkey-andy-can-swing",
+                "bobby-is-an-elephant-bobby-can-walk"
+              ]
+            },
+            {
+              "clue": "谁能跳得远？",
+              "voice": "谁能跳得远？",
+              "answer": "koto-the-kangaroo-can-jump-far",
+              "other": [
+                "amy-is-a-rabbit-amy-can-run",
+                "andy-is-a-monkey-andy-can-swing"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "run-like-a-lion",
+            "jump-like-a-kangaroo",
+            "walk-like-an-elephant",
+            "swing-like-a-monkey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jump",
+      "title": "你会跳吗",
+      "note": "扮演袋鼠和小鱼，回答我会或我不会。也想试一试，就跟着小鸟说我也会飞。",
+      "words": [
+        "fish",
+        "bird",
+        "swim",
+        "fly"
+      ],
+      "lines": [
+        "swim-like-a-fish",
+        "fly-like-a-bird",
+        "jump-like-a-rabbit",
+        "can-you-jump",
+        "yes-i-can",
+        "no-i-cant",
+        "i-can-fly-too",
+        "im-a-kangaroo-i-can-jump"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "build",
+          "line": "can-you-jump"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "swim-like-a-fish",
+            "fly-like-a-bird",
+            "jump-like-a-rabbit",
+            "im-a-kangaroo-i-can-jump",
+            "can-you-jump",
+            [
+              "can-you-jump",
+              "yes-i-can"
+            ],
+            [
+              "can-you-jump",
+              "no-i-cant"
+            ],
+            "i-can-fly-too"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "river",
+      "title": "一起过河",
+      "note": "问朋友会不会，回答也要用“能”或“不能”。飞和荡是从河上方过去，游和走是从这一岸到那一岸。给伙伴选条路。",
+      "words": ["over", "across", "river"],
+      "lines": [
+        "i-can-fly-over-the-river",
+        "i-can-swing-over-the-river",
+        "i-can-swim-across-the-river",
+        "i-can-walk-across-the-river",
+        "let-me-help-you",
+        "thank-you"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🐘　大象怎样过河？",
+              "voice": "大象怎样过河？",
+              "answer": "i-can-walk-across-the-river",
+              "other": [
+                "i-can-fly-over-the-river",
+                "i-can-swing-over-the-river"
+              ]
+            },
+            {
+              "clue": "🐒　猴子怎样过河？",
+              "voice": "猴子怎样过河？",
+              "answer": "i-can-swing-over-the-river",
+              "other": [
+                "i-can-fly-over-the-river",
+                "i-can-swim-across-the-river"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-can-fly-over-the-river",
+            "i-can-swing-over-the-river",
+            "i-can-swim-across-the-river",
+            "i-can-walk-across-the-river",
+            [
+              "let-me-help-you",
+              "thank-you"
+            ]
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "🐇　发一个模仿兔子的指令。",
+              "voice": "发一个模仿兔子的指令。",
+              "answer": "jump-like-a-rabbit",
+              "other": [
+                "jump-like-a-kangaroo",
+                "a-rabbit-can-run"
+              ]
+            },
+            {
+              "clue": "🐟　替小鱼回答，它在水里游，不会跳。",
+              "voice": "替小鱼回答，它在水里游，不会跳。",
+              "answer": "no-i-cant",
+              "other": [
+                "yes-i-can",
+                "thank-you"
+              ],
+              "ask": "can-you-jump"
+            },
+            {
+              "clue": "🐘　说说大象的本领。",
+              "voice": "说说大象的本领。",
+              "answer": "an-elephant-can-walk",
+              "other": [
+                "walk-like-an-elephant",
+                "a-lion-can-run"
+              ]
+            },
+            {
+              "clue": "🐦　扮演小鸟，告诉朋友怎样过河。",
+              "voice": "扮演小鸟，告诉朋友怎样过河。",
+              "answer": "i-can-fly-over-the-river",
+              "other": [
+                "i-can-swim-across-the-river",
+                "i-can-swing-over-the-river"
+              ]
+            },
+            {
+              "clue": "伙伴主动来帮助你。",
+              "voice": "伙伴主动来帮助你。",
+              "answer": "thank-you",
+              "other": [
+                "can-you-jump",
+                "let-me-help-you"
+              ],
+              "ask": "let-me-help-you"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "Can you jump?",
+      "你会跳吗？",
+      "Yes, I can.",
+      "No, I can't."
+    ],
+    "first": [
+      "Can you jump like a rabbit?",
+      "你能像兔子一样跳吗？",
+      "Yes, I can.",
+      "No, I can't."
+    ],
+    "second": [
+      "Can you swim?",
+      "那你会游泳吗？",
+      "Yes, I can.",
+      "No, I can't."
+    ]
+  },
+  "extra": [
+    [
+      "Andy is a monkey.",
+      "安迪是一只猴子。"
+    ],
+    [
+      "Andy can swing.",
+      "安迪会荡来荡去。"
+    ],
+    [
+      "I'm a lion. I can run.",
+      "我是狮子。我会跑。"
+    ],
+    [
+      "I'm a bird. I can fly.",
+      "我是小鸟。我会飞。"
+    ],
+    [
+      "I'm a fish. I can swim.",
+      "我是小鱼。我会游泳。"
+    ]
+  ]
+}

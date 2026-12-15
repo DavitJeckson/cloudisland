@@ -1,0 +1,149 @@
+{
+  "id": "revision-2",
+  "place": "复习二 · 玩具剧场",
+  "title": "复习二 · 玩具剧场",
+  "words": {
+    "swim": ["swim", "游泳", "🏊"],
+    "run": ["run", "跑", "🏃"],
+    "jump": ["jump", "跳", "袋鼠"],
+    "fly": ["fly", "飞", "🐦"]
+  },
+  "lines": {
+    "yes-i-do": ["Yes, I do.", "我有。", 9],
+    "yes-i-can": [
+      "Yes, I can.",
+      "我会。",
+      {
+        "id": 22,
+        "action": "bounceOver"
+      }
+    ],
+    "its-green-i-like-green": ["It's green. I like green.", "它是绿色的。我喜欢绿色。", "🟢🚗"],
+    "do-you-have-a-little-car": ["Do you have a little car?", "你有小汽车吗？", 9],
+    "what-colour-is-it": ["What colour is it?", "它是什么颜色的？", "🎨"],
+    "can-you-jump": ["Can you jump?", "你会跳吗？", 22],
+    "swim-swim-i-can-swim": [
+      "Swim, swim, I can swim.",
+      "游呀游，我会游。",
+      {
+        "id": 23,
+        "action": "swimBy"
+      }
+    ],
+    "run-run-i-can-run": [
+      "Run, run, I can run.",
+      "跑呀跑，我会跑。",
+      {
+        "id": 18,
+        "action": "scamper"
+      }
+    ],
+    "jump-jump-i-can-jump": [
+      "Jump, jump, I can jump.",
+      "跳呀跳，我会跳。",
+      {
+        "id": 22,
+        "action": "bounceOver"
+      }
+    ],
+    "fly-fly-i-can-fly": [
+      "Fly, fly, I can fly.",
+      "飞呀飞，我会飞。",
+      {
+        "id": 24,
+        "action": "flyBy"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "festival",
+      "title": "复习二 · 玩具剧场",
+      "note": "先介绍你喜欢的玩具和颜色，再让小动物动起来。听到不同的问题，分清是在问有没有、什么颜色，还是会不会。",
+      "words": [
+        "swim",
+        "run",
+        "jump",
+        "fly"
+      ],
+      "lines": [
+        "yes-i-do",
+        "yes-i-can",
+        "its-green-i-like-green",
+        "do-you-have-a-little-car",
+        "what-colour-is-it",
+        "can-you-jump",
+        "swim-swim-i-can-swim",
+        "run-run-i-can-run",
+        "jump-jump-i-can-jump",
+        "fly-fly-i-can-fly"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "你有一辆绿色的玩具车。",
+              "voice": "你有一辆绿色的玩具车。",
+              "answer": "yes-i-do",
+              "other": [
+                "yes-i-can",
+                "its-green-i-like-green"
+              ],
+              "ask": "do-you-have-a-little-car"
+            },
+            {
+              "clue": "回答颜色。",
+              "voice": "回答颜色。",
+              "answer": "its-green-i-like-green",
+              "other": [
+                "yes-i-do",
+                "yes-i-can"
+              ],
+              "ask": "what-colour-is-it"
+            },
+            {
+              "clue": "扮演会跳的袋鼠。",
+              "voice": "扮演会跳的袋鼠。",
+              "answer": "yes-i-can",
+              "other": [
+                "yes-i-do",
+                "its-green-i-like-green"
+              ],
+              "ask": "can-you-jump"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "do-you-have-a-little-car",
+              "yes-i-do"
+            ],
+            [
+              "what-colour-is-it",
+              "its-green-i-like-green"
+            ],
+            [
+              "can-you-jump",
+              "yes-i-can"
+            ]
+          ]
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "swim-swim-i-can-swim",
+            "run-run-i-can-run",
+            "jump-jump-i-can-jump",
+            "fly-fly-i-can-fly"
+          ]
+        }
+      ]
+    }
+  ]
+}

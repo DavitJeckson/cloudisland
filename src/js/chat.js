@@ -1,28 +1,10 @@
-// Short offline exchanges assembled from the same lines as the animated lessons.
-// [part, question, reply A, reply B]. Replies can reference another part.
-const chats=[
-  [[1,0,1,2],[2,2,3,'Good!'],[0,1,2,3]],
-  [[0,0,1,2],[1,1,3,[0,0]],[2,2,3,[0,2]]],
-  [[0,1,2,'three'],[1,1,2,'eight'],[2,0,1,'two'],[2,2,3,'four']],
-  [[0,0,1,'green'],[2,1,2,3],[1,1,2,3]],
-  [[1,0,1,3],[1,2,1,3],[0,0,1,2]],
-  [[0,2,3,[2,0]],[1,0,1,3],[2,2,3,[2,1]]],
-  [[0,0,1,2],[1,0,1,[0,3]],[2,2,3,[0,2]]],
-  [[1,0,1,'In the bag.'],[2,0,1,3],[2,0,2,4]],
-  [[0,1,2,4],[0,3,4,2],[2,0,1,2]],
-  [[0,0,1,2],[1,0,1,2],[2,1,2,[1,3]]],
-  [[0,1,2,4],[0,3,4,2],[2,0,1,'Yes, I do.'],[2,2,3,1]],
-  [[1,0,1,2],[2,0,1,2],[1,0,3,[2,3]]]
-];
-function chatLine(i,turn){
-  const parts=schoolUnits[i].parts,choices=chats[i];
-  const [p,q,a,b]=choices[turn%choices.length],lines=parts[p].lines;
-  const resolve=v=>Array.isArray(v)?parts[v[0]].lines[v[1]][0]:typeof v==='string'?v:lines[v][0];
-  return [...lines[q],resolve(a),resolve(b)];
+// Each first response leads to its own follow-up, then back to the topic.
+function chatLine(i,branch=0){
+  return schoolUnits[i].chat[['start','first','second'][branch]||'start'];
 }
 let chat=[],chatCtr=null,chatTurn=0,chatOptions=[],chatLast=[],thinking=false;
 function abortChat(){chatCtr?.abort();chatCtr=null;thinking=false}
-function openChat(){enter('chat');chat=[];chatTurn=0;showLine(chatLine(sel,0))}
+function openChat(){revision=-1;enter('chat');chat=[];chatTurn=0;showLine(chatLine(sel,0))}
 function showLine(arr){chatLast=arr;chatOptions=arr.slice(2,4);chat.push({me:false,text:arr[0],zh:arr[1]});renderChat();autoSpeak([arr[0]])}
 
 function renderChat(){
@@ -36,7 +18,7 @@ const last=chat.at(-1),mine=chat.filter(c=>c.me).at(-1);
 const dialogWho=(text,zh,me=false)=>`<div class="${me?'mySpeech':'bubbleTalk'}"><section class="dialogClip"><div>${round(me?'sayMe':'sayPal','sound',me?'听我的话':'再听一遍','mini')}<b>${esc(text)}</b></div>${!me&&data.hints?'<small>'+esc(zh)+'</small>':''}</section></div>`;
 $('#meter').innerHTML=`<b>${configOn('llm')?'AI 对话屋':'情景对话屋'}</b> <span>${chatTurn} 轮</span> ${button('recap','对话记录','link')}${round('restart','repeat','重新对话','mini')}`;
 $('#quest').innerHTML=(thinking?`<div class="bubbleTalk"><b>让我想一想…</b>${button('skipAI','使用情景回答','link')}</div>`:dialogWho(last.text,last.zh))+(mine?dialogWho(mine.text,'',true):'')+
-`<div class="chatChoices">${thinking?'':chatOptions.map((s,i)=>button('response:'+i,ic('chat')+esc(s))).join('')}</div>`;
+`<div class="chatChoices">${thinking?'':chatOptions.map((s,i)=>audibleChoice('response','chatPreview',s,i)).join('')}</div>`;
 
 $('#controlDeck').innerHTML=`<div class="chatNote">和${hosts[sel].name}聊一聊<small>用游戏名，别说个人信息</small></div><form id="sendline"><input id="msg" placeholder="用英语说话、打字或选回答…" aria-label="输入英文回答" maxlength="120" autocomplete="off" ${thinking?'disabled':''}>${button('send','发送','primary')}${button('listen',ic('mic')+'说英语','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form><div class="micbar"><span id="heard"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>`;
 $('#sendline').onsubmit=e=>{e.preventDefault();sendChat($('#msg').value)};
@@ -48,11 +30,19 @@ modal(`<div class="modalTitle"><h2>最近的对话</h2>${round('close','close','
 
 function localLine(text){
   const t=norm(text);
+  const start=chatLine(sel);
+  if(chatLast[0]===start[0]){
+    const selected=start.slice(2).findIndex(s=>matches(text,s));
+    if(selected>=0)return chatLine(sel,selected+1);
+    const keywords=[['andy','sunny'],['book','pencil'],['yes','no'],['green','pink'],['yes','no'],['yes','no'],['mother','grandpa'],['bedroom','kitchen'],['book','car'],['bird','mouse'],['dog','turtle'],['hamburger','juice']][sel];
+    const hit=keywords.findIndex(w=>t.split(' ').includes(w));
+    if(hit>=0)return chatLine(sel,hit+1);
+  }
   if(/^(goodbye|see you|bye)/.test(t))return ['See you soon!','回头见！','Good morning.','How are you?'];
   if(/your name/.test(t))return ["I'm "+hosts[sel].role+".","我是"+hosts[sel].name+"。","I'm Sunny.","How are you?"];
   if(/how are you/.test(t))return ["Great!","太棒了！","Good!","Super!"];
   if(/^(hi|hello|good morning)/.test(t))return chatLine(sel,0);
-  return chatLine(sel,chatTurn);
+  return start;
 }
 const sensitive=t=>/https?:|@|\d{4}|phone number|where do you live|home address|real name|school name|password|credit card|住址|手机号|真实姓名|密码/i.test(t);
 async function sendChat(text){
@@ -73,6 +63,6 @@ if(k==='sayPal')return say(chatLast[0]);
 if(k==='sayMe')return say(chat.filter(x=>x.me).at(-1).text);
 if(k==='send')return sendChat($('#msg').value);
 if(k==='response'){return sendChat(chatOptions[i])}
-if(k==='speakChat')return say(chat.slice(-12)[i].text);
+if(k==='chatPreview')return say(chatOptions[i]);
 if(k==='skipAI'){abortChat();showLine(localLine(chat.at(-1).text))}
 }

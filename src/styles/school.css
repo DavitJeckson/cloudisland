@@ -16,6 +16,14 @@
 .schoolTrail .here{background:#ffde66;color:#703d07;box-shadow:inset 0 -3px #ffa539}
 .schoolTrail .done{background:#108a78}
 .schoolTrail .ic{width:1em;height:1em}
+.lessonNotes{margin:.8em 0 1.3em;color:#265d85}
+.lessonNotes summary{font-weight:800;cursor:pointer;padding:.6em 1em;background:#e5f6ff;border-radius:1em}
+.lessonNotes p{line-height:1.6}
+.situation{font-size:1.28em;line-height:1.4;color:#924b0b}
+.turnCount{border-radius:2em;padding:.25em 1em;background:#deeffb;color:#184d7b;font-size:.92em;font-weight:800}
+#activity:has(.turnCount){gap:.72em}
+#activity:has(.turnCount):has(.schoolChoices) .schoolChoices{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+#activity:has(.turnCount) .schoolChoices .btn{font-size:1.08em;line-height:1.26;padding:.66em .48em;text-wrap:balance}
 .schoolPlay{width:min(93vw,153vh);margin:auto;display:grid;grid-template-columns:29% 68%;gap:3%;align-items:center;min-height:0}
 .schoolPlay aside{display:grid;justify-items:center;gap:1.7em;margin-top:1.5em}
 .schoolTip{background:white;position:relative;padding:.9em 1.2em 1em;border-radius:1.3em;line-height:1.57;border:3px solid #e1f5ff;box-shadow:0 .23em #6cbbd9,0 .55em 1em #1b547446}
@@ -44,6 +52,7 @@
 .trainSlots i.filled,.catchLine i:has(.ic){color:#086754;background:#d6fae5;border:2px solid #5dd0a3;padding:0 .5em}
 .pairField{display:grid;width:100%;grid-template-columns:43% 20% 37%;align-items:stretch}
 .pairField>div{display:grid;grid-auto-rows:1fr}
+.pairField:has(button:nth-child(6))>div button{min-height:2.48em;margin:.2em 0;font-size:1.05em}
 .pairField{position:relative}
 .pairField svg:not(.ic){width:20%;height:100%;min-height:0;position:absolute;top:0;left:43%}
 .pairField>div:last-child{grid-column:3}
@@ -109,4 +118,60 @@ body:has(dialog[open]) .visitor{animation-play-state:paused}
 @media(prefers-reduced-motion:no-preference){
   #trophy:not(:empty){animation:bringGift .75s cubic-bezier(.25,.9,.42,1.2)}
   @keyframes bringGift{from{opacity:0;transform:translate(6em,-2em) scale(.5)}50%{opacity:1;transform:translate(3em,-4em) rotate(-18deg)}}
+}
+.chapterList,.festival{display:grid;grid-template-columns:repeat(2,1fr);gap:.7em;margin:.85em 0}
+.chapterList .btn,.festival .btn{white-space:normal;border:2px solid #87d5db;background:#ecfcfd;box-shadow:0 .16em #49b1c1;border-radius:1em;min-height:3.6em}
+.chapterList small{font-size:.84em}
+.festivalCard{flex-direction:column;gap:.45em;padding:1em}
+.festivalCard span{font-size:2em}
+.festivalCard .ic{color:#eb9900}
+.wordShelf{flex-wrap:wrap}
+.wordShelf .vocabBtn{min-width:7.6em}
+.situation,.hearChoice{display:flex;align-items:center;justify-content:center;gap:.45em}
+.situation{font-size:1.12em}
+.hearChoice{flex:1;min-width:0;gap:.18em;border-radius:1em;background:#dbf2ff;padding:.35em;border:2px solid #acd9f1}
+.hearChoice .btn:last-child{flex:1;min-width:0;align-self:stretch}
+.hearChoice .demo.btn,.situation .demo.btn{flex:none;min-width:2.25em;min-height:2.25em;line-height:1;padding:0;background:#b9eaff;color:#086499;border-color:transparent;box-shadow:0 2px #6bb9d8}
+#activity:has(.hearChoice){gap:.6em}
+#activity:has(.hearChoice) .schoolChoices{width:100%;gap:.4em}
+#activity .schoolChoices .hearChoice .btn:last-child{font-size:1em;padding:.5em .35em;text-wrap:balance}
+#activity .schoolChoices .hearChoice .demo{padding:0;font-size:.92em}
+#activity:has(.hearChoice) .turnCount{font-size:.8em}
+#activity .encourage{background:#ffeb8e;box-shadow:0 .25em #ecad37,0 0 0 .25em #ffeca1}
+#activity mark{background:#c1f7d2;color:#076f54;border-radius:.3em}
+button:disabled{cursor:default}
+button[data-mic-busy]{opacity:.45;filter:grayscale(.85)}
+.beatStrip{display:flex;gap:.75em}
+.beatStrip i{font-style:normal;display:grid;place-items:center;background:#deeffb;border-radius:50%;width:2em;height:2em;font-size:1.4em;font-weight:900;color:#246797}
+.beatStrip .lit{background:#ffcc54;color:#93470e;scale:1.16}
+.lyrics{font-size:1.65em;line-height:1.5;color:#185985}
+.lyrics .lit{background:#fff297;color:#ac5205;border-radius:.3em}
+.lyrics small{display:block;font-size:.65em}
+@media(pointer:coarse){
+  #activity .hearChoice .btn,#activity .demo.btn,#activity .countPad .btn,.chatChoices .hearChoice .btn,.islandYear .tophud .btn,.islandYear .demo.btn{min-width:44px;min-height:44px}
+  .schoolStage:has(.countPad) .schoolPlay{width:94vmax;grid-template-columns:24% 74%;gap:2%}
+  .countPad+.schoolChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr))}
+  #activity:has(.countPad){padding:.4em 0;gap:.4em}
+  #activity .countPad .counted{transform:none;box-shadow:inset 0 0 0 2px #40ae82}
+}
+@media(pointer:coarse) and (orientation:portrait){
+  html:not(.turn) .schoolStage:has(.countPad) .schoolPlay{width:95vw}
+}
+@media(orientation:portrait) and (max-width:850px){
+  html:not(.turn) .schoolStage{font-size:clamp(12px,3.2vw,18px);gap:.2em;overflow:auto}
+  html:not(.turn) .schoolStage header .btn{font-size:1em;min-height:44px;min-width:44px}
+  html:not(.turn) .schoolStage .schoolTrail{font-size:.88em}
+  html:not(.turn) .schoolPlay .actor img{height:6em}
+  html:not(.turn) #trophy:not(:empty){font-size:1.55em;right:-.2em;bottom:-.35em}
+  html:not(.turn) .schoolCard{padding:.8em;height:61dvh}
+  html:not(.turn) #activity:has(.turnCount) .schoolChoices{display:flex;flex-direction:column;align-items:stretch}
+  html:not(.turn) .hearChoice .btn:last-child{font-size:1.13em}
+  html:not(.turn) .hearChoice .demo.btn{width:44px;height:44px}
+  html:not(.turn) .schoolChoices:has(.hearChoice){flex-direction:column;align-items:stretch}
+  html:not(.turn) .countPad+.schoolChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:not(.turn) .chapterList .btn{flex-direction:column;padding:.4em}
+  html:not(.turn) .unitTabs{grid-template-columns:repeat(3,1fr)}
+  html:not(.turn) .catchCards{flex-wrap:wrap}
+  html:not(.turn) .catchCards button{min-width:26%}
+  html:not(.turn) .schoolCard .btn{min-width:44px;min-height:44px}
 }

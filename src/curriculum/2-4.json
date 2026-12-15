@@ -1,0 +1,476 @@
+{
+  "id": "2-4",
+  "place": "寻找小鼠",
+  "title": "What do you see?",
+  "words": {
+    "picture": ["picture", "图画", "🖼️"],
+    "closet": ["closet", "衣柜", "🚪"],
+    "sink": ["sink", "洗手盆", "🚰"],
+    "toilet": ["toilet", "马桶", "🚽"],
+    "mouse": ["mouse", "老鼠", "🐭"],
+    "table": ["table", "桌子", "🍽️"],
+    "fridge": ["fridge", "冰箱", "🧊"],
+    "chair": ["chair", "椅子", "椅"],
+    "tv": ["TV", "电视", "📺"],
+    "sofa": ["sofa", "沙发", "🛋️"],
+    "scared": ["scared", "害怕的", "😨"],
+    "in": ["in", "在里面", "↘"],
+    "on": ["on", "在上面", "↑"],
+    "under": ["under", "在下面", "↓"],
+    "behind": ["behind", "在后面", "↶"],
+    "a-house": ["a house", "一座房子", "🏡"],
+    "a-bird": ["a bird", "一只鸟", "🐦"],
+    "the-bird": ["the bird", "刚才那只鸟", "👉"],
+    "a-plane": ["a plane", "一架飞机", "✈️"]
+  },
+  "lines": {
+    "what-do-you-see": ["What do you see?", "你看见什么？", "👀"],
+    "i-see-a-closet": ["I see a closet.", "我看到一个衣柜。", 56],
+    "i-see-a-toilet": ["I see a toilet.", "我看到一个马桶。", 58],
+    "i-see-a-sink": ["I see a sink.", "我看到一个洗手盆。", 57],
+    "i-see-a-picture": ["I see a picture.", "我看到一幅画。", "🖼️"],
+    "a-picture-of-a-cat": ["A picture of a cat.", "一幅猫的画。", "🖼️🐱"],
+    "i-see-a-sofa": ["I see a sofa.", "我看见一张沙发。", 49],
+    "where-is-it": ["Where is it?", "它在哪里？", 26],
+    "its-under-the-table": [
+      "It's under the table.",
+      "它在桌子下。",
+      {
+        "ref": 59,
+        "moving": 26,
+        "pos": "under"
+      }
+    ],
+    "its-behind-the-chair": [
+      "It's behind the chair.",
+      "它在椅子后面。",
+      {
+        "ref": 54,
+        "moving": 26,
+        "pos": "behind"
+      }
+    ],
+    "its-on-the-fridge": [
+      "It's on the fridge.",
+      "它在冰箱上面。",
+      {
+        "ref": 60,
+        "moving": 26,
+        "pos": "on"
+      }
+    ],
+    "im-scared": ["I'm scared!", "我害怕！", "😨"],
+    "its-under-the-sink": [
+      "It's under the sink.",
+      "它在水槽下面。",
+      {
+        "ref": 57,
+        "moving": 26,
+        "pos": "under"
+      }
+    ],
+    "its-a-mouse": ["It's a mouse!", "是只小老鼠！", 26],
+    "its-in-the-closet": [
+      "It's in the closet.",
+      "它在衣柜里。",
+      {
+        "ref": 56,
+        "moving": 24,
+        "pos": "in"
+      }
+    ],
+    "its-on-the-closet": [
+      "It's on the closet.",
+      "它在衣柜上。",
+      {
+        "ref": 56,
+        "moving": 24,
+        "pos": "on"
+      }
+    ],
+    "its-under-the-closet": [
+      "It's under the closet.",
+      "它在衣柜下。",
+      {
+        "ref": 56,
+        "moving": 24,
+        "pos": "under"
+      }
+    ],
+    "its-behind-the-closet": [
+      "It's behind the closet.",
+      "它在衣柜后。",
+      {
+        "ref": 56,
+        "moving": 24,
+        "pos": "behind"
+      }
+    ],
+    "where-is-the-bird": [
+      "Where is the bird?",
+      "小鸟在哪儿？",
+      {
+        "id": 24,
+        "action": "flyBy"
+      }
+    ],
+    "dora-a-house": ["Dora, a house!", "朵拉，一座房子！", 48],
+    "yes-a-house": ["Yes, a house!", "对，一座房子！", 48],
+    "and-a-bird": ["And a bird.", "还有一只鸟。", 24],
+    "and-the-bird": [
+      "And the bird.",
+      "还有刚才那只鸟。",
+      [
+        48,
+        24
+      ]
+    ],
+    "i-see-a-plane": ["I see a plane.", "我看见一架飞机。", 8],
+    "where-is-the-mouse": ["Where is the mouse?", "老鼠在哪里？", 26],
+    "its-under-the-plane": [
+      "It's under the plane.",
+      "它在飞机下面。",
+      {
+        "ref": 8,
+        "moving": 26,
+        "pos": "under"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "see",
+      "title": "小小观察员",
+      "note": "别人问看到了什么，就从“我看见”开始回答。观察衣柜、洗手盆和马桶，再看墙上的画里画的是什么。",
+      "words": [
+        "picture",
+        "closet",
+        "sink",
+        "toilet",
+        "mouse"
+      ],
+      "lines": [
+        "what-do-you-see",
+        "i-see-a-closet",
+        "i-see-a-toilet",
+        "i-see-a-sink",
+        "i-see-a-picture",
+        "a-picture-of-a-cat",
+        "i-see-a-sofa"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🚰",
+              "voice": "找一找，洗手盆。",
+              "answer": "i-see-a-sink",
+              "other": [
+                "i-see-a-toilet",
+                "i-see-a-picture"
+              ],
+              "ask": "what-do-you-see"
+            },
+            {
+              "clue": "🖼️",
+              "voice": "找一找，一幅画。",
+              "answer": "i-see-a-picture",
+              "other": [
+                "i-see-a-sink",
+                "i-see-a-closet"
+              ],
+              "ask": "what-do-you-see"
+            },
+            {
+              "clue": "🚽",
+              "voice": "找一找，马桶。",
+              "answer": "i-see-a-toilet",
+              "other": [
+                "i-see-a-sink",
+                "i-see-a-closet"
+              ],
+              "ask": "what-do-you-see"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "what-do-you-see",
+            [
+              "what-do-you-see",
+              "i-see-a-closet"
+            ],
+            [
+              "what-do-you-see",
+              "i-see-a-toilet"
+            ],
+            [
+              "what-do-you-see",
+              "i-see-a-sink"
+            ],
+            [
+              "what-do-you-see",
+              "i-see-a-picture"
+            ],
+            "a-picture-of-a-cat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mouse",
+      "title": "小鼠的脚印",
+      "note": "听听小鼠躲在哪里。桌子下、椅子后、冰箱上，最后再看看洗手盆下面。",
+      "words": [
+        "table",
+        "fridge",
+        "chair",
+        "tv",
+        "sofa",
+        "scared"
+      ],
+      "lines": [
+        "where-is-it",
+        "its-under-the-table",
+        "its-behind-the-chair",
+        "its-on-the-fridge",
+        "im-scared",
+        "its-under-the-sink",
+        "its-a-mouse"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "build",
+          "line": "where-is-it"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "where-is-it",
+            [
+              "where-is-it",
+              "its-under-the-table"
+            ],
+            [
+              "where-is-it",
+              "its-behind-the-chair"
+            ],
+            [
+              "where-is-it",
+              "its-on-the-fridge"
+            ],
+            [
+              "where-is-it",
+              "its-under-the-sink"
+            ],
+            "its-a-mouse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bird",
+      "title": "小鸟搬家",
+      "note": "小鸟飞到衣柜旁。听它是在里面、上面、下面还是后面。先听完整的位置，再点出小鸟藏身的图。",
+      "words": [
+        "in",
+        "on",
+        "under",
+        "behind"
+      ],
+      "lines": [
+        "its-in-the-closet",
+        "its-on-the-closet",
+        "its-under-the-closet",
+        "its-behind-the-closet",
+        "where-is-the-bird"
+      ],
+      "games": [
+        {
+          "type": "place",
+          "ref": 56,
+          "moving": 24
+        },
+        {
+          "type": "build",
+          "line": "where-is-the-bird"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "where-is-the-bird",
+            [
+              "where-is-the-bird",
+              "its-in-the-closet"
+            ],
+            [
+              "where-is-the-bird",
+              "its-on-the-closet"
+            ],
+            [
+              "where-is-the-bird",
+              "its-under-the-closet"
+            ],
+            [
+              "where-is-the-bird",
+              "its-behind-the-closet"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "picture",
+      "title": "朵拉看画",
+      "note": "第一次看到一只鸟，说“一只”。再找到刚才那只鸟，就说“那只”。这一次，画里还有玩具飞机和一只小老鼠。",
+      "words": [
+        "a-house",
+        "a-bird",
+        "the-bird",
+        "a-plane"
+      ],
+      "lines": [
+        "dora-a-house",
+        "yes-a-house",
+        "and-a-bird",
+        "and-the-bird",
+        "i-see-a-plane",
+        "where-is-the-mouse",
+        "its-under-the-plane"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "第一次发现一只鸟。",
+              "voice": "第一次发现一只鸟。",
+              "answer": "and-a-bird",
+              "other": [
+                "and-the-bird",
+                "yes-a-house"
+              ]
+            },
+            {
+              "clue": "重新找到刚才那只鸟。",
+              "voice": "重新找到刚才那只鸟。",
+              "answer": "and-the-bird",
+              "other": [
+                "and-a-bird",
+                "i-see-a-plane"
+              ]
+            },
+            {
+              "clue": "🐭　它躲在玩具飞机下。",
+              "voice": "它躲在玩具飞机下。",
+              "answer": "its-under-the-plane",
+              "other": [
+                "i-see-a-plane",
+                "and-a-bird"
+              ],
+              "ask": "where-is-the-mouse"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "dora-a-house",
+              "yes-a-house"
+            ],
+            "and-a-bird",
+            "and-the-bird",
+            "i-see-a-plane",
+            [
+              "where-is-the-mouse",
+              "its-under-the-plane"
+            ]
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "想知道朋友看到了什么。",
+              "voice": "想知道朋友看到了什么。",
+              "answer": "what-do-you-see",
+              "other": [
+                "where-is-it",
+                "where-is-the-bird"
+              ]
+            },
+            {
+              "clue": "🛋️",
+              "voice": "找一找，沙发。",
+              "answer": "i-see-a-sofa",
+              "other": [
+                "i-see-a-sink",
+                "i-see-a-closet"
+              ],
+              "ask": "what-do-you-see"
+            },
+            {
+              "clue": "🐦　在衣柜后，露出半个脑袋。",
+              "voice": "在衣柜后，露出半个脑袋。",
+              "answer": "its-behind-the-closet",
+              "other": [
+                "its-in-the-closet",
+                "its-on-the-closet"
+              ],
+              "ask": "where-is-the-bird"
+            },
+            {
+              "clue": "🐭　小鼠藏在洗手盆下面。",
+              "voice": "小鼠藏在洗手盆下面。",
+              "answer": "its-under-the-sink",
+              "other": [
+                "its-under-the-table",
+                "its-under-the-plane"
+              ],
+              "ask": "where-is-the-mouse"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What do you see?",
+      "你看到了什么？",
+      "I see a bird.",
+      "I see a mouse."
+    ],
+    "first": [
+      "Where is the bird?",
+      "小鸟在哪里？",
+      "It's in the closet.",
+      "It's on the closet."
+    ],
+    "second": [
+      "Where is the mouse?",
+      "小鼠在哪里？",
+      "It's under the sink.",
+      "It's under the table."
+    ]
+  },
+  "extra": [
+    [
+      "A closet, a sink and a toilet.",
+      "一个衣柜、一个水槽和一个马桶。"
+    ]
+  ]
+}

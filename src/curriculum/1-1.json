@@ -1,0 +1,357 @@
+{
+  "id": "1-1",
+  "place": "交个朋友",
+  "title": "Hello, I'm Andy",
+  "words": {
+    "good-morning": ["Good morning.", "早上好", "🌅"],
+    "here": ["Here!", "到！", "🙋"],
+    "mr-leo": ["Mr Leo", "利奥老师", "👨‍🏫"],
+    "miss-gao": ["Miss Gao", "高老师", "👩‍🏫"],
+    "hello": ["Hello!", "你好", "👋"],
+    "hi": ["Hi!", "嗨", "🙋"],
+    "good-afternoon": ["Good afternoon.", "下午好", "🌤️"],
+    "goodbye": ["Goodbye!", "再见", "🚢"],
+    "miss": ["Miss", "女老师的称呼", "👩‍🏫"],
+    "mr": ["Mr", "男老师的称呼", "👨‍🏫"],
+    "i": ["I", "我", "🙋"],
+    "my": ["my", "我的", "🏷️"],
+    "you": ["you", "你", "👉"],
+    "is": ["is", "是", "🟰"],
+    "name": ["name", "名字", "📛"],
+    "im": ["I'm", "我是", "🙋"],
+    "super": ["Super!", "超级棒", "🚀"],
+    "good": ["Good!", "很好", "👍"],
+    "ok": ["OK!", "还不错", "👌"],
+    "great": ["Great!", "太棒了", "🌟"]
+  },
+  "lines": {
+    "good-morning-mr-leo": ["Good morning, Mr Leo.", "早上好，利奥老师。", 72],
+    "sunny": ["Sunny!", "小太阳！", "🙋"],
+    "here-mr-leo": ["Here, Mr Leo.", "到，利奥老师。", 72],
+    "here-miss-gao": ["Here, Miss Gao.", "到，高老师。", 73],
+    "hello-im-andy": ["Hello, I'm Andy.", "你好，我是安迪。", 19],
+    "hello-andy": ["Hello, Andy.", "你好，安迪。", 19],
+    "im-mr-leo": ["I'm Mr Leo.", "我是利奥老师。", 72],
+    "hello-mr-leo": ["Hello, Mr Leo.", "你好，利奥老师。", 72],
+    "hello-miss-gao": ["Hello, Miss Gao.", "你好，高老师。", 73],
+    "good-afternoon": ["Good afternoon.", "下午好。", "🌤️"],
+    "goodbye": ["Goodbye!", "再见！", 44],
+    "good-morning": ["Good morning.", "早上好。", "🌅"],
+    "whats-your-name": ["What's your name?", "你叫什么名字？", "🏷️"],
+    "my-name-is-andy": ["My name is Andy.", "我的名字叫安迪。", 19],
+    "i-am-andy": ["I am Andy.", "我是安迪。", 19],
+    "im-andy": ["I'm Andy.", "我是安迪。", 19],
+    "my-name-is-sunny": ["My name is Sunny.", "我的名字叫小太阳。", "☀️"],
+    "im-sunny": ["I'm Sunny.", "我是小太阳。", "☀️"],
+    "hi-hello-whats-your-name": ["Hi, hello. What's your name?", "嗨，你好。你叫什么名字？", "👋"],
+    "how-are-you": ["How are you?", "你好吗？", "😊"],
+    "super-good-ok-great": ["Super! Good! OK! Great!", "超级棒！很好！还不错！太棒了！", "🌟"],
+    "im-fine-thank-you-and-you": ["I'm fine, thank you. And you?", "我很好，谢谢。你呢？", "😊"],
+    "great": ["Great!", "太棒了！", 79]
+  },
+  "stages": [
+    {
+      "id": "greet",
+      "title": "早安，老师",
+      "note": "太阳升起来啦，向老师问早。听到自己的名字就举起手，大声说到！",
+      "words": [
+        "good-morning",
+        "here",
+        "mr-leo",
+        "miss-gao"
+      ],
+      "lines": [
+        "good-morning-mr-leo",
+        "sunny",
+        "here-mr-leo",
+        "here-miss-gao"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "reply",
+          "ask": "sunny",
+          "line": "here-mr-leo",
+          "wrong": [
+            "hello-im-andy",
+            "goodbye"
+          ],
+          "clue": "利奥老师在点小太阳的名字。"
+        },
+        {
+          "type": "speak",
+          "line": "here-miss-gao",
+          "ask": "sunny",
+          "alts": []
+        }
+      ]
+    },
+    {
+      "id": "andy",
+      "title": "安迪来了",
+      "note": "新朋友安迪来了。听听他说自己的名字。见到男老师和女老师，称呼也不一样。",
+      "words": [
+        "hello",
+        "hi",
+        "good-afternoon",
+        "goodbye",
+        "miss",
+        "mr"
+      ],
+      "lines": [
+        "hello-im-andy",
+        "hello-andy",
+        "im-mr-leo",
+        "hello-mr-leo",
+        "hello-miss-gao",
+        "good-afternoon",
+        "goodbye",
+        "good-morning"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "下午两点到校，向老师问好。",
+              "voice": "下午两点到校，向老师问好。",
+              "answer": "good-afternoon",
+              "other": [
+                "good-morning",
+                "goodbye"
+              ]
+            },
+            {
+              "clue": "放学了，和老师道别。",
+              "voice": "放学了，和老师道别。",
+              "answer": "goodbye",
+              "other": [
+                "good-afternoon",
+                "good-morning"
+              ]
+            },
+            {
+              "clue": "遇见高老师。",
+              "voice": "遇见高老师。",
+              "answer": "hello-miss-gao",
+              "other": [
+                "hello-andy",
+                "hello-mr-leo"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "hello-im-andy",
+            [
+              "hello-im-andy",
+              "hello-andy"
+            ],
+            [
+              "im-mr-leo",
+              "hello-mr-leo"
+            ],
+            "good-afternoon",
+            "goodbye"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "names",
+      "title": "名字拍手歌",
+      "note": "两人面对面，拍手问名字。先扮演安迪，再用游戏名字小太阳回答。",
+      "words": [
+        "i",
+        "my",
+        "you",
+        "is",
+        "name",
+        "im"
+      ],
+      "lines": [
+        "whats-your-name",
+        "my-name-is-andy",
+        "i-am-andy",
+        "im-andy",
+        "my-name-is-sunny",
+        "im-sunny",
+        "hi-hello-whats-your-name"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "build",
+          "line": "my-name-is-sunny"
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "hi-hello-whats-your-name",
+            "my-name-is-andy",
+            "hi-hello-whats-your-name",
+            "my-name-is-sunny"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "whats-your-name",
+            [
+              "hi-hello-whats-your-name",
+              "my-name-is-andy"
+            ],
+            "im-andy",
+            [
+              "whats-your-name",
+              "my-name-is-sunny"
+            ],
+            "im-sunny"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend",
+      "title": "你好吗",
+      "note": "朋友问你今天过得怎么样，说说自己的心情。先谢谢对方，再问问他。",
+      "words": [
+        "super",
+        "good",
+        "ok",
+        "great"
+      ],
+      "lines": [
+        "how-are-you",
+        "super-good-ok-great",
+        "im-fine-thank-you-and-you",
+        "great"
+      ],
+      "games": [
+        {
+          "type": "trail",
+          "ask": "super-good-ok-great",
+          "order": [
+            "super",
+            "good",
+            "ok",
+            "great"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "how-are-you",
+            [
+              "how-are-you",
+              "im-fine-thank-you-and-you"
+            ],
+            [
+              "im-fine-thank-you-and-you",
+              "great"
+            ]
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "刚进教室，向男老师问早。",
+              "voice": "刚进教室，向男老师问早。",
+              "answer": "good-morning-mr-leo",
+              "other": [
+                "good-afternoon",
+                "here-mr-leo"
+              ]
+            },
+            {
+              "clue": "你扮演小太阳。",
+              "voice": "你扮演小太阳。",
+              "answer": "my-name-is-sunny",
+              "other": [
+                "im-andy",
+                "great"
+              ],
+              "ask": "whats-your-name"
+            },
+            {
+              "clue": "问问新同桌叫什么。",
+              "voice": "问问新同桌叫什么。",
+              "answer": "whats-your-name",
+              "other": [
+                "how-are-you",
+                "goodbye"
+              ]
+            },
+            {
+              "clue": "回应同桌，再问候他。",
+              "voice": "回应同桌，再问候他。",
+              "answer": "im-fine-thank-you-and-you",
+              "other": [
+                "here-miss-gao",
+                "im-sunny"
+              ],
+              "ask": "how-are-you"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What's your name?",
+      "用小岛上的名字介绍自己吧！",
+      "I'm Andy.",
+      "I'm Sunny."
+    ],
+    "first": [
+      "Hello, Andy! How are you?",
+      "你好，安迪！你好吗？",
+      "I'm fine, thank you. And you?",
+      "Great!"
+    ],
+    "second": [
+      "Hi, Sunny! How are you?",
+      "嗨，小太阳！你好吗？",
+      "Super!",
+      "Good!"
+    ]
+  },
+  "extra": [
+    [
+      "Hello! What's your name?",
+      "你好！你叫什么名字？"
+    ],
+    [
+      "Hello, Sunny. How are you?",
+      "小太阳，你好。你好吗？"
+    ],
+    [
+      "Hello, my name is Sunny.",
+      "你好，我叫小太阳。"
+    ],
+    [
+      "Hi, my name is Andy.",
+      "嗨，我叫安迪。"
+    ],
+    [
+      "Hello, Andy. How are you?",
+      "你好，安迪。你好吗？"
+    ],
+    [
+      "Hello, Andy. Hello, Sunny. How are you?",
+      "你好，安迪。你好，小太阳。你们好吗？"
+    ]
+  ]
+}

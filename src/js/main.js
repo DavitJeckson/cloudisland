@@ -26,7 +26,6 @@ const character=(i,cls='')=>`<img class="pal ${cls}" draggable="false" src="${im
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
-const newYear=()=>Object.fromEntries(schoolUnits.map(u=>[u.id,{pos:0,taught:0,stars:0,finished:0}]));
 const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
 function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',1);r.onupgradeneeded=()=>r.result.createObjectStore('player');r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
@@ -40,14 +39,14 @@ function save(){
     tr.commit?.();
   }catch(e){toast('当前无法存档，请检查浏览器权限。')}
 }
-document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();silence();cancelMic();stopMusic() }else music()});
-window.addEventListener('pagehide',()=>{pauseLecture();save();cancelMic();silence();stopMusic()});
+document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();stopSong();silence();cancelMic();stopMusic() }else music()});
+window.addEventListener('pagehide',()=>{pauseLecture();stopSong();save();cancelMic();silence();stopMusic()});
 function toast(v){let el=$('#toasts');if(!el)return;if(pop.open){pop.append(el)}else document.body.append(el);el.textContent=v;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
 function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document.body.append($('#toasts'));pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0}
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();
@@ -57,7 +56,8 @@ function enter(name){
 const stars=()=>Object.values(data.year).reduce((s,x)=>s+x.stars,0);
 const starLine=n=>`<div class="starline">${[1,2,3].map(i=>`<span class="${n<i?'dim':''}">${ic('star')}</span>`).join('')}</div>`;
 function soundBtns(){return round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')+round('setup','gear','设置','gear')}
-function confetti(){let fx=$('#fx');fx.innerHTML=Array.from({length:45},(_,i)=>`<i style="left:${Math.random()*100}%;--d:${Math.random()*.7}s;--x:${Math.random()*180-90}px;background:${['#ffbc23','#ff597f','#47dcbd','#a490f5','#fff288'][i%5]}"></i>`).join('');setTimeout(()=>fx.replaceChildren(),3000)}
+let confettiTimer=0;
+function confetti(){clearTimeout(confettiTimer);let fx=$('#fx');fx.innerHTML=Array.from({length:45},(_,i)=>`<i style="left:${Math.random()*100}%;--d:${Math.random()*.7}s;--x:${Math.random()*180-90}px;background:${['#ffbc23','#ff597f','#47dcbd','#a490f5','#fff288'][i%5]}"></i>`).join('');confettiTimer=setTimeout(()=>fx.replaceChildren(),3000)}
 function act(a){
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
 if(lecture)return lectureAction(k,i);
@@ -66,15 +66,27 @@ case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');
 case 'begin':return beginSchool();
 case 'map':return map();
 case 'album':return notebook(i??data.unit);
-case 'advanceUnit':if(data.unit+1<schoolUnits.length){data.unit++;return beginSchool()}return map();
-case 'schoolStudy':closePop(false);data.unit=i;return beginSchool();
+case 'festivals':return revisionMenu();
+case 'revision':return beginRevision(i);
+case 'advanceUnit':revision=-1;if(data.unit+1<schoolUnits.length){data.unit++;return beginSchool()}return map();
+case 'schoolStudy':closePop(false);revision=-1;data.unit=i;return beginSchool(j);
 case 'schoolWord':return say(unitAt(i).parts.flatMap(p=>p.words)[j][0]);
+case 'schoolExtra':return say(unitAt(i).extra[j][0]);
+case 'schoolLine':return say(unitAt(i).parts.flatMap(p=>p.lines)[j][0]);
 case 'review':return reviewSchool();
 case 'sample':return say(unitAt().title);
+case 'mapScreen':return toggleScreen();
 case 'setup':return settings();
 case 'recap':return chatRecap();
 case 'replayChat':return say(chat.slice(-12)[i].text);
-case 'sound':data.sound=!data.sound;save();if(!data.sound){silence();stopMusic()}else{music();chime('pick')};$$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
+case 'sound':
+  stopSong();
+  data.sound=!data.sound;save();
+  if(!data.sound){silence();stopMusic()}else{music();chime('pick')}
+  if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
+    renderSchoolGame();autoSpeak(board.lines);
+  }
+  $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
 case 'chat':return openChat();
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
@@ -85,7 +97,7 @@ default:if(pop.open)return setupAction(k,i);if(scene==='chat')return chatAction(
 }}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');
-  if((!b&&scene!=='map')||b?.disabled||Number(b?.dataset.ignore)>Date.now())return;
+  if((!b&&scene!=='map')||b?.disabled)return;
   unlockAudio();
   if(b)act(b.dataset.a);
   music();
@@ -101,7 +113,14 @@ function migrate(saved){
   if(!schoolUnits[state.unit])state.unit=0;
   // Legacy six-course records stay untouched in IndexedDB and never count toward the year.
   delete state.book;delete state.selected;
-  state.year={...newYear(),...state.year};
+  state.year=newYear();
+  if(saved.year)for(const u of allCourses){
+    if(!saved.year[u.id])continue;
+    try{
+      const year={...state.year,[u.id]:saved.year[u.id]};
+      state.year[u.id]=readProgress({app:'CloudIsland-v1',year})[u.id];
+    }catch{/* One unreadable unit must not reset the others. */}
+  }
   return state;
 }
 async function init(){

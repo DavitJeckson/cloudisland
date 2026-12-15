@@ -1,0 +1,374 @@
+{
+  "id": "1-2",
+  "place": "我的书包",
+  "title": "I have a new bag",
+  "words": {
+    "bag": ["bag", "书包", "🎒"],
+    "book": ["book", "书", "📘"],
+    "pencil": ["pencil", "铅笔", "✏️"],
+    "new": ["new", "新的", "✨"],
+    "pencil-case": ["pencil-case", "铅笔盒", "👝"],
+    "ruler": ["ruler", "尺子", "📏"],
+    "eraser": ["eraser", "橡皮", "🧽"],
+    "a": ["a", "一个，像一只书包", "1"],
+    "an": ["an", "一个，像一块橡皮", "1"],
+    "i": ["I", "我", "🙋"],
+    "have": ["have", "有", "🎒"],
+    "my": ["my", "我的", "🙋"],
+    "your": ["your", "你的", "👉"],
+    "is": ["is", "是", "🟰"],
+    "and": ["and", "和", "➕"],
+    "open": ["open", "打开", "📖"],
+    "close": ["close", "合上", "📕"]
+  },
+  "lines": {
+    "i-have-a-book": ["I have a book.", "我有一本书。", 1],
+    "i-have-a-new-bag": [
+      "I have a new bag.",
+      "我有一个新书包。",
+      {
+        "id": 0,
+        "action": "brandNew"
+      }
+    ],
+    "i-have-a-new-pencil": ["I have a new pencil.", "我有一支新铅笔。", 2],
+    "here-is-my-pencil-it-is-new": ["Here is my pencil. It is new.", "这是我的铅笔。它是新的。", 2],
+    "show-me-your-book": ["Show me your book.", "给我看看你的书。", 1],
+    "ok-my-book": ["OK, my book.", "好的，我的书。", 1],
+    "show-me-your-pencil-case": ["Show me your pencil-case.", "给我看看你的铅笔盒。", 3],
+    "show-me-your-ruler": ["Show me your ruler.", "给我看看你的尺子。", 4],
+    "i-have-a-pencil-case": ["I have a pencil-case.", "我有一个笔袋。", 3],
+    "i-have-an-eraser": ["I have an eraser.", "我有一块橡皮。", 5],
+    "it-is-new": [
+      "It is new.",
+      "它是新的。",
+      {
+        "id": 5,
+        "action": "brandNew"
+      }
+    ],
+    "bag-bag-a-bag": ["Bag, bag, a bag.", "书包，书包，一个书包。", 0],
+    "book-book-a-book": ["Book, book, a book.", "书，书，一本书。", 1],
+    "ruler-ruler-a-ruler": ["Ruler, ruler, a ruler.", "尺子，尺子，一把尺子。", 4],
+    "pencil-pencil-a-pencil": ["Pencil, pencil, a pencil.", "铅笔，铅笔，一支铅笔。", 2],
+    "i-have-a-bag-a-book-an-eraser-and-a-ruler": [
+      "I have a bag, a book, an eraser and a ruler.",
+      "我有一个书包、一本书、一块橡皮和一把尺子。",
+      [
+        0,
+        1,
+        5,
+        4
+      ]
+    ],
+    "open-your-book": ["Open your book.", "打开书。", "📖"],
+    "close-your-book": ["Close your book.", "合上书。", "📕"],
+    "ok-my-ruler": ["OK, my ruler.", "好的，我的尺子。", 4],
+    "ok-my-pencil-case": ["OK, my pencil-case.", "好的，我的笔袋。", 3],
+    "show-me-your-eraser": ["Show me your eraser.", "给我看看你的橡皮。", 5],
+    "my-ruler-is-new": [
+      "My ruler is new.",
+      "我的尺子是新的。",
+      {
+        "id": 4,
+        "action": "brandNew"
+      }
+    ],
+    "i-have-a-bag": ["I have a bag.", "我有一个书包。", 0],
+    "i-have-a-new-tooth": ["I have a new tooth!", "我长了一颗新牙！", 6],
+    "me-too": ["Me too!", "我也是！", "😄"]
+  },
+  "stages": [
+    {
+      "id": "new",
+      "title": "打开新书包",
+      "note": "先说我有，再说是什么。新书包和新铅笔的名字前面，都能加上“新的”。",
+      "words": [
+        "bag",
+        "book",
+        "pencil",
+        "new"
+      ],
+      "lines": [
+        "i-have-a-book",
+        "i-have-a-new-bag",
+        "i-have-a-new-pencil",
+        "here-is-my-pencil-it-is-new",
+        "i-have-a-bag"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "build",
+          "line": "i-have-a-book"
+        },
+        {
+          "type": "speak",
+          "turns": ["i-have-a-bag", "i-have-a-new-bag", "i-have-a-new-pencil"]
+        }
+      ]
+    },
+    {
+      "id": "objects",
+      "title": "文具来报到",
+      "note": "听一听，一只笔袋和一块橡皮的开头有什么不同？读到橡皮，前面的小词要把鼻音带出来。",
+      "words": [
+        "pencil-case",
+        "ruler",
+        "eraser",
+        "book"
+      ],
+      "lines": [
+        "show-me-your-book",
+        "ok-my-book",
+        "show-me-your-pencil-case",
+        "show-me-your-ruler",
+        "i-have-a-pencil-case",
+        "i-have-an-eraser",
+        "it-is-new"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "read",
+          "words": [
+            "a",
+            "an",
+            "i",
+            "have"
+          ]
+        },
+        {
+          "type": "build",
+          "line": "i-have-an-eraser"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "show-me-your-book",
+            [
+              "show-me-your-book",
+              "ok-my-book"
+            ],
+            "i-have-a-pencil-case",
+            "i-have-an-eraser",
+            "it-is-new"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "title": "装好书包",
+      "note": "先听清单，再按顺序装进书包。念完每一件，最后两件之间记得说“和”。",
+      "words": [
+        "bag",
+        "book",
+        "eraser",
+        "ruler",
+        "pencil"
+      ],
+      "lines": [
+        "bag-bag-a-bag",
+        "book-book-a-book",
+        "ruler-ruler-a-ruler",
+        "pencil-pencil-a-pencil",
+        "i-have-a-bag-a-book-an-eraser-and-a-ruler"
+      ],
+      "games": [
+        {
+          "type": "trail",
+          "ask": "i-have-a-bag-a-book-an-eraser-and-a-ruler",
+          "order": [
+            "bag",
+            "book",
+            "eraser",
+            "ruler"
+          ]
+        },
+        {
+          "type": "read",
+          "words": [
+            "new",
+            "my",
+            "your",
+            "is",
+            "and"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "bag-bag-a-bag",
+            "book-book-a-book",
+            "ruler-ruler-a-ruler",
+            "pencil-pencil-a-pencil",
+            "i-have-a-bag-a-book-an-eraser-and-a-ruler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "show",
+      "title": "文具小指挥",
+      "note": "轮流当老师，先请同桌出示尺子、笔袋和橡皮，再指挥大家打开书，合上书。",
+      "words": [
+        "open",
+        "close",
+        "ruler",
+        "eraser"
+      ],
+      "lines": [
+        "open-your-book",
+        "close-your-book",
+        "show-me-your-ruler",
+        "ok-my-ruler",
+        "show-me-your-pencil-case",
+        "ok-my-pencil-case",
+        "show-me-your-eraser",
+        "my-ruler-is-new",
+        "i-have-a-new-tooth",
+        "me-too"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "递上朋友要看的东西。",
+              "voice": "递上朋友要看的东西。",
+              "answer": "ok-my-ruler",
+              "other": [
+                "ok-my-pencil-case",
+                "my-ruler-is-new"
+              ],
+              "ask": "show-me-your-ruler"
+            },
+            {
+              "clue": "现在换一样文具。",
+              "voice": "现在换一样文具。",
+              "answer": "ok-my-pencil-case",
+              "other": [
+                "ok-my-ruler",
+                "show-me-your-ruler"
+              ],
+              "ask": "show-me-your-pencil-case"
+            }
+          ]
+        },
+        {
+          "type": "reply",
+          "clue": "朋友长了一颗新牙，你也长了一颗。",
+          "ask": "i-have-a-new-tooth",
+          "line": "me-too",
+          "wrong": [
+            "close-your-book",
+            "open-your-book"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "show-me-your-ruler",
+            [
+              "show-me-your-ruler",
+              "ok-my-ruler"
+            ],
+            [
+              "show-me-your-pencil-case",
+              "ok-my-pencil-case"
+            ],
+            "show-me-your-eraser",
+            "open-your-book",
+            "close-your-book"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "🎒 ✨　介绍新书包。",
+              "voice": "介绍新书包。",
+              "answer": "i-have-a-new-bag",
+              "other": [
+                "i-have-a-bag",
+                "i-have-a-new-pencil"
+              ]
+            },
+            {
+              "clue": "想看看同桌的笔袋。",
+              "voice": "想看看同桌的笔袋。",
+              "answer": "show-me-your-pencil-case",
+              "other": [
+                "i-have-a-pencil-case",
+                "show-me-your-ruler"
+              ]
+            },
+            {
+              "clue": "把书给老师看。",
+              "voice": "把书给老师看。",
+              "answer": "ok-my-book",
+              "other": [
+                "ok-my-ruler",
+                "ok-my-pencil-case"
+              ],
+              "ask": "show-me-your-book"
+            },
+            {
+              "clue": "🧽　说你有一块橡皮。",
+              "voice": "说说你有一块橡皮。",
+              "answer": "i-have-an-eraser",
+              "other": [
+                "show-me-your-eraser",
+                "i-have-a-book"
+              ]
+            },
+            {
+              "clue": "下课啦，请同桌合上书。",
+              "voice": "下课啦，请同桌合上书。",
+              "answer": "close-your-book",
+              "other": [
+                "open-your-book",
+                "show-me-your-book"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What do you have?",
+      "你有什么？",
+      "I have a book.",
+      "I have a new pencil."
+    ],
+    "first": [
+      "Show me your book.",
+      "给我看看你的书。",
+      "OK, my book.",
+      "Here is my book."
+    ],
+    "second": [
+      "What colour is your pencil?",
+      "你的铅笔是什么颜色的？",
+      "It is blue.",
+      "It is red."
+    ]
+  },
+  "extra": [
+    [
+      "I have a book, a pencil-case and a ruler.",
+      "我有一本书、一个铅笔盒和一把尺子。"
+    ]
+  ]
+}

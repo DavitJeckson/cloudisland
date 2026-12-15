@@ -1,22 +1,5 @@
 
 const providers={llm:['LLM · 对话屋','chat/completions','对话模型'],tts:['TTS · 英语朗读','audio/speech','语音合成模型'],asr:['ASR · 语音识别','audio/transcriptions','语音识别模型']};
-function readProgress(payload){
-  if(payload.app!=='CloudIsland-v1')throw Error();
-  if(!payload.year){
-    if(Array.isArray(payload.progress)&&payload.progress.length===6)return null;
-    throw Error();
-  }
-  const year=newYear();
-  for(const u of schoolUnits){
-    const value=payload.year[u.id],max={taught:u.parts.length,pos:u.steps.length,stars:3,finished:1e9};
-    for(const key in max){
-      const n=value[key];
-      if(!Number.isSafeInteger(n)||n<0||n>max[key])throw Error();
-      year[u.id][key]=n;
-    }
-  }
-  return year;
-}
 // Fullscreen belongs to the document so native dialogs remain available.
 let pageOnly=false,lockingScreen=false;
 function screenActive(){
@@ -29,6 +12,12 @@ function syncScreen(){
   const active=screenActive();
   const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
   document.documentElement.classList.toggle('turn',active&&mobile&&innerHeight>innerWidth);
+  const shortcut=$('[data-a=mapScreen]');
+  if(shortcut){
+    shortcut.innerHTML=ic(active?'shrink':'expand');
+    shortcut.title=active?'退出全屏':'全屏';
+    shortcut.setAttribute('aria-label',shortcut.title);
+  }
   const control=$('[data-a=fullscreen]');
   if(control)control.innerHTML=screenLabel();
   if(!active&&lockingScreen){
@@ -57,14 +46,31 @@ async function toggleScreen(){
 document.addEventListener('fullscreenchange',syncScreen);
 document.addEventListener('webkitfullscreenchange',syncScreen);
 window.addEventListener('resize',syncScreen);
+let parentOK=false,pendingPage=0,parentProduct=0;
+function parentGate(page){
+  pendingPage=page;
+  const a=12+Math.floor(Math.random()*17),b=3+Math.floor(Math.random()*6);
+  parentProduct=a*b;
+  const panel=$('#parentGate');
+  panel.hidden=false;
+  $('#gateQuestion').textContent='请家长计算 '+a+' × '+b+' = ?';
+  $('#gateHint').textContent='';
+  $('#gateAnswer').value='';
+  $('#gateAnswer').focus();
+  panel.scrollIntoView({block:'nearest'});
+}
 function settings(page=1){
+parentOK=false;
 if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
 <div class="tabs">${[[1,'声音与练习'],[0,'阿里云百炼'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
+<input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
 <section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+ ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测百炼语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
 <label>英语示范声音<select name="voice"><option value="">优先使用内置示范音</option><option value="builtin" ${selected(data.voice==='builtin')}>内置课程示范音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
@@ -76,11 +82,12 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
 <section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
 <h3>一年级口语</h3>
-<div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>第 ${i+1} 单元</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
-<p class="sub">每单元三段小课堂，每完成一段得一星。导出文件包含 12 个单元的学习进度。</p>
+<div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>${bookLabel(i)}</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
+<p class="sub">每单元按小课堂进度点亮三颗星，学完全部内容点亮最后一颗。导出文件包含 12 个单元和 4 次复习的进度。</p>
 <div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></section>
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
+$('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
 setupAction('tab',page);$('#aliSecret').value=aliKey;
 function resetProbe(){stopProbe();$('[data-a="testAli"]').disabled=false;$$('.modelList small').forEach(el=>{el.textContent='待检测';el.className=''})}
 $('#aliSecret').oninput=resetProbe;$('#prefs').elements.aliArea.onchange=resetProbe;
@@ -104,15 +111,25 @@ if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
+const micChanged=secret!==aliKey||(!!secret&&val('aliArea')!==aliArea)||val('rec')!==data.rec||
+  configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==val('asrKey'));
 if(secret!==aliKey||aliArea!==val('aliArea'))readings.clear();aliKey=secret;aliArea=val('aliArea');data.aliArea=aliArea;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
 for(const k in providers)keys[k]=val(k+'Key');
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
-micAllowed=false;save();closePop(false);
+if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
 toast(aliActive()?'百炼已启用 · Key 仅在本页有效':'设置已保存')
 }
-function setupAction(k,i){if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
+function setupAction(k,i){
+if(k==='unlock'){
+  if(+$('#gateAnswer').value!==parentProduct){$('#gateHint').textContent='请家长再算一次。';return}
+  parentOK=true;return setupAction('tab',pendingPage);
+}
+if(!parentOK&&k==='tab'&&i!==1)return parentGate(i);
+if(!parentOK&&['backup','restore','testAli','clearAli'].includes(k))return;
+if(k==='tab')$('#parentGate').hidden=true;
+if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

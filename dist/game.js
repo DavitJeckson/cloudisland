@@ -1,184 +1,100 @@
 'use strict';
-const speechFiles={"Goodbye!":"./audio/56.mp3","I'm Sunny.":"./audio/58.mp3","Good night!":"./audio/61.mp3","How are you?":"./audio/64.mp3","My name is Sunny.":"./audio/65.mp3","See you soon!":"./audio/72.mp3","apple":"./audio/76.mp3","banana":"./audio/78.mp3","orange":"./audio/81.mp3","book":"./audio/105.mp3","pencil":"./audio/107.mp3","bag":"./audio/108.mp3","No, it isn't.":"./audio/115.mp3","Yes, it is.":"./audio/116.mp3","Yes, I do.":"./audio/126.mp3","In the bag.":"./audio/136.mp3","water":"./audio/167.mp3","cap":"./audio/169.mp3","Are you OK?":"./audio/184.mp3","cake":"./audio/190.mp3","balloon":"./audio/194.mp3","I like pink.":"./audio/264.mp3","Hello, I'm Sunny!":"./audio/279.mp3","早上见面，先问好。老师点到你的名字，就说“到”，再加上对老师的称呼。":"./audio/280.mp3","Good morning.":"./audio/281.mp3","Here!":"./audio/282.mp3","Mr Leo":"./audio/283.mp3","Miss Gao":"./audio/284.mp3","Good morning, Mr Leo.":"./audio/285.mp3","Sunny!":"./audio/286.mp3","Here, Mr Leo.":"./audio/287.mp3","Here, Miss Gao.":"./audio/288.mp3","问对方的名字，句尾声音轻轻落下来。报名字有两种说法。今天你的冒险名字叫小太阳。":"./audio/289.mp3","Stick your photo.":"./audio/290.mp3","Write your name.":"./audio/291.mp3","Pull the string through the holes.":"./audio/292.mp3","Hello! What's your name?":"./audio/293.mp3","Introduce yourself.":"./audio/294.mp3","朋友问你过得怎么样，可以说好、很棒或是还不错。跟着节拍换一种回答吧！":"./audio/295.mp3","Super!":"./audio/296.mp3","Good!":"./audio/297.mp3","OK!":"./audio/298.mp3","Great!":"./audio/299.mp3","Hello, Sunny. How are you?":"./audio/300.mp3","Super! Good! OK! Great!":"./audio/301.mp3","I Have a New Bag":"./audio/302.mp3","介绍自己有什么，先说“我有”，再说一样东西。想强调它是新的，就把“新的”放在物品前面。":"./audio/303.mp3","new":"./audio/304.mp3","I have a book.":"./audio/305.mp3","I have a new bag.":"./audio/306.mp3","I have a new pencil.":"./audio/307.mp3","Here is my pencil. It is new.":"./audio/308.mp3","听到“给我看看”就举起对应的文具。橡皮有两种英语说法，今天学英式的说法。":"./audio/309.mp3","pencil-case":"./audio/310.mp3","ruler":"./audio/311.mp3","rubber":"./audio/312.mp3","Show me your pencil-case.":"./audio/313.mp3","Show me your ruler.":"./audio/314.mp3","Show me your rubber.":"./audio/315.mp3","I have a book, a pencil-case and a ruler.":"./audio/316.mp3","听指令翻开书，再合上。朋友有了新牙，你也一样，就说“我也是”！":"./audio/317.mp3","open":"./audio/318.mp3","close":"./audio/319.mp3","tooth":"./audio/320.mp3","Open your book.":"./audio/321.mp3","Close your book.":"./audio/322.mp3","I have a new tooth!":"./audio/323.mp3","Me too!":"./audio/324.mp3","Count to Ten":"./audio/325.mp3","从一数到五，每只小猫只数一次。听到问有多少，就用数字回答。":"./audio/326.mp3","one":"./audio/327.mp3","two":"./audio/328.mp3","three":"./audio/329.mp3","four":"./audio/330.mp3","five":"./audio/331.mp3","One, two, three, four, five.":"./audio/332.mp3","How many cats?":"./audio/333.mp3","Three cats.":"./audio/334.mp3","接着从六数到十。先数一排，再接着数第二排，一起看看来了几只小狗。":"./audio/335.mp3","six":"./audio/336.mp3","seven":"./audio/337.mp3","eight":"./audio/338.mp3","nine":"./audio/339.mp3","ten":"./audio/340.mp3","Six, seven, eight, nine, ten.":"./audio/341.mp3","How many dogs?":"./audio/342.mp3","Eight dogs.":"./audio/343.mp3","数量放在物品前面。超过一个时，这些物品的名字末尾要加上字母 S。听听最后的小尾音。":"./audio/344.mp3","dog":"./audio/345.mp3","teddy bear":"./audio/346.mp3","cat":"./audio/347.mp3","doll":"./audio/348.mp3","How many teddy bears?":"./audio/349.mp3","I have two teddy bears.":"./audio/350.mp3","How many dolls?":"./audio/351.mp3","I have four dolls.":"./audio/352.mp3","I have six new pencils.":"./audio/353.mp3","I Like Green":"./audio/354.mp3","问颜色时，说“它是什么颜色”。回答时，先说“它是”，接着说颜色。":"./audio/355.mp3","purple":"./audio/356.mp3","blue":"./audio/357.mp3","green":"./audio/358.mp3","yellow":"./audio/359.mp3","What colour is it?":"./audio/360.mp3","It's green.":"./audio/361.mp3","Purple, blue, green and yellow.":"./audio/362.mp3","听到向上就把手举高，听到向下就放低。说自己喜欢哪种颜色时，把颜色接在“我喜欢”后面。":"./audio/363.mp3","red":"./audio/364.mp3","pink":"./audio/365.mp3","black":"./audio/366.mp3","Red up! Red down!":"./audio/367.mp3","I like black. It's cool.":"./audio/368.mp3","I like orange.":"./audio/369.mp3","看见朋友跌倒，先问他还好吗。自己没事就说“我没事”。不小心碰到别人要记得道歉。":"./audio/370.mp3","help":"./audio/371.mp3","sorry":"./audio/372.mp3","Help!":"./audio/373.mp3","I'm OK.":"./audio/374.mp3","Sorry, Bobby.":"./audio/375.mp3","Here's My Scooter":"./audio/376.mp3","展示自己的玩具，可以说“这是我的”，再接上玩具的名字。每说一样，就把它摆上货架。":"./audio/377.mp3","plane":"./audio/378.mp3","car":"./audio/379.mp3","puzzle":"./audio/380.mp3","train":"./audio/381.mp3","Here's my plane.":"./audio/382.mp3","Here's my puzzle.":"./audio/383.mp3","Here's my train.":"./audio/384.mp3","A car, a train and a plane.":"./audio/385.mp3","问朋友有没有某样东西，开头用助动词。回答也要用它，留意“有”和“没有”的不同。":"./audio/386.mp3","scooter":"./audio/387.mp3","skip rope":"./audio/388.mp3","watch":"./audio/389.mp3","Do you have a scooter?":"./audio/390.mp3","Do you have a plane?":"./audio/391.mp3","No, I don't.":"./audio/392.mp3","试着分四句话介绍你的火车。先说有什么，再说颜色、新旧，最后说你喜不喜欢。":"./audio/393.mp3","I have a train.":"./audio/394.mp3","It's red and green.":"./audio/395.mp3","It's new.":"./audio/396.mp3","I like my train.":"./audio/397.mp3","I Can Swing":"./audio/398.mp3","说别人是什么动物，用“他是”。扮演动物时，改成“我是”。说本领时，“能”后面直接加动作。":"./audio/399.mp3","lion":"./audio/400.mp3","monkey":"./audio/401.mp3","rabbit":"./audio/402.mp3","elephant":"./audio/403.mp3","kangaroo":"./audio/404.mp3","Andy is a monkey.":"./audio/405.mp3","Andy can swing.":"./audio/406.mp3","I'm a lion. I can run.":"./audio/407.mp3","I'm a kangaroo. I can jump.":"./audio/408.mp3","先说动作，再说像哪种动物。听一听，试着用手指模仿这些动作。":"./audio/409.mp3","run":"./audio/410.mp3","jump":"./audio/411.mp3","walk":"./audio/412.mp3","swing":"./audio/413.mp3","Run like a lion.":"./audio/414.mp3","Jump like a kangaroo.":"./audio/415.mp3","Walk like an elephant.":"./audio/416.mp3","Swing like a monkey.":"./audio/417.mp3","小鸟飞过河，小鱼游过河。遇到需要帮助的伙伴，主动说“让我来帮你”，得到帮助别忘了道谢。":"./audio/418.mp3","fish":"./audio/419.mp3","bird":"./audio/420.mp3","swim":"./audio/421.mp3","fly":"./audio/422.mp3","I'm a bird. I can fly.":"./audio/423.mp3","I'm a fish. I can swim.":"./audio/424.mp3","Let me help you.":"./audio/425.mp3","Thank you.":"./audio/426.mp3","I'm a bird.":"./audio/427.mp3","I Love My Family":"./audio/428.mp3","问照片里的人是谁，用“这是谁”。回答自己的家人时，先说“我的”，再说称呼。":"./audio/429.mp3","father":"./audio/430.mp3","mother":"./audio/431.mp3","brother":"./audio/432.mp3","sister":"./audio/433.mp3","baby":"./audio/434.mp3","Who's this?":"./audio/435.mp3","My mother.":"./audio/436.mp3","My father.":"./audio/437.mp3","My baby sister.":"./audio/438.mp3","说艾米的妈妈，在艾米的名字后面加上撇号和字母 S，表示是谁的。再试试说安迪的书包。":"./audio/439.mp3","grandpa":"./audio/440.mp3","grandma":"./audio/441.mp3","Amy's mother":"./audio/442.mp3","Andy's bag":"./audio/443.mp3","Amy's mother.":"./audio/444.mp3","One for grandpa, one for grandma.":"./audio/445.mp3","It's Andy's bag.":"./audio/446.mp3","高和矮是一对，大和小是一对。跟着节拍读这首歌谣，伸手比一比。":"./audio/447.mp3","short":"./audio/448.mp3","tall":"./audio/449.mp3","big":"./audio/450.mp3","small":"./audio/451.mp3","Mother short, father tall.":"./audio/452.mp3","Brother big, sister small.":"./audio/453.mp3","Short or tall, big or small,":"./audio/454.mp3","I love them all.":"./audio/455.mp3","One for me.":"./audio/456.mp3","Come to My House":"./audio/457.mp3","向客人介绍房间，用“这是”，再说出房间名。看看哪里可以睡觉，哪里可以做饭。":"./audio/458.mp3","house":"./audio/459.mp3","living-room":"./audio/460.mp3","bedroom":"./audio/461.mp3","kitchen":"./audio/462.mp3","washroom":"./audio/463.mp3","Come to my house.":"./audio/464.mp3","This is the bedroom.":"./audio/465.mp3","This is the kitchen.":"./audio/466.mp3","This is the living-room.":"./audio/467.mp3","想知道朋友在哪里，先问“在哪儿”，再说名字。回答在某个房间里，记得用表示“在里面”的词。":"./audio/468.mp3","sleep":"./audio/469.mp3","eat":"./audio/470.mp3","cook":"./audio/471.mp3","play":"./audio/472.mp3","Where's Sammy?":"./audio/473.mp3","In the bedroom.":"./audio/474.mp3","I sleep in the bedroom.":"./audio/475.mp3","I eat in the kitchen.":"./audio/476.mp3","想邀请朋友一起做事，就说“让我们”，后面直接接动作。选一件有趣的事一起做吧。":"./audio/477.mp3","wash":"./audio/478.mp3","watch TV":"./audio/479.mp3","I'm bored!":"./audio/480.mp3","Let's play.":"./audio/481.mp3","Let's watch TV.":"./audio/482.mp3","Let's cook.":"./audio/483.mp3","Let's wash the dog.":"./audio/484.mp3","This Is My Room":"./audio/485.mp3","先听物品的线索，再猜“它是什么”。第一次提到一件东西用“一个”，说那件指定的东西时就用“那个”。":"./audio/486.mp3","room":"./audio/487.mp3","bed":"./audio/488.mp3","desk":"./audio/489.mp3","chair":"./audio/490.mp3","This is my room.":"./audio/491.mp3","What is it?":"./audio/492.mp3","It's a chair.":"./audio/493.mp3","It's on the bed. What is it?":"./audio/494.mp3","It's the bag.":"./audio/495.mp3","听到“把书放好”，先找书，再听位置。放到里面、上面、下面和后面，意思可不同。":"./audio/496.mp3","in":"./audio/497.mp3","on":"./audio/498.mp3","under":"./audio/499.mp3","behind":"./audio/500.mp3","Put your book in your bag.":"./audio/501.mp3","Put your book on your bag.":"./audio/502.mp3","Put your book under your bag.":"./audio/503.mp3","Put your book behind your bag.":"./audio/504.mp3","描述小蜘蛛的位置，先说“它在”，然后说什么地方。听一听，它从哪里爬到了哪里？":"./audio/505.mp3","door":"./audio/506.mp3","floor":"./audio/507.mp3","wall":"./audio/508.mp3","It's on the floor.":"./audio/509.mp3","It's under the desk.":"./audio/510.mp3","It's behind the door.":"./audio/511.mp3","It's in the bag.":"./audio/512.mp3","It's a bed.":"./audio/513.mp3","What Do You See?":"./audio/514.mp3","问你看见什么，用“你看见了什么”。找到物品后，用“我看见”来回答。":"./audio/515.mp3","sofa":"./audio/516.mp3","closet":"./audio/517.mp3","sink":"./audio/518.mp3","toilet":"./audio/519.mp3","What do you see?":"./audio/520.mp3","I see a sofa.":"./audio/521.mp3","A closet, a sink and a toilet.":"./audio/522.mp3","想问小老鼠在哪里，可以把它的名字换成“它”。听到位置后，找一找它藏在哪件家具附近。":"./audio/523.mp3","table":"./audio/524.mp3","fridge":"./audio/525.mp3","TV":"./audio/526.mp3","Where is it?":"./audio/527.mp3","It's under the table.":"./audio/528.mp3","It's behind the chair.":"./audio/529.mp3","It's on the fridge.":"./audio/530.mp3","It's in the closet.":"./audio/531.mp3","看见奇怪的影子，可以说“我害怕”。仔细听位置，原来是小老鼠躲在水槽下面。":"./audio/532.mp3","mouse":"./audio/533.mp3","scared":"./audio/534.mp3","I'm scared!":"./audio/535.mp3","It's under the sink.":"./audio/536.mp3","It's a mouse!":"./audio/537.mp3","I Want a Pet":"./audio/538.mp3","猜它是不是某种动物，先说“是”，再说“它”。猜对和猜错的回答，仔细听最后一个词。":"./audio/539.mp3","duck":"./audio/540.mp3","frog":"./audio/541.mp3","turtle":"./audio/542.mp3","spider":"./audio/543.mp3","It goes quack, quack.":"./audio/544.mp3","Is it a frog?":"./audio/545.mp3","Is it a duck?":"./audio/546.mp3","说一类动物的特点，动物名字要用复数，接着说“是”，再说特点。找出跑得快的和走得慢的。":"./audio/547.mp3","furry":"./audio/548.mp3","scary":"./audio/549.mp3","fast":"./audio/550.mp3","slow":"./audio/551.mp3","Cats are furry.":"./audio/552.mp3","Spiders are scary.":"./audio/553.mp3","Rabbits are fast.":"./audio/554.mp3","Turtles are slow.":"./audio/555.mp3","“我有”和“我想要”不一样。想养宠物，先说你想要哪一种，再告诉朋友你可以喂它。":"./audio/556.mp3","pet":"./audio/557.mp3","feed":"./audio/558.mp3","want":"./audio/559.mp3","Do you have a pet?":"./audio/560.mp3","Do you want one?":"./audio/561.mp3","I want a turtle.":"./audio/562.mp3","I can feed it.":"./audio/563.mp3","I Want Ice-Cream!":"./audio/564.mp3","毛毛虫从水果吃到蛋糕。听清顺序，帮它找到午餐。睡一觉，它会变成蝴蝶！":"./audio/565.mp3","grape":"./audio/566.mp3","A little caterpillar is hungry.":"./audio/567.mp3","A grape, a banana, an apple, an orange and a cake.":"./audio/568.mp3","He falls asleep.":"./audio/569.mp3","He becomes a butterfly!":"./audio/570.mp3","问客人想要什么，用“你想要什么”。说出你想喝的饮料，最后加上“请”，更有礼貌。":"./audio/571.mp3","tea":"./audio/572.mp3","milk":"./audio/573.mp3","orange juice":"./audio/574.mp3","cookie":"./audio/575.mp3","What do you want?":"./audio/576.mp3","I want orange juice.":"./audio/577.mp3","Milk and a cookie, please.":"./audio/578.mp3","Water, please.":"./audio/579.mp3","说一个汉堡和一个冰淇淋时，前面的小词不同。冰淇淋的英文以元音开头，多听听它前面的小鼻音。":"./audio/580.mp3","noodles":"./audio/581.mp3","hamburger":"./audio/582.mp3","ice-cream":"./audio/583.mp3","chicken":"./audio/584.mp3","French fries":"./audio/585.mp3","What do you want, Miss?":"./audio/586.mp3","I want a hamburger.":"./audio/587.mp3","I want an ice-cream.":"./audio/588.mp3","Milk, a hamburger and an ice-cream, please.":"./audio/589.mp3","I'm Lolo.":"./audio/601.mp3","I'm Pip.":"./audio/602.mp3","I'm Tango.":"./audio/603.mp3","I'm Dot.":"./audio/604.mp3","I'm Buddy.":"./audio/605.mp3","I'm Toby.":"./audio/606.mp3","I'm Honey.":"./audio/607.mp3","I'm Hazel.":"./audio/608.mp3","I'm Mimi.":"./audio/609.mp3","I'm Scout.":"./audio/610.mp3","I'm Bamboo.":"./audio/611.mp3","I'm Cookie.":"./audio/612.mp3"};
+const lessonData={"schoolUnits":[{"id":"1-1","place":"交个朋友","title":"Hello, I'm Andy","parts":[{"id":"greet","title":"早安，老师","note":"太阳升起来啦，向老师问早。听到自己的名字就举起手，大声说到！","words":[["Good morning.","早上好","🌅"],["Here!","到！","🙋"],["Mr Leo","利奥老师","👨‍🏫"],["Miss Gao","高老师","👩‍🏫"]],"base":4,"lines":[["Good morning, Mr Leo.","早上好，利奥老师。",72],["Sunny!","小太阳！","🙋"],["Here, Mr Leo.","到，利奥老师。",72],["Here, Miss Gao.","到，高老师。",73]],"games":[{"type":"match"},{"type":"reply","ask":1,"line":2,"wrong":["Hello, I'm Andy.","Goodbye!"],"clue":"利奥老师在点小太阳的名字。"},{"type":"speak","line":3,"ask":1,"alts":[]}]},{"id":"andy","title":"安迪来了","note":"新朋友安迪来了。听听他说自己的名字。见到男老师和女老师，称呼也不一样。","words":[["Hello!","你好","👋"],["Hi!","嗨","🙋"],["Good afternoon.","下午好","🌤️"],["Goodbye!","再见","🚢"],["Miss","女老师的称呼","👩‍🏫"],["Mr","男老师的称呼","👨‍🏫"]],"base":6,"lines":[["Hello, I'm Andy.","你好，我是安迪。",19],["Hello, Andy.","你好，安迪。",19],["I'm Mr Leo.","我是利奥老师。",72],["Hello, Mr Leo.","你好，利奥老师。",72],["Hello, Miss Gao.","你好，高老师。",73],["Good afternoon.","下午好。","🌤️"],["Goodbye!","再见！",44],["Good morning.","早上好。","🌅"]],"games":[{"type":"read"},{"type":"quiz","rounds":[["下午两点到校，向老师问好。",5,7,6,null,"下午两点到校，向老师问好。"],["放学了，和老师道别。",6,5,7,null,"放学了，和老师道别。"],["遇见高老师。",4,1,3,null,"遇见高老师。"]]},{"type":"speak","turns":[0,[0,1],[2,3],5,6],"line":0}]},{"id":"names","title":"名字拍手歌","note":"两人面对面，拍手问名字。先扮演安迪，再用游戏名字小太阳回答。","words":[["I","我","🙋"],["my","我的","🏷️"],["you","你","👉"],["is","是","🟰"],["name","名字","📛"],["I'm","我是","🙋"]],"base":6,"lines":[["What's your name?","你叫什么名字？","🏷️"],["My name is Andy.","我的名字叫安迪。",19],["I am Andy.","我是安迪。",19],["I'm Andy.","我是安迪。",19],["My name is Sunny.","我的名字叫小太阳。","☀️"],["I'm Sunny.","我是小太阳。","☀️"],["Hi, hello. What's your name?","嗨，你好。你叫什么名字？","👋"]],"games":[{"type":"read"},{"type":"build","line":4,"tiles":["My","name","is","Sunny"],"punctuation":"."},{"type":"song","lyrics":[6,1,6,4]},{"type":"speak","turns":[0,[6,1],3,[0,4],5],"line":0}]},{"id":"friend","title":"你好吗","note":"朋友问你今天过得怎么样，说说自己的心情。先谢谢对方，再问问他。","words":[["Super!","超级棒","🚀"],["Good!","很好","👍"],["OK!","还不错","👌"],["Great!","太棒了","🌟"]],"base":4,"lines":[["How are you?","你好吗？","😊"],["Super! Good! OK! Great!","超级棒！很好！还不错！太棒了！","🌟"],["I'm fine, thank you. And you?","我很好，谢谢。你呢？","😊"],["Great!","太棒了！",79]],"games":[{"type":"trail","ask":1,"order":[0,1,2,3]},{"type":"speak","turns":[0,[0,2],[2,3]],"line":0},{"type":"quiz","check":true,"rounds":[["刚进教室，向男老师问早。",0,9,2,null,"刚进教室，向男老师问早。"],["你扮演小太阳。",16,15,22,12,"你扮演小太阳。"],["问问新同桌叫什么。",12,19,10,null,"问问新同桌叫什么。"],["回应同桌，再问候他。",21,3,17,19,"回应同桌，再问候他。"]],"rows":[["Good morning, Mr Leo.","早上好，利奥老师。",0],["Sunny!","小太阳！",0],["Here, Mr Leo.","到，利奥老师。",0],["Here, Miss Gao.","到，高老师。",0],["Hello, I'm Andy.","你好，我是安迪。",1],["Hello, Andy.","你好，安迪。",1],["I'm Mr Leo.","我是利奥老师。",1],["Hello, Mr Leo.","你好，利奥老师。",1],["Hello, Miss Gao.","你好，高老师。",1],["Good afternoon.","下午好。",1],["Goodbye!","再见！",1],["Good morning.","早上好。",1],["What's your name?","你叫什么名字？",2],["My name is Andy.","我的名字叫安迪。",2],["I am Andy.","我是安迪。",2],["I'm Andy.","我是安迪。",2],["My name is Sunny.","我的名字叫小太阳。",2],["I'm Sunny.","我是小太阳。",2],["Hi, hello. What's your name?","嗨，你好。你叫什么名字？",2],["How are you?","你好吗？",3],["Super! Good! OK! Great!","超级棒！很好！还不错！太棒了！",3],["I'm fine, thank you. And you?","我很好，谢谢。你呢？",3],["Great!","太棒了！",3]]}]}],"extra":[["Hello! What's your name?","你好！你叫什么名字？"],["Hello, Sunny. How are you?","小太阳，你好。你好吗？"],["Hello, my name is Sunny.","你好，我叫小太阳。"],["Hi, my name is Andy.","嗨，我叫安迪。"],["Hello, Andy. How are you?","你好，安迪。你好吗？"],["Hello, Andy. Hello, Sunny. How are you?","你好，安迪。你好，小太阳。你们好吗？"]],"chat":{"start":["What's your name?","用小岛上的名字介绍自己吧！","I'm Andy.","I'm Sunny."],"first":["Hello, Andy! How are you?","你好，安迪！你好吗？","I'm fine, thank you. And you?","Great!"],"second":["Hi, Sunny! How are you?","嗨，小太阳！你好吗？","Super!","Good!"]}},{"id":"1-2","place":"我的书包","title":"I have a new bag","parts":[{"id":"new","title":"打开新书包","note":"先说我有，再说是什么。新书包和新铅笔的名字前面，都能加上“新的”。","words":[["bag","书包","🎒"],["book","书","📘"],["pencil","铅笔","✏️"],["new","新的","✨"]],"base":4,"lines":[["I have a book.","我有一本书。",1],["I have a new bag.","我有一个新书包。",{"id":0,"action":"brandNew"}],["I have a new pencil.","我有一支新铅笔。",2],["Here is my pencil. It is new.","这是我的铅笔。它是新的。",2],["I have a bag.","我有一个书包。",0]],"games":[{"type":"hunt"},{"type":"build","line":0,"tiles":["I","have","a","book"],"punctuation":"."},{"type":"speak","turns":[4,1,2],"line":4}]},{"id":"objects","title":"文具来报到","note":"听一听，一只笔袋和一块橡皮的开头有什么不同？读到橡皮，前面的小词要把鼻音带出来。","words":[["pencil-case","铅笔盒","👝"],["ruler","尺子","📏"],["eraser","橡皮","🧽"],["book","书","📘"],["a","一个，像一只书包","1"],["an","一个，像一块橡皮","1"],["I","我","🙋"],["have","有","🎒"]],"base":4,"lines":[["Show me your book.","给我看看你的书。",1],["OK, my book.","好的，我的书。",1],["Show me your pencil-case.","给我看看你的铅笔盒。",3],["Show me your ruler.","给我看看你的尺子。",4],["I have a pencil-case.","我有一个笔袋。",3],["I have an eraser.","我有一块橡皮。",5],["It is new.","它是新的。",{"id":5,"action":"brandNew"}]],"games":[{"type":"match"},{"type":"read","words":[4,5,6,7]},{"type":"build","line":5,"tiles":["I","have","an","eraser"],"punctuation":"."},{"type":"speak","turns":[0,[0,1],4,5,6],"line":0}]},{"id":"shelf","title":"装好书包","note":"先听清单，再按顺序装进书包。念完每一件，最后两件之间记得说“和”。","words":[["bag","书包","🎒"],["book","书","📘"],["eraser","橡皮","🧽"],["ruler","尺子","📏"],["pencil","铅笔","✏️"],["new","新的","✨"],["my","我的","🙋"],["your","你的","👉"],["is","是","🟰"],["and","和","➕"]],"base":5,"lines":[["Bag, bag, a bag.","书包，书包，一个书包。",0],["Book, book, a book.","书，书，一本书。",1],["Ruler, ruler, a ruler.","尺子，尺子，一把尺子。",4],["Pencil, pencil, a pencil.","铅笔，铅笔，一支铅笔。",2],["I have a bag, a book, an eraser and a ruler.","我有一个书包、一本书、一块橡皮和一把尺子。",[0,1,5,4]]],"games":[{"type":"trail","ask":4,"order":[0,1,2,3]},{"type":"read","words":[5,6,7,8,9]},{"type":"speak","turns":[0,1,2,3,4],"line":0}]},{"id":"show","title":"文具小指挥","note":"轮流当老师，先请同桌出示尺子、笔袋和橡皮，再指挥大家打开书，合上书。","words":[["open","打开","📖"],["close","合上","📕"],["ruler","尺子","📏"],["eraser","橡皮","🧽"]],"base":4,"lines":[["Open your book.","打开书。","📖"],["Close your book.","合上书。","📕"],["Show me your ruler.","给我看看你的尺子。",4],["OK, my ruler.","好的，我的尺子。",4],["Show me your pencil-case.","给我看看你的铅笔盒。",3],["OK, my pencil-case.","好的，我的笔袋。",3],["Show me your eraser.","给我看看你的橡皮。",5],["My ruler is new.","我的尺子是新的。",{"id":4,"action":"brandNew"}],["I have a new tooth!","我长了一颗新牙！",6],["Me too!","我也是！","😄"]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["递上朋友要看的东西。",3,5,7,2,"递上朋友要看的东西。"],["现在换一样文具。",5,3,2,4,"现在换一样文具。"]]},{"type":"reply","clue":"朋友长了一颗新牙，你也长了一颗。","ask":8,"line":9,"wrong":["Close your book.","Open your book."]},{"type":"speak","turns":[2,[2,3],[4,5],6,0,1],"line":2},{"type":"quiz","check":true,"rounds":[["🎒 ✨　介绍新书包。",1,4,2,null,"介绍新书包。"],["想看看同桌的笔袋。",7,9,8,null,"想看看同桌的笔袋。"],["把书给老师看。",6,20,22,5,"把书给老师看。"],["🧽　说你有一块橡皮。",10,23,0,null,"说说你有一块橡皮。"],["下课啦，请同桌合上书。",18,17,5,null,"下课啦，请同桌合上书。"]],"rows":[["I have a book.","我有一本书。",0],["I have a new bag.","我有一个新书包。",0],["I have a new pencil.","我有一支新铅笔。",0],["Here is my pencil. It is new.","这是我的铅笔。它是新的。",0],["I have a bag.","我有一个书包。",0],["Show me your book.","给我看看你的书。",1],["OK, my book.","好的，我的书。",1],["Show me your pencil-case.","给我看看你的铅笔盒。",1],["Show me your ruler.","给我看看你的尺子。",1],["I have a pencil-case.","我有一个笔袋。",1],["I have an eraser.","我有一块橡皮。",1],["It is new.","它是新的。",1],["Bag, bag, a bag.","书包，书包，一个书包。",2],["Book, book, a book.","书，书，一本书。",2],["Ruler, ruler, a ruler.","尺子，尺子，一把尺子。",2],["Pencil, pencil, a pencil.","铅笔，铅笔，一支铅笔。",2],["I have a bag, a book, an eraser and a ruler.","我有一个书包、一本书、一块橡皮和一把尺子。",2],["Open your book.","打开书。",3],["Close your book.","合上书。",3],["Show me your ruler.","给我看看你的尺子。",3],["OK, my ruler.","好的，我的尺子。",3],["Show me your pencil-case.","给我看看你的铅笔盒。",3],["OK, my pencil-case.","好的，我的笔袋。",3],["Show me your eraser.","给我看看你的橡皮。",3],["My ruler is new.","我的尺子是新的。",3],["I have a new tooth!","我长了一颗新牙！",3],["Me too!","我也是！",3]]}]}],"extra":[["I have a book, a pencil-case and a ruler.","我有一本书、一个铅笔盒和一把尺子。"]],"chat":{"start":["What do you have?","你有什么？","I have a book.","I have a new pencil."],"first":["Show me your book.","给我看看你的书。","OK, my book.","Here is my book."],"second":["What colour is your pencil?","你的铅笔是什么颜色的？","It is blue.","It is red."]}},{"id":"1-3","place":"数到十","title":"Count from one to ten","parts":[{"id":"cats","title":"数到五","note":"一只只数，数过的小猫点一下。朋友问有几只，可以答数字，也可以加上小猫。","words":[["one","一","1"],["two","二","2"],["three","三","3"],["four","四","4"],["five","五","5"]],"base":5,"lines":[["One, two, three, four, five.","一、二、三、四、五。",{"n":5,"id":16}],["How many cats?","有几只猫？",{"n":3,"id":16}],["Three cats.","三只猫。",{"n":3,"id":16}]],"games":[{"type":"match"},{"type":"count","ask":1,"total":3,"piece":16},{"type":"speak","line":2,"ask":1,"alts":["Three."]}]},{"id":"ten","title":"十只小猫","note":"接着从六数到十。听歌时用手指跟着数，再来数一数小狗。","words":[["six","六","6"],["seven","七","7"],["eight","八","8"],["nine","九","9"],["ten","十","10"]],"base":5,"lines":[["Six, seven, eight, nine, ten.","六、七、八、九、十。",{"n":10,"id":17}],["How many dogs?","有几只狗？",{"n":8,"id":17}],["Eight dogs.","八只狗。",{"n":8,"id":17}],["Ten little cats.","十只小猫。",{"n":10,"id":16}],["One, two, three little cats.","一、二、三只小猫。",{"n":3,"id":16}],["Four, five, six little cats.","四、五、六只小猫。",{"n":6,"id":16}],["Seven, eight, nine little cats.","七、八、九只小猫。",{"n":9,"id":16}]],"games":[{"type":"mole"},{"type":"count","ask":1,"total":8,"piece":17},{"type":"song","lyrics":[4,5,6,3]},{"type":"speak","line":2,"ask":1,"alts":["Eight."]}]},{"id":"pets","title":"宠物小调查","note":"问问伙伴有几只小动物。一只猫，三只狗，听听好几只小狗的尾音有什么变化。","words":[["dog","狗","🐶"],["teddy bear","泰迪熊","🧸"],["cat","猫","🐱"],["doll","玩偶","🎎"],["one","一","1"],["two","二","2"],["three","三","3"],["little","小小的","🐾"]],"base":4,"lines":[["How many teddy bears?","有几只泰迪熊？",{"n":2,"id":7}],["I have two teddy bears.","我有两只泰迪熊。",{"n":2,"id":7}],["How many dolls?","有几个玩偶？",{"n":4,"id":62}],["I have four dolls.","我有四个玩偶。",{"n":4,"id":62}],["How many dogs do you have?","你有几只小狗？",{"n":3,"id":17}],["I have three dogs.","我有三只小狗。",{"n":3,"id":17}],["How many cats do you have?","你有几只小猫？",16],["I have one cat.","我有一只小猫。",16],["Six books.","六本书。",{"n":6,"id":1}]],"games":[{"type":"hunt"},{"type":"read","words":[4,5,6,7]},{"type":"count","ask":0,"total":2,"piece":7},{"type":"speak","turns":[4,[4,5],[6,7],[2,3]],"line":4}]},{"id":"inventory","title":"文具统计站","note":"做个小小统计员，先数清每样文具有几件。介绍新铅笔时先说几支，再说是新的。","words":[["pencil-case","笔袋","👝"],["ruler","尺子","📏"],["erasers","好几块橡皮","🧽"],["pencils","好几支铅笔","✏️"],["books","好几本书","📚"],["I'm","我是","🙋"],["my","我的","🏷️"],["is","是","🟰"],["name","名字","📛"],["look","看","👀"]],"base":5,"lines":[["How many books?","有几本书？",{"n":6,"id":1}],["Six.","六本。",{"n":6,"id":1}],["I have one pencil-case and one ruler.","我有一只笔袋和一把尺子。",{"items":[3,4],"counts":[1,1]}],["I have two erasers, five pencils and six books.","我有两块橡皮、五支铅笔和六本书。",{"items":[5,2,1],"counts":[2,5,6]}],["I have one pencil-case, one ruler, two erasers, five pencils and six books.","我有一只笔袋、一把尺子、两块橡皮、五支铅笔和六本书。",{"items":[3,4,5,2,1],"counts":[1,1,2,5,6]}],["I have two new pencils.","我有两支新铅笔。",{"n":2,"id":2}],["I have three new pencils.","我有三支新铅笔。",{"n":3,"id":2}],["I have six new pencils.","我有六支新铅笔。",{"n":6,"id":2}],["How many pencils do you have?","你有几支铅笔？",{"n":3,"id":2}]],"games":[{"type":"trail","ask":4,"order":[0,1,2,3,4]},{"type":"read","words":[5,6,7,8,9]},{"type":"speak","turns":[[0,1],2,3,5,[8,6]],"line":1},{"type":"quiz","check":true,"rounds":[["想知道同桌养了几只猫。",16,14,19,null,"想知道同桌养了几只猫。"],["🐈",17,2,15,16,"找一找，一只猫。"],["🧸 🧸",11,13,18,10,"找一找，两只泰迪熊。"],["✏️ ✏️　都是新的。",24,25,26,27,"两支铅笔，都是新的。"]],"rows":[["One, two, three, four, five.","一、二、三、四、五。",0],["How many cats?","有几只猫？",0],["Three cats.","三只猫。",0],["Six, seven, eight, nine, ten.","六、七、八、九、十。",1],["How many dogs?","有几只狗？",1],["Eight dogs.","八只狗。",1],["Ten little cats.","十只小猫。",1],["One, two, three little cats.","一、二、三只小猫。",1],["Four, five, six little cats.","四、五、六只小猫。",1],["Seven, eight, nine little cats.","七、八、九只小猫。",1],["How many teddy bears?","有几只泰迪熊？",2],["I have two teddy bears.","我有两只泰迪熊。",2],["How many dolls?","有几个玩偶？",2],["I have four dolls.","我有四个玩偶。",2],["How many dogs do you have?","你有几只小狗？",2],["I have three dogs.","我有三只小狗。",2],["How many cats do you have?","你有几只小猫？",2],["I have one cat.","我有一只小猫。",2],["Six books.","六本书。",2],["How many books?","有几本书？",3],["Six.","六本。",3],["I have one pencil-case and one ruler.","我有一只笔袋和一把尺子。",3],["I have two erasers, five pencils and six books.","我有两块橡皮、五支铅笔和六本书。",3],["I have one pencil-case, one ruler, two erasers, five pencils and six books.","我有一只笔袋、一把尺子、两块橡皮、五支铅笔和六本书。",3],["I have two new pencils.","我有两支新铅笔。",3],["I have three new pencils.","我有三支新铅笔。",3],["I have six new pencils.","我有六支新铅笔。",3],["How many pencils do you have?","你有几支铅笔？",3]]}]}],"extra":[["One, two, three, go!","一、二、三，跑！"]],"chat":{"start":["Do you have any cats?","你有小猫吗？","Yes, I do.","No, I don't."],"first":["How many cats do you have?","有几只小猫？","I have one cat.","Three cats."],"second":["How many books do you have?","那你有几本书呢？","Six books.","Two books."]}},{"id":"1-4","place":"彩虹气球","title":"I like green","parts":[{"id":"colours","title":"颜色变变变","note":"听颜色，按顺序找到四只气球。问伙伴是什么颜色，听完再说出答案。","words":[["purple","紫色","🟣"],["blue","蓝色","🔵"],["green","绿色","🟢"],["yellow","黄色","🟡"]],"base":4,"lines":[["What colour is it?","它是什么颜色？","🎨"],["It's green.","它是绿色的。","🟢"],["Purple, blue, green and yellow.","紫、蓝、绿和黄。","🟣🔵🟢🟡"]],"games":[{"type":"trail","ask":2,"order":[0,1,2,3]},{"type":"build","line":0,"tiles":["What","colour","is","it"],"punctuation":"?"},{"type":"speak","line":1,"ask":0,"alts":["Green."]}]},{"id":"like","title":"新铅笔的颜色","note":"说它是什么颜色和说喜欢什么颜色，开头不一样。你也有新铅笔，就加上“也”。","words":[["orange","橙色","🟠"],["red","红色","🔴"],["pink","粉色","💗"],["black","黑色","⚫"],["like","喜欢","❤️"],["too","也","🙋"],["and","和","➕"],["one","一","1"]],"base":4,"lines":[["I like pink.","我喜欢粉色。","💗"],["I like black. It's cool.","我喜欢黑色。它很酷。","⚫"],["I like orange.","我喜欢橙色。","🟠"],["Show me something new.","给我看看新的东西。","✨"],["I have a new pencil. It is yellow.","我有一支新铅笔。它是黄色的。","🟡✏️"],["I have a new pencil too.","我也有一支新铅笔。",[2,2]],["It is red.","它是红色的。","🔴✏️"],["It is blue.","它是蓝色的。","🔵✏️"],["I like green.","我喜欢绿色。","💚"],["Show me something yellow.","给我看看黄色的东西。","🟡"]],"games":[{"type":"hunt"},{"type":"read","words":[4,5,6,3,7]},{"type":"speak","turns":[[3,4],5,6,8],"line":4}]},{"id":"rainbow","title":"彩虹拍手歌","note":"跟着彩虹拍手唱。听到颜色和物品，先找颜色，再找它说的那件东西。","words":[["rainbow","彩虹","🌈"],["a yellow cat","黄色的猫","🟡🐱"],["a red dog","红色的狗","🔴🐶"],["a blue eraser","蓝色的橡皮","🔵🧽"],["a green book","绿色的书","🟢📗"]],"base":5,"lines":[["Rainbow smiling overhead.","彩虹在头顶微笑。","🌈"],["Rainbow red, rainbow orange.","彩虹红，彩虹橙。","🔴🟠"],["Rainbow yellow and green too.","还有黄色和绿色。","🟡🟢"],["Rainbow blue, purple and pink too.","还有蓝色、紫色和粉色。","🔵🟣💗"],["A purple rainbow.","一道紫色的彩虹。","🟣🌈"],["A blue rainbow.","一道蓝色的彩虹。","🔵🌈"],["A smiling rainbow.","一道微笑的彩虹。","🌈"],["Show me something yellow.","给我看看黄色的东西。","🟡"],["I have a new pencil. It is yellow.","我有一支新铅笔。它是黄色的。","🟡✏️"]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["🔵 🌈",5,6,4,null,"找一找，蓝色的彩虹。"],["🟡 🟢",2,1,3,null,"找一找，黄色和绿色。"]]},{"type":"song","lyrics":[0,1,2,3]},{"type":"speak","turns":[0,7,[7,8]],"line":0}]},{"id":"rescue","title":"气球救援队","note":"听口令举高、放下。博比捡气球时摔倒了，赶快问他有没有事。碰到了别人，记得道歉。","words":[["up","向上","⬆️"],["down","向下","⬇️"],["stand up","站起来","🧍"],["sit down","坐下","椅"],["balloon","气球","🎈"],["help","帮忙","🆘"],["sorry","对不起","🙏"],["the","说过的那个","👉"],["I","我","🙋"],["new","新的","✨"],["my","我的","🎒"],["is","是","🟰"]],"base":4,"lines":[["Up, up. Stand up.","上，上，起立。","🧍⬆️"],["Down, down. Sit down.","下，下，坐下。","椅子⬇️"],["Book up.","把书举高。",{"id":1,"action":"liftUp"}],["Pencil down.","把铅笔放低。",{"id":2,"action":"setDown"}],["Ruler up.","把尺子举高。",{"id":4,"action":"liftUp"}],["Eraser down.","把橡皮放低。",{"id":5,"action":"setDown"}],["Help!","帮帮忙！","🆘"],["Are you OK?","你还好吗？",21],["I'm OK.","我没事。","👌"],["Sorry, Bobby.","对不起，博比。",21]],"games":[{"type":"hunt","words":[4,5,6]},{"type":"match"},{"type":"read","words":[7,8,9,10,11]},{"type":"reply","clue":"朋友来关心你，告诉他你没事。","ask":7,"line":8,"wrong":["It's green.","I like pink."]},{"type":"speak","turns":[2,3,4,5,[6,7],[7,8],9],"line":2},{"type":"quiz","check":true,"rounds":[["🟠　说你喜欢这种颜色。",5,11,3,null,"橙色，说你喜欢这种颜色。"],["🟢　先说颜色。",1,11,9,0,"绿色，先说颜色。"],["请同桌找一件黄色的东西。",12,6,0,null,"请同桌找一件黄色的东西。"],["同桌放低了铅笔，听到的是什么？",25,27,24,null,"同桌放低了铅笔，听到的是什么？"],["同桌摔倒了，先关心他。",29,30,31,28,"同桌摔倒了，先关心他。"]],"rows":[["What colour is it?","它是什么颜色？",0],["It's green.","它是绿色的。",0],["Purple, blue, green and yellow.","紫、蓝、绿和黄。",0],["I like pink.","我喜欢粉色。",1],["I like black. It's cool.","我喜欢黑色。它很酷。",1],["I like orange.","我喜欢橙色。",1],["Show me something new.","给我看看新的东西。",1],["I have a new pencil. It is yellow.","我有一支新铅笔。它是黄色的。",1],["I have a new pencil too.","我也有一支新铅笔。",1],["It is red.","它是红色的。",1],["It is blue.","它是蓝色的。",1],["I like green.","我喜欢绿色。",1],["Show me something yellow.","给我看看黄色的东西。",1],["Rainbow smiling overhead.","彩虹在头顶微笑。",2],["Rainbow red, rainbow orange.","彩虹红，彩虹橙。",2],["Rainbow yellow and green too.","还有黄色和绿色。",2],["Rainbow blue, purple and pink too.","还有蓝色、紫色和粉色。",2],["A purple rainbow.","一道紫色的彩虹。",2],["A blue rainbow.","一道蓝色的彩虹。",2],["A smiling rainbow.","一道微笑的彩虹。",2],["Show me something yellow.","给我看看黄色的东西。",2],["I have a new pencil. It is yellow.","我有一支新铅笔。它是黄色的。",2],["Up, up. Stand up.","上，上，起立。",3],["Down, down. Sit down.","下，下，坐下。",3],["Book up.","把书举高。",3],["Pencil down.","把铅笔放低。",3],["Ruler up.","把尺子举高。",3],["Eraser down.","把橡皮放低。",3],["Help!","帮帮忙！",3],["Are you OK?","你还好吗？",3],["I'm OK.","我没事。",3],["Sorry, Bobby.","对不起，博比。",3]]}]}],"extra":[["Red up! Red down!","红色举高！红色放下！"],["My balloon is black.","我的气球是黑色的。"],["I like the black one.","我喜欢那个黑色的。"]],"chat":{"start":["What colour do you like?","你喜欢什么颜色？","I like green.","I like pink."],"first":["A green book or a green balloon?","绿色的书还是绿色的气球？","A green book.","A green balloon."],"second":["A pink pencil or a pink bag?","粉色的铅笔还是粉色的包？","A pink pencil.","A pink bag."]}},{"id":"1-5","place":"玩具小铺","title":"Here's my scooter","parts":[{"id":"show","title":"雨中玩具歌","note":"用“这是我的”来展示玩具。听飞机和拼图开头的声音，再听滑板车和跳绳，哪一组像小蛇在嘶嘶叫？","words":[["P, S","字母名","🔤"],["plane","飞机","✈️"],["car","汽车","🚗"],["puzzle","拼图","🧩"],["train","火车","🚂"]],"base":5,"lines":[["Here's my puzzle.","这是我的拼图。",10],["Here's my plane.","这是我的飞机。",8],["Here's my doll.","这是我的娃娃。",62],["Here's my train.","这是我的火车。",{"id":11,"action":"toyTrack"}],["Here's my scooter in the rain.","这是我雨中的滑板车。","🌧️🛴"],["Here's my skip rope.","这是我的跳绳。",13],["A car, a train and a plane.","一辆汽车、一列火车和一架飞机。",[9,11,8]]],"games":[{"type":"match"},{"type":"quiz","rounds":[["听 plane，找另一个 p 开头的玩具。",0,2,4,1,"听 plane，找另一个 p 开头的玩具。"],["听 scooter，找另一个 s 开头的玩具。",5,1,3,4,"听 scooter，找另一个 s 开头的玩具。"]]},{"type":"song","lyrics":[0,1,2,3,4]},{"type":"speak","turns":[1,0],"line":1}]},{"id":"bus","title":"神秘玩具箱","note":"猜东西，问它是不是。问朋友有没有，听听回答的结尾有什么不同。","words":[["bus","公共汽车","🚌"],["scooter","滑板车","🛴"],["skip rope","跳绳","➰"],["plane","飞机","✈️"]],"base":4,"lines":[["Is it a bus?","它是一辆公共汽车吗？","🚌"],["Yes, it is.","是的。","🚌"],["No, it isn't.","不是。",9],["Do you have a plane?","你有一架飞机吗？",8],["Yes, I do.","我有。",8],["No, I don't.","我没有。","❌"],["Here's my scooter.","这是我的滑板车。",{"id":12,"action":"toyTrack"}],["Do you have a scooter?","你有滑板车吗？",12]],"games":[{"type":"mole"},{"type":"quiz","rounds":[["🚌　猜对了！",1,2,4,0,"公共汽车，猜对了。"],["🚗　这次是小汽车。",2,1,5,0,"这次是小汽车。"],["✈️　你有一架。",4,1,5,3,"你有一架。"],["你只有滑板车。",5,2,4,3,"你只有滑板车。"]]},{"type":"speak","turns":[0,[0,1],[0,2],3,[3,4],[3,5],6],"line":0}]},{"id":"tail","title":"谁有尾巴","note":"听小猴问你有没有包、帽子、手表和滑板车。最后它问起尾巴，你会怎么回答？","words":[["bag","包","🎒"],["cap","帽子","🧢"],["watch","手表","⌚"],["scooter","滑板车","🛴"],["tail","尾巴","🐒"],["this","这个","👉"],["yes","是的","✅"],["no","不","❌"],["what","什么","❓"]],"base":5,"lines":[["I have a bag. Do you have a bag?","我有包。你有包吗？",0],["I have a cap. Do you have a cap?","我有帽子。你有帽子吗？",14],["I have a watch. Do you have a watch?","我有手表。你有手表吗？",15],["I have a scooter. Do you have a scooter?","我有滑板车。你有滑板车吗？",12],["Yes, I do.","我有。",8],["I have a tail.","我有尾巴。",19],["Do you have a tail?","你有尾巴吗？",19],["No, I don't!","我没有！","🙅"]],"games":[{"type":"hunt"},{"type":"read","words":[5,6,7,8]},{"type":"speak","turns":[[0,4],[1,4],[2,4],[3,4],6,[6,7]],"line":4}]},{"id":"talk","title":"四句话展台","note":"换一件玩具也能做介绍。按顺序说出玩具、颜色、新旧和喜好。先听火车的介绍，再轮到你展示红色跳绳。","words":[["train","火车","🚂"],["skip rope","跳绳","➰"],["red","红色","🔴"],["new","新的","✨"]],"base":4,"lines":[["I have a train.","我有一列火车。",11],["It's red and green.","它是红绿相间的。","🔴🟢"],["It's new.","它是新的。","✨"],["I like my train.","我喜欢我的火车。",11],["I have a skip rope.","我有一根跳绳。",13],["It's red.","它是红色的。","🔴"],["I like my skip rope.","我喜欢我的跳绳。",13]],"games":[{"type":"quiz","rounds":[["先说你有跳绳。",4,6,0,null,"先说你有跳绳。"],["再介绍红色。",5,1,2,null,"再介绍红色。"],["最后说喜欢跳绳。",6,4,3,null,"最后说喜欢跳绳。"]]},{"type":"speak","turns":[0,1,2,3],"line":0},{"type":"speak","turns":[4,5,2,6],"line":4},{"type":"quiz","check":true,"rounds":[["想知道朋友有没有飞机。",10,1,14,null,"想知道朋友有没有飞机。"],["你只有一架飞机。",12,9,11,14,"你只有一架飞机。"],["🚌　玩具猜对了！",8,11,9,7,"公共汽车，猜对了。"],["🛴　展示自己的滑板车。",13,3,14,null,"展示自己的滑板车。"],["🚂　介绍完火车，用喜好收尾。",26,23,25,null,"介绍完火车，用喜好收尾。"]],"rows":[["Here's my puzzle.","这是我的拼图。",0],["Here's my plane.","这是我的飞机。",0],["Here's my doll.","这是我的娃娃。",0],["Here's my train.","这是我的火车。",0],["Here's my scooter in the rain.","这是我雨中的滑板车。",0],["Here's my skip rope.","这是我的跳绳。",0],["A car, a train and a plane.","一辆汽车、一列火车和一架飞机。",0],["Is it a bus?","它是一辆公共汽车吗？",1],["Yes, it is.","是的。",1],["No, it isn't.","不是。",1],["Do you have a plane?","你有一架飞机吗？",1],["Yes, I do.","我有。",1],["No, I don't.","我没有。",1],["Here's my scooter.","这是我的滑板车。",1],["Do you have a scooter?","你有滑板车吗？",1],["I have a bag. Do you have a bag?","我有包。你有包吗？",2],["I have a cap. Do you have a cap?","我有帽子。你有帽子吗？",2],["I have a watch. Do you have a watch?","我有手表。你有手表吗？",2],["I have a scooter. Do you have a scooter?","我有滑板车。你有滑板车吗？",2],["Yes, I do.","我有。",2],["I have a tail.","我有尾巴。",2],["Do you have a tail?","你有尾巴吗？",2],["No, I don't!","我没有！",2],["I have a train.","我有一列火车。",3],["It's red and green.","它是红绿相间的。",3],["It's new.","它是新的。",3],["I like my train.","我喜欢我的火车。",3],["I have a skip rope.","我有一根跳绳。",3],["It's red.","它是红色的。",3],["I like my skip rope.","我喜欢我的跳绳。",3]]}]}],"extra":[],"chat":{"start":["Do you have a plane?","你有玩具飞机吗？","Yes, I do.","No, I don't."],"first":["What colour is your plane?","你的飞机是什么颜色的？","It's green.","It is red."],"second":["Do you have a scooter?","那你有没有滑板车？","Yes, I do.","No, I don't."]}},{"id":"1-6","place":"动物过河","title":"I can jump","parts":[{"id":"animals","title":"动物本领秀","note":"谁在树上荡？谁能跳得远？先说动物，再说它会做的动作。","words":[["lion","狮子","🦁"],["monkey","猴子","🐒"],["rabbit","兔子","🐰"],["elephant","大象","🐘"],["kangaroo","袋鼠","袋鼠"],["can","能，会","💪"],["far","远","↔️"],["see","看见","👀"],["fly","飞","🐦"]],"base":5,"lines":[["A bird can fly.","鸟会飞。",{"id":24,"action":"flyBy"}],["A fish can swim.","鱼会游。",{"id":23,"action":"swimBy"}],["A lion can run.","狮子会跑。",{"id":18,"action":"scamper"}],["A monkey can swing.","猴子会摆荡。",{"id":19,"action":"swingBranch"}],["An elephant can walk.","大象会走。",{"id":21,"action":"stroll"}],["A kangaroo can jump far.","袋鼠能跳得远。",{"id":22,"action":"bounceOver"}],["A rabbit can run.","兔子会跑。",{"id":20,"action":"scamper"}]],"games":[{"type":"mole"},{"type":"read","words":[5,6,7,8]},{"type":"speak","turns":[0,1,2,3,4,5,6],"line":0}]},{"id":"action","title":"跟我做动作","note":"动动手指，学小动物走、跑、跳、荡。听到动物名字就模仿它，再换你来发口令。","words":[["run","跑","🏃"],["jump","跳","袋鼠"],["walk","走","🚶"],["swing","荡来荡去","🐒"]],"base":4,"lines":[["Run like a lion.","像狮子一样跑。",18],["Jump like a kangaroo.","像袋鼠一样跳。",22],["Walk like an elephant.","像大象一样走。",21],["Swing like a monkey.","像猴子一样荡。",19],["Andy is a monkey. Andy can swing.","安迪是猴子，会摆荡。",{"id":19,"action":"swingBranch"}],["Amy is a rabbit. Amy can run.","艾米是兔子，会跑。",{"id":20,"action":"scamper"}],["Bobby is an elephant. Bobby can walk.","博比是大象，会走。",{"id":21,"action":"stroll"}],["Koto the kangaroo can jump far.","袋鼠科托跳得远。",{"id":22,"action":"bounceOver"}]],"games":[{"type":"match"},{"type":"quiz","rounds":[["谁是艾米？",5,4,6,null,"谁是艾米？"],["谁能跳得远？",7,5,4,null,"谁能跳得远？"]]},{"type":"speak","turns":[0,1,2,3],"line":0}]},{"id":"jump","title":"你会跳吗","note":"扮演袋鼠和小鱼，回答我会或我不会。也想试一试，就跟着小鸟说我也会飞。","words":[["fish","鱼","🐟"],["bird","鸟","🐦"],["swim","游泳","🏊"],["fly","飞","🐦"]],"base":4,"lines":[["Swim like a fish.","像鱼一样游。",{"id":23,"action":"swimBy"}],["Fly like a bird.","像鸟一样飞。",{"id":24,"action":"flyBy"}],["Jump like a rabbit.","像兔子一样跳。",{"id":20,"action":"bounceOver"}],["Can you jump?","你会跳吗？",22],["Yes, I can.","我会。",{"id":22,"action":"bounceOver"}],["No, I can't.","我不会。",23],["I can fly, too.","我也会飞。","🐦"],["I'm a kangaroo. I can jump.","我是袋鼠。我会跳。",22]],"games":[{"type":"hunt"},{"type":"build","line":3,"tiles":["Can","you","jump"],"punctuation":"?"},{"type":"speak","turns":[0,1,2,7,3,[3,4],[3,5],6],"line":0}]},{"id":"river","title":"一起过河","note":"问朋友会不会，回答也要用“能”或“不能”。飞和荡是从河上方过去，游和走是从这一岸到那一岸。给伙伴选条路。","words":[["over","从上方越过","🌉"],["across","从一边到另一边","↔️"],["river","河","🌊"]],"base":3,"lines":[["I can fly over the river.","我能飞过这条河。",{"id":24,"action":"flyBy"}],["I can swing over the river.","我能荡过这条河。",{"id":19,"action":"swingBranch"}],["I can swim across the river.","我能游过这条河。",{"id":23,"action":"swimBy"}],["I can walk across the river.","我能走过这条河。",{"id":21,"action":"stroll"}],["Let me help you.","让我来帮你。",21],["Thank you.","谢谢你。","💗"]],"games":[{"type":"match"},{"type":"quiz","rounds":[["🐘　大象怎样过河？",3,0,1,null,"大象怎样过河？"],["🐒　猴子怎样过河？",1,0,2,null,"猴子怎样过河？"]]},{"type":"speak","turns":[0,1,2,3,[4,5]],"line":0},{"type":"quiz","check":true,"rounds":[["🐇　发一个模仿兔子的指令。",17,8,6,null,"发一个模仿兔子的指令。"],["🐟　替小鱼回答，它在水里游，不会跳。",20,19,28,18,"替小鱼回答，它在水里游，不会跳。"],["🐘　说说大象的本领。",4,9,2,null,"说说大象的本领。"],["🐦　扮演小鸟，告诉朋友怎样过河。",23,25,24,null,"扮演小鸟，告诉朋友怎样过河。"],["伙伴主动来帮助你。",28,18,27,27,"伙伴主动来帮助你。"]],"rows":[["A bird can fly.","鸟会飞。",0],["A fish can swim.","鱼会游。",0],["A lion can run.","狮子会跑。",0],["A monkey can swing.","猴子会摆荡。",0],["An elephant can walk.","大象会走。",0],["A kangaroo can jump far.","袋鼠能跳得远。",0],["A rabbit can run.","兔子会跑。",0],["Run like a lion.","像狮子一样跑。",1],["Jump like a kangaroo.","像袋鼠一样跳。",1],["Walk like an elephant.","像大象一样走。",1],["Swing like a monkey.","像猴子一样荡。",1],["Andy is a monkey. Andy can swing.","安迪是猴子，会摆荡。",1],["Amy is a rabbit. Amy can run.","艾米是兔子，会跑。",1],["Bobby is an elephant. Bobby can walk.","博比是大象，会走。",1],["Koto the kangaroo can jump far.","袋鼠科托跳得远。",1],["Swim like a fish.","像鱼一样游。",2],["Fly like a bird.","像鸟一样飞。",2],["Jump like a rabbit.","像兔子一样跳。",2],["Can you jump?","你会跳吗？",2],["Yes, I can.","我会。",2],["No, I can't.","我不会。",2],["I can fly, too.","我也会飞。",2],["I'm a kangaroo. I can jump.","我是袋鼠。我会跳。",2],["I can fly over the river.","我能飞过这条河。",3],["I can swing over the river.","我能荡过这条河。",3],["I can swim across the river.","我能游过这条河。",3],["I can walk across the river.","我能走过这条河。",3],["Let me help you.","让我来帮你。",3],["Thank you.","谢谢你。",3]]}]}],"extra":[["Andy is a monkey.","安迪是一只猴子。"],["Andy can swing.","安迪会荡来荡去。"],["I'm a lion. I can run.","我是狮子。我会跑。"],["I'm a bird. I can fly.","我是小鸟。我会飞。"],["I'm a fish. I can swim.","我是小鱼。我会游泳。"]],"chat":{"start":["Can you jump?","你会跳吗？","Yes, I can.","No, I can't."],"first":["Can you jump like a rabbit?","你能像兔子一样跳吗？","Yes, I can.","No, I can't."],"second":["Can you swim?","那你会游泳吗？","Yes, I can.","No, I can't."]}},{"id":"2-1","place":"我的家人","title":"I love my family","parts":[{"id":"family","title":"谁在相册里","note":"看看全家福。问这是谁，回答时说我的，再接上家人的称呼。","words":[["father","爸爸","👨"],["mother","妈妈","👩"],["brother","兄弟","👦"],["sister","姐妹","👧"],["baby","宝宝","👶"]],"base":5,"lines":[["Who's this?","这是谁？",67],["My mother.","我妈妈。",67],["My father.","我爸爸。",66],["My baby sister.","我的小妹妹。",70],["He is my brother.","他是我哥哥。",68],["She is my sister.","她是我妹妹。",69]],"games":[{"type":"match"},{"type":"build","line":3,"tiles":["My","baby","sister"],"punctuation":"."},{"type":"speak","turns":[0,[0,1],[0,2],[0,3]],"line":0}]},{"id":"who","title":"近处和远处","note":"指着身边的人问这是谁，指向远处问那是谁。听艾米的妈妈、安迪的书包，名字后面有一个轻轻的声音。","words":[["grandpa","爷爷或外公","👴"],["grandma","奶奶或外婆","👵"],["Amy's mother","艾米的妈妈","👩"],["Andy's bag","安迪的书包","🎒"],["this","这，近处","👇"],["that","那，远处","👉"],["he","他","👦"],["she","她","👧"]],"base":4,"lines":[["Who's this?","这是谁？",67],["My grandpa.","我的爷爷。",64],["Who's that?","那是谁？",{"id":67,"action":"little"}],["Amy's mother.","艾米的妈妈。",67],["It's Andy's bag.","那是安迪的书包。",0]],"games":[{"type":"hunt"},{"type":"read","words":[4,5,6,7]},{"type":"speak","turns":[0,[0,1],2,[2,3],4],"line":0}]},{"id":"finger","title":"手指一家人","note":"藏起一根手指，问它在哪里。再伸出来打招呼，一边比高矮、大小，一边拍手唱。","words":[["short","矮的","↧"],["tall","高的","↥"],["big","大的","🐘"],["small","小的","🐭"],["finger","手指","☝️"],["here","这里","👇"],["family","家庭","🏠"],["baby","宝宝","👶"]],"base":4,"lines":[["Mother short, father tall.","妈妈矮，爸爸高。",[67,66]],["Brother big, sister small.","哥哥大，妹妹小。",[68,69]],["Short or tall, big or small,","不管高矮，不管大小，",[66,69]],["I love them all.","我都爱他们。",[66,67,68,69]],["Where are you?","你在哪里？","🙈"],["Here I am.","我在这里。","☝️"],["How do you do?","初次见面，你好！","🤝"]],"games":[{"type":"trail","ask":2,"order":[0,1,2,3]},{"type":"read","words":[4,5,6,7]},{"type":"song","lyrics":[4,5,6,0,1,3]},{"type":"speak","turns":[4,[4,5],6,3],"line":4}]},{"id":"share","title":"分享点心","note":"分点心时，先说一个，再说给谁。发现分得不公平时可以说出来。听听小太阳重新分好后，奶奶怎么夸他。","words":[["for","给","🎁"],["me","我，给我","🙋"],["unfair","不公平","⚖️"],["sorry","对不起","🙏"]],"base":4,"lines":[["It's unfair.","这不公平。",[40,40,40]],["Sorry!","对不起！","🙏"],["One for grandma, one for me.","一个给奶奶，一个给我。",[65,40,40]],["One for grandpa, one for grandma.","一个给爷爷，一个给奶奶。",[64,40,65]],["You are a good girl.","你是个好女孩。",69],["You are a good boy.","你是个好男孩。",68],["I love my family.","我爱我家。","💗"]],"games":[{"type":"read"},{"type":"quiz","rounds":[["只有一个人拿了全部点心。",0,2,3,null,"只有一个人拿了全部点心。"],["现在奶奶和你各一个。",2,3,6,null,"现在奶奶和你各一个。"],["夸一夸分享点心的男孩。",5,4,0,null,"夸一夸分享点心的男孩。"]]},{"type":"speak","turns":[[0,1],2,3,6],"line":1},{"type":"quiz","check":true,"rounds":[["向朋友打听远处的那个人。",8,0,15,null,"向朋友打听远处的那个人。"],["照片里是自己的小妹妹。",3,1,9,0,"照片里是自己的小妹妹。"],["这位是艾米的妈妈。",9,1,10,8,"这位是艾米的妈妈。"],["分给爷爷和奶奶各一个。",21,20,18,null,"分给爷爷和奶奶各一个。"],["用一句话告诉家人你爱这个家。",24,16,17,null,"用一句话告诉家人你爱这个家。"]],"rows":[["Who's this?","这是谁？",0],["My mother.","我妈妈。",0],["My father.","我爸爸。",0],["My baby sister.","我的小妹妹。",0],["He is my brother.","他是我哥哥。",0],["She is my sister.","她是我妹妹。",0],["Who's this?","这是谁？",1],["My grandpa.","我的爷爷。",1],["Who's that?","那是谁？",1],["Amy's mother.","艾米的妈妈。",1],["It's Andy's bag.","那是安迪的书包。",1],["Mother short, father tall.","妈妈矮，爸爸高。",2],["Brother big, sister small.","哥哥大，妹妹小。",2],["Short or tall, big or small,","不管高矮，不管大小，",2],["I love them all.","我都爱他们。",2],["Where are you?","你在哪里？",2],["Here I am.","我在这里。",2],["How do you do?","初次见面，你好！",2],["It's unfair.","这不公平。",3],["Sorry!","对不起！",3],["One for grandma, one for me.","一个给奶奶，一个给我。",3],["One for grandpa, one for grandma.","一个给爷爷，一个给奶奶。",3],["You are a good girl.","你是个好女孩。",3],["You are a good boy.","你是个好男孩。",3],["I love my family.","我爱我家。",3]]}]}],"extra":[],"chat":{"start":["Who's this?","这是谁？","My mother.","My grandpa."],"first":["Is your mother tall?","妈妈高吗？","Yes, she is.","No, she isn't."],"second":["Is your grandpa tall?","爷爷高吗？","Yes, he is.","No, he isn't."]}},{"id":"2-2","place":"来我家玩","title":"Come to my house","parts":[{"id":"home","title":"参观我的家","note":"来做小导游，先介绍自己的房子。每打开一扇门，就告诉客人这是什么房间。","words":[["house","房子","🏠"],["living-room","客厅","🛋️"],["bedroom","卧室","🛏️"],["kitchen","厨房","🍳"],["washroom","洗手间","🚿"]],"base":5,"lines":[["Come to my house.","来我家吧。",48],["This is my house.","这是我的房子。",48],["This is the bedroom.","这是卧室。",50],["This is the kitchen.","这是厨房。",51],["This is the living-room.","这是客厅。",49],["This is the washroom.","这是洗手间。",52]],"games":[{"type":"match"},{"type":"build","line":1,"tiles":["This","is","my","house"],"punctuation":"."},{"type":"speak","turns":[0,1,2,3,4,5],"line":0}]},{"id":"find","title":"找找小伙伴","note":"问艾米和山米在哪里。听清问的是谁，再告诉大家在哪间房。","words":[["come","来","👋"],["to","到","➡️"],["in","在里面","📥"],["go","去","👣"]],"base":4,"lines":[["Where's Sammy?","山米在哪里？",68],["In the bedroom.","在卧室。",50],["Where is Amy?","艾米在哪里？",20],["She is in the bedroom.","她在卧室里。",[20,50]],["He is in the kitchen.","他在厨房里。",[68,51]],["This is my house.","这是我的房子。",48],["This is the washroom.","这是洗手间。",52]],"games":[{"type":"read"},{"type":"quiz","rounds":[["🐇 🛏️　帮忙找到艾米。",3,4,5,2,"帮忙找到艾米。"],["👦 🍳　山米在做饭。",4,3,6,0,"山米在做饭。"]]},{"type":"speak","line":1,"ask":0,"alts":["He's in the bedroom."]},{"type":"speak","turns":[2,[2,3],[0,4]],"line":2}]},{"id":"rooms","title":"房间配动作","note":"睡觉去卧室，做饭吃饭去厨房。去客厅看电视，到洗手间洗手。你还想在哪儿玩呢？","words":[["sleep","睡觉","💤"],["eat","吃","🍽️"],["cook","做饭","🥘"],["play","玩","🧸"],["wash","洗","💦"],["watch TV","看电视","📺"]],"base":6,"lines":[["I sleep in the bedroom.","我在卧室睡觉。",50],["I cook in the kitchen.","我在厨房做饭。",51],["I eat in the kitchen.","我在厨房吃饭。",[51,43]],["I play in the living-room.","我在客厅玩。",[49,7]],["I watch TV in the living-room.","我在客厅看电视。",[49,61]],["I wash my hands in the washroom.","我在洗手间洗手。",[52,57]]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["🛏️ 💤",0,1,4,null,"找一找，在卧室睡觉。"],["🥘　正在做饭。",1,2,5,null,"正在做饭。"],["📺　坐在沙发上。",4,3,2,null,"坐在沙发上看电视。"],["💦　洗手准备吃饭。",5,2,3,null,"洗手准备吃饭。"]]},{"type":"speak","turns":[0,1,2,3,4,5],"line":0}]},{"id":"play","title":"小狗也来玩","note":"朋友还觉得无聊吗？邀请他一起做点事。说“让我们”后面直接跟动作。听懂“还是无聊”和“真好玩”的区别就好。","words":[["still","仍然","⏳"],["bored","无聊的","😴"],["have fun","玩得开心","🎉"],["very","非常","⭐"]],"base":4,"lines":[["I'm bored.","我好无聊。","😴"],["Let's play.","一起玩吧。",7],["I'm still bored.","我还是无聊。","😴"],["Come on.","来吧。","👋"],["Let's wash the dog.","一起给狗洗澡吧。",{"items":[52,71],"action":"washPup"}],["This is fun.","真好玩。","😄"],["Let's eat.","一起吃吧。",43],["Let's have fun.","我们一起开心玩吧。","🎉"],["Let's watch TV.","一起看电视吧。",61],["Let's cook.","一起做饭吧。",51],["I'm bored!","我好无聊！","😴"]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["先邀请朋友玩。",1,0,5,0,"先邀请朋友玩。"],["小狗身上都是泥，换个主意吧。",4,1,6,2,"小狗身上都是泥，换个主意吧。"],["玩得真开心！",5,2,0,4,"玩得真开心！"]]},{"type":"speak","turns":[3,[0,1],[2,4],8,9,6,7],"line":3},{"type":"quiz","check":true,"rounds":[["刚打开家门，先介绍整座房子。",1,0,4,null,"刚打开家门，先介绍整座房子。"],["请大家一起看电视。",27,17,28,29,"请大家一起看电视。"],["🐇 🛏️　艾米在卧室。",9,10,2,8,"艾米在卧室。"],["邀请客人开饭。",25,15,28,null,"邀请客人开饭。"]],"rows":[["Come to my house.","来我家吧。",0],["This is my house.","这是我的房子。",0],["This is the bedroom.","这是卧室。",0],["This is the kitchen.","这是厨房。",0],["This is the living-room.","这是客厅。",0],["This is the washroom.","这是洗手间。",0],["Where's Sammy?","山米在哪里？",1],["In the bedroom.","在卧室。",1],["Where is Amy?","艾米在哪里？",1],["She is in the bedroom.","她在卧室里。",1],["He is in the kitchen.","他在厨房里。",1],["This is my house.","这是我的房子。",1],["This is the washroom.","这是洗手间。",1],["I sleep in the bedroom.","我在卧室睡觉。",2],["I cook in the kitchen.","我在厨房做饭。",2],["I eat in the kitchen.","我在厨房吃饭。",2],["I play in the living-room.","我在客厅玩。",2],["I watch TV in the living-room.","我在客厅看电视。",2],["I wash my hands in the washroom.","我在洗手间洗手。",2],["I'm bored.","我好无聊。",3],["Let's play.","一起玩吧。",3],["I'm still bored.","我还是无聊。",3],["Come on.","来吧。",3],["Let's wash the dog.","一起给狗洗澡吧。",3],["This is fun.","真好玩。",3],["Let's eat.","一起吃吧。",3],["Let's have fun.","我们一起开心玩吧。",3],["Let's watch TV.","一起看电视吧。",3],["Let's cook.","一起做饭吧。",3],["I'm bored!","我好无聊！",3]]}]}],"extra":[],"chat":{"start":["Where's Sammy?","山米在哪里？","In the bedroom.","In the kitchen."],"first":["Is he asleep?","他睡着了吗？","Yes, he is.","No, he isn't."],"second":["Is he cooking?","他在做饭吗？","Yes, he is.","No, he isn't."]}},{"id":"2-3","place":"整理房间","title":"This is my room","parts":[{"id":"room","title":"问物还是问位置","note":"想知道是什么，就问物品。要找书，就问它在哪里。看看椅子下面！","words":[["room","房间","🏠"],["bed","床","🛏️"],["desk","书桌","📝"],["chair","椅子","椅"],["door","门","🚪"],["floor","地板","🟫"],["what","什么","❓"],["where's","在哪里","🔎"],["let's","让我们","🤝"],["put","放","📥"],["come","来","👋"]],"base":6,"lines":[["This is my room.","这是我的房间。",[50,53,54]],["What is it?","这是什么？",54],["It's a chair.","这是一把椅子。",54],["It's a door.","它是一扇门。",55],["It's a bed.","它是一张床。",50],["Where is the book?","书在哪里？",1],["It's under the chair.","它在椅子下面。",{"ref":54,"moving":1,"pos":"under"}],["Look, here is my book.","看，这是我的书。",1]],"games":[{"type":"match"},{"type":"read","words":[6,7,8,9,10]},{"type":"speak","turns":[1,[1,3],[1,4],5,[5,6],7],"line":1}]},{"id":"positions","title":"书包藏书术","note":"听到书包，先别着急。仔细听是里面、上面、下面还是后面，再把书放好。","words":[["in","在里面","↘"],["on","在上面","↑"],["under","在下面","↓"],["behind","在后面","↶"],["on the bed","在床上","🛏️"],["in the pencil case","在笔袋里","👝"],["under the desk","在书桌下","📝"],["behind the door","在门后","🚪"]],"base":4,"lines":[["Put your book in your bag.","把书放进书包里。",{"ref":0,"moving":1,"pos":"in"}],["Put your book on your bag.","把书放到书包上。",{"ref":0,"moving":1,"pos":"on"}],["Put your book under your bag.","把书放到书包下面。",{"ref":0,"moving":1,"pos":"under"}],["Put your book behind your bag.","把书放到书包后面。",{"ref":0,"moving":1,"pos":"behind"}],["It's on the floor.","它在地板上。",29],["It's under the desk.","它在书桌下。",{"ref":53,"moving":29,"pos":"under"}],["It's behind the door.","它在门后。",{"ref":55,"moving":29,"pos":"behind"}],["It's in the bag.","它在包里。",{"ref":0,"moving":29,"pos":"in"}],["Books in the bag.","书在书包里。",{"ref":0,"moving":1,"pos":"in"}],["Books on the floor.","书在地板上。",[1,1]],["Books under the chair.","书在椅子下。",{"ref":54,"moving":1,"pos":"under"}],["Books behind the door.","书在门后。",{"ref":55,"moving":1,"pos":"behind"}],["Your room is messy, Mr. Gore.","你的房间真乱，戈尔先生。",[1,0,1,9]]],"games":[{"type":"place","ref":0,"moving":1},{"type":"read","words":[4,5,6,7]},{"type":"song","lyrics":[8,9,10,11,12]},{"type":"speak","turns":[0,1,2,3],"line":0}]},{"id":"clues","title":"两条线索猜物","note":"先说颜色，再说位置，最后让朋友猜猜看。绿色的书在床上，红色的汽车在椅子下。听清两条线索才能猜中。","words":[["wall","墙","🧱"],["clock","钟","🕰️"],["spider","蜘蛛","🕷️"],["bird","鸟","🐦"],["cat","猫","🐱"],["this","这个","👉"],["it's","它是","🟰"],["is it","它是……吗","❓"],["it","它","📦"],["on","在上面","↑"]],"base":5,"lines":[["It's green. It's on the bed.","它是绿色的。它在床上。",{"ref":50,"moving":1,"pos":"on"}],["What is it?","这是什么？",54],["It's the book.","是那本书。","🟢📗"],["It's red. It's under the chair.","它是红色的。它在椅子下。",{"ref":54,"moving":9,"pos":"under"}],["It's the car.","是那辆车。","🔴🚗"],["Look under the chair.","看看椅子下。",{"ref":54,"moving":24,"pos":"under"}],["It's a bird. It's green and red.","是小鸟。它是绿红相间的。","🟢🐦🔴"],["Look on the wall, behind the clock.","看墙上的钟后面。","🕰️🕷️"],["Ah! It's a spider! A black spider!","啊！是蜘蛛！一只黑蜘蛛！",29],["Look in the bag.","看看包里。",{"ref":0,"moving":16,"pos":"in"}],["It's a cat. It's a blue cat.","是猫。一只蓝色的猫。","🔵🐱"],["It's the bag.","是那个书包。",0]],"games":[{"type":"mole"},{"type":"read","words":[5,6,7,8,9]},{"type":"quiz","rounds":[["🟢📗 在床上　🔴🚗 在椅子下　🎒 在门后",2,4,11,0,"绿色的书在床上，红色的汽车在椅子下，书包在门后。"],["🟢📗 在床上　🔴🚗 在椅子下　🎒 在门后",4,2,11,3,"绿色的书在床上，红色的汽车在椅子下，书包在门后。"]]},{"type":"speak","turns":[0,1,[0,2],3,1,[3,4]],"line":0}]},{"id":"sound","title":"听见小鼻音","note":"先看字母，再听单词。读妈妈时，开头和结尾都闭上嘴唇，轻轻哼出鼻音。听小猴、早晨的开头，还有房间的末尾。","words":[["I, J, K, L, M","字母名","🔤"],["mum","妈妈","👩"],["monkey","猴子","🐒"],["morning","早晨","🌅"],["room","房间","🏠"]],"base":5,"lines":[["in","在里面","📥"],["jump","跳",{"id":20,"action":"bounceOver"}],["kite","风筝","风筝"],["lion","狮子",18],["mum","妈妈",67],["monkey","猴子",19],["morning","早上","🌅"],["room","房间",48]],"games":[{"type":"read"},{"type":"quiz","rounds":[["i　听开头，找“在里面”。",0,1,2,null,"i　听开头，找“在里面”。"],["j　哪个动作是跳？",1,3,0,null,"j　哪个动作是跳？"],["k　风筝的开头。",2,4,3,null,"k　风筝的开头。"],["l　狮子的开头。",3,0,1,null,"l　狮子的开头。"],["m　和 mum 开头相同的动物。",5,3,2,4,"m　和 mum 开头相同的动物。"],["哪个词的末尾也有这个鼻音？",7,5,1,6,"哪个词的末尾也有这个鼻音？"]]},{"type":"speak","turns":[4,5,6,7],"line":4},{"type":"quiz","check":true,"rounds":[["请朋友把书放在书包后面。",11,10,8,null,"请朋友把书放在书包后面。"],["要找书，应该问什么？",5,1,0,null,"要找书，应该问什么？"],["椅子下面有本书。",6,13,14,5,"椅子下面有本书。"],["🚗　给红色小汽车出个谜语。",24,21,25,null,"给红色小汽车出个谜语。"],["椅子　告诉朋友这件家具的名称。",2,6,4,1,"告诉朋友这件家具的名称。"]],"rows":[["This is my room.","这是我的房间。",0],["What is it?","这是什么？",0],["It's a chair.","这是一把椅子。",0],["It's a door.","它是一扇门。",0],["It's a bed.","它是一张床。",0],["Where is the book?","书在哪里？",0],["It's under the chair.","它在椅子下面。",0],["Look, here is my book.","看，这是我的书。",0],["Put your book in your bag.","把书放进书包里。",1],["Put your book on your bag.","把书放到书包上。",1],["Put your book under your bag.","把书放到书包下面。",1],["Put your book behind your bag.","把书放到书包后面。",1],["It's on the floor.","它在地板上。",1],["It's under the desk.","它在书桌下。",1],["It's behind the door.","它在门后。",1],["It's in the bag.","它在包里。",1],["Books in the bag.","书在书包里。",1],["Books on the floor.","书在地板上。",1],["Books under the chair.","书在椅子下。",1],["Books behind the door.","书在门后。",1],["Your room is messy, Mr. Gore.","你的房间真乱，戈尔先生。",1],["It's green. It's on the bed.","它是绿色的。它在床上。",2],["What is it?","这是什么？",2],["It's the book.","是那本书。",2],["It's red. It's under the chair.","它是红色的。它在椅子下。",2],["It's the car.","是那辆车。",2],["Look under the chair.","看看椅子下。",2],["It's a bird. It's green and red.","是小鸟。它是绿红相间的。",2],["Look on the wall, behind the clock.","看墙上的钟后面。",2],["Ah! It's a spider! A black spider!","啊！是蜘蛛！一只黑蜘蛛！",2],["Look in the bag.","看看包里。",2],["It's a cat. It's a blue cat.","是猫。一只蓝色的猫。",2],["It's the bag.","是那个书包。",2],["in","在里面",3],["jump","跳",3],["kite","风筝",3],["lion","狮子",3],["mum","妈妈",3],["monkey","猴子",3],["morning","早上",3],["room","房间",3]]}]}],"extra":[["It's on the bed. What is it?","它在床上。它是什么？"]],"chat":{"start":["What is it?","猜猜这是什么。","It's a book.","It's a car."],"first":["Where is the book?","书在哪里？","It's on the bed.","It's in the bag."],"second":["Where is the car?","汽车在哪里？","It's under the chair.","It's behind the door."]}},{"id":"2-4","place":"寻找小鼠","title":"What do you see?","parts":[{"id":"see","title":"小小观察员","note":"别人问看到了什么，就从“我看见”开始回答。观察衣柜、洗手盆和马桶，再看墙上的画里画的是什么。","words":[["picture","图画","🖼️"],["closet","衣柜","🚪"],["sink","洗手盆","🚰"],["toilet","马桶","🚽"],["mouse","老鼠","🐭"]],"base":5,"lines":[["What do you see?","你看见什么？","👀"],["I see a closet.","我看到一个衣柜。",56],["I see a toilet.","我看到一个马桶。",58],["I see a sink.","我看到一个洗手盆。",57],["I see a picture.","我看到一幅画。","🖼️"],["A picture of a cat.","一幅猫的画。","🖼️🐱"],["I see a sofa.","我看见一张沙发。",49]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["🚰",3,2,4,0,"找一找，洗手盆。"],["🖼️",4,3,1,0,"找一找，一幅画。"],["🚽",2,3,1,0,"找一找，马桶。"]]},{"type":"speak","turns":[0,[0,1],[0,2],[0,3],[0,4],5],"line":0}]},{"id":"mouse","title":"小鼠的脚印","note":"听听小鼠躲在哪里。桌子下、椅子后、冰箱上，最后再看看洗手盆下面。","words":[["table","桌子","🍽️"],["fridge","冰箱","🧊"],["chair","椅子","椅"],["TV","电视","📺"],["sofa","沙发","🛋️"],["scared","害怕的","😨"]],"base":6,"lines":[["Where is it?","它在哪里？",26],["It's under the table.","它在桌子下。",{"ref":59,"moving":26,"pos":"under"}],["It's behind the chair.","它在椅子后面。",{"ref":54,"moving":26,"pos":"behind"}],["It's on the fridge.","它在冰箱上面。",{"ref":60,"moving":26,"pos":"on"}],["I'm scared!","我害怕！","😨"],["It's under the sink.","它在水槽下面。",{"ref":57,"moving":26,"pos":"under"}],["It's a mouse!","是只小老鼠！",26]],"games":[{"type":"match"},{"type":"build","line":0,"tiles":["Where","is","it"],"punctuation":"?"},{"type":"speak","turns":[0,[0,1],[0,2],[0,3],[0,5],6],"line":0}]},{"id":"bird","title":"小鸟搬家","note":"小鸟飞到衣柜旁。听它是在里面、上面、下面还是后面。先听完整的位置，再点出小鸟藏身的图。","words":[["in","在里面","↘"],["on","在上面","↑"],["under","在下面","↓"],["behind","在后面","↶"]],"base":4,"lines":[["It's in the closet.","它在衣柜里。",{"ref":56,"moving":24,"pos":"in"}],["It's on the closet.","它在衣柜上。",{"ref":56,"moving":24,"pos":"on"}],["It's under the closet.","它在衣柜下。",{"ref":56,"moving":24,"pos":"under"}],["It's behind the closet.","它在衣柜后。",{"ref":56,"moving":24,"pos":"behind"}],["Where is the bird?","小鸟在哪儿？",{"id":24,"action":"flyBy"}]],"games":[{"type":"place","ref":56,"moving":24},{"type":"build","line":4,"tiles":["Where","is","the","bird"],"punctuation":"?"},{"type":"speak","turns":[4,[4,0],[4,1],[4,2],[4,3]],"line":4}]},{"id":"picture","title":"朵拉看画","note":"第一次看到一只鸟，说“一只”。再找到刚才那只鸟，就说“那只”。这一次，画里还有玩具飞机和一只小老鼠。","words":[["a house","一座房子","🏡"],["a bird","一只鸟","🐦"],["the bird","刚才那只鸟","👉"],["a plane","一架飞机","✈️"]],"base":4,"lines":[["Dora, a house!","朵拉，一座房子！",48],["Yes, a house!","对，一座房子！",48],["And a bird.","还有一只鸟。",24],["And the bird.","还有刚才那只鸟。",[48,24]],["I see a plane.","我看见一架飞机。",8],["Where is the mouse?","老鼠在哪里？",26],["It's under the plane.","它在飞机下面。",{"ref":8,"moving":26,"pos":"under"}]],"games":[{"type":"read"},{"type":"quiz","rounds":[["第一次发现一只鸟。",2,3,1,null,"第一次发现一只鸟。"],["重新找到刚才那只鸟。",3,2,4,null,"重新找到刚才那只鸟。"],["🐭　它躲在玩具飞机下。",6,4,2,5,"它躲在玩具飞机下。"]]},{"type":"speak","turns":[[0,1],2,3,4,[5,6]],"line":1},{"type":"quiz","check":true,"rounds":[["想知道朋友看到了什么。",0,7,18,null,"想知道朋友看到了什么。"],["🛋️",6,3,1,0,"找一找，沙发。"],["🐦　在衣柜后，露出半个脑袋。",17,14,15,18,"在衣柜后，露出半个脑袋。"],["🐭　小鼠藏在洗手盆下面。",12,8,25,24,"小鼠藏在洗手盆下面。"]],"rows":[["What do you see?","你看见什么？",0],["I see a closet.","我看到一个衣柜。",0],["I see a toilet.","我看到一个马桶。",0],["I see a sink.","我看到一个洗手盆。",0],["I see a picture.","我看到一幅画。",0],["A picture of a cat.","一幅猫的画。",0],["I see a sofa.","我看见一张沙发。",0],["Where is it?","它在哪里？",1],["It's under the table.","它在桌子下。",1],["It's behind the chair.","它在椅子后面。",1],["It's on the fridge.","它在冰箱上面。",1],["I'm scared!","我害怕！",1],["It's under the sink.","它在水槽下面。",1],["It's a mouse!","是只小老鼠！",1],["It's in the closet.","它在衣柜里。",2],["It's on the closet.","它在衣柜上。",2],["It's under the closet.","它在衣柜下。",2],["It's behind the closet.","它在衣柜后。",2],["Where is the bird?","小鸟在哪儿？",2],["Dora, a house!","朵拉，一座房子！",3],["Yes, a house!","对，一座房子！",3],["And a bird.","还有一只鸟。",3],["And the bird.","还有刚才那只鸟。",3],["I see a plane.","我看见一架飞机。",3],["Where is the mouse?","老鼠在哪里？",3],["It's under the plane.","它在飞机下面。",3]]}]}],"extra":[["A closet, a sink and a toilet.","一个衣柜、一个水槽和一个马桶。"]],"chat":{"start":["What do you see?","你看到了什么？","I see a bird.","I see a mouse."],"first":["Where is the bird?","小鸟在哪里？","It's in the closet.","It's on the closet."],"second":["Where is the mouse?","小鼠在哪里？","It's under the sink.","It's under the table."]}},{"id":"2-5","place":"猜猜宠物","title":"I want a pet","parts":[{"id":"guess","title":"领养站猜谜","note":"你想养哪种宠物？先问它是不是，猜中了说是，猜错了说不是。说说你会怎么照顾它。","words":[["duck","鸭子","🦆"],["mouse","老鼠","🐭"],["frog","青蛙","🐸"],["turtle","乌龟","🐢"],["spider","蜘蛛","🕷️"],["pet","宠物","🐾"],["bird","鸟","🐦"],["fish","鱼","🐟"],["rabbit","兔子","🐇"],["feed","喂食","🥬"]],"base":5,"lines":[["I want a pet.","我想要一只宠物。","🐾"],["I want a dog.","我想要一只狗。",17],["Is it a bird?","它是一只鸟吗？",24],["No, it isn't.","不是。","❌"],["Is it a turtle?","它是一只乌龟吗？",28],["Yes, it is.","是的。","✅"],["It is a turtle. It is green.","它是乌龟。它是绿色的。",28],["I can feed it.","我会喂它。",{"items":[28,34],"action":"feeding"}],["I want a turtle.","我想要一只乌龟。",28],["Do you want one?","你想要一只吗？",28],["Is it a frog?","是青蛙吗？",27],["No, I don't.","没有。","❌"]],"games":[{"type":"mole"},{"type":"read","words":[5,6,7,8,9]},{"type":"quiz","rounds":[["🐢　谜底是乌龟。",3,5,7,2,"谜底是乌龟。"],["🐢　这次猜对啦。",5,3,1,4,"这次猜对啦。"],["领养后你能做什么？",7,1,0,null,"领养后你能做什么？"]]},{"type":"speak","turns":[0,1,2,[2,3],4,[4,5],6,7],"line":0}]},{"id":"colour","title":"宠物变色卡","note":"听动物的特点和颜色。猜它是什么，和猜它是不是鸭子，回答可不一样。","words":[["furry","毛茸茸的","🧶"],["scary","吓人的","🕷️"],["fast","快的","🐇"],["slow","慢的","🐢"],["yes","是的","✅"],["no","不是","❌"],["cat","猫","🐱"],["dog","狗","🐶"],["want","想要","💭"]],"base":4,"lines":[["Cats are furry.","猫毛茸茸的。",16],["Spiders are scary.","蜘蛛很吓人。",29],["Rabbits are fast.","兔子跑得快。",20],["Turtles are slow.","乌龟走得慢。",28],["It is a fish. It is yellow.","它是鱼，黄色的。","🟡🐟"],["It is a rabbit. It is black.","它是兔子，黑色的。","⚫🐇"],["It is a mouse. It is orange.","它是老鼠，橙色的。","🟠🐭"],["It is a bird. It can fly.","它是鸟。它会飞。",{"id":24,"action":"flyBy"}],["What is it?","它是什么？","❓"],["It's a duck.","是鸭子。",25],["Is it a duck?","是鸭子吗？",25],["Yes, it is.","是的。","✅"]],"games":[{"type":"match"},{"type":"read","words":[4,5,6,7,8]},{"type":"quiz","rounds":[["🐭 🟠",6,4,5,null,"找一找，橙色的小老鼠。"],["嘎嘎！说出动物名称。",9,11,6,8,"嘎嘎！说出动物名称。"],["嘎嘎！猜对了。",11,9,4,10,"嘎嘎！猜对了。"]]},{"type":"speak","turns":[4,5,6,7,[8,9]],"line":4}]},{"id":"sound","title":"叫声小剧场","note":"用四句话介绍宠物。先说养了什么，再说颜色、本领，最后模仿它的叫声。鸭子嘎嘎叫，小猫怎么叫呢？","words":[["duck","鸭子","🦆"],["quack","嘎嘎叫","💬"],["cat","猫","🐱"],["meow","喵喵叫","🎵"]],"base":4,"lines":[["I have a duck.","我有一只鸭子。",25],["It is yellow.","它是黄色的。","🟡"],["It can swim.","它会游泳。",{"id":25,"action":"swimBy"}],["It goes quack.","它嘎嘎叫。",25],["I have a cat.","我有一只猫。",16],["It is black.","它是黑色的。","⚫"],["It can jump.","它会跳。",{"id":16,"action":"bounceOver"}],["It goes meow.","它喵喵叫。",16]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["🐱　它怎样叫？",7,3,6,4,"小猫怎样叫？"],["🦆　它在水里有什么本领？",2,1,3,0,"鸭子在水里有什么本领？"]]},{"type":"speak","turns":[0,1,2,3],"line":0},{"type":"speak","turns":[4,5,6,7],"line":4}]},{"id":"pond","title":"小鸭听音池","note":"读读字母名。再听向上和下面开头短短的声音。妈妈、鸭子和跳的中间也有这个声音。嘴巴放松，轻轻读。","words":[["Q, R, S, T, U","字母名","🔤"],["up","向上","⬆️"],["under","在下面","⬇️"],["mum","妈妈","👩"],["duck","鸭子","🦆"],["jump","跳","袋鼠"]],"base":6,"lines":[["quack","嘎嘎叫",25],["run","跑",{"id":18,"action":"scamper"}],["swim","游泳",{"id":23,"action":"swimBy"}],["turtle","乌龟",28],["up","向上","⬆️"],["under","在下面","⬇️"],["mum","妈妈",67],["duck","鸭子",25],["jump","跳",{"id":20,"action":"bounceOver"}]],"games":[{"type":"read"},{"type":"quiz","rounds":[["q 和 u 在一起，哪一个是鸭子的叫声？",0,2,3,null,"q 和 u 在一起，哪一个是鸭子的叫声？"],["r　哪个动作是跑？",1,3,2,null,"r　哪个动作是跑？"],["s　哪个动作是游？",2,0,3,null,"s　哪个动作是游？"],["t　哪种动物走得慢？",3,0,2,null,"t　哪种动物走得慢？"],["u　和 up 开头相同。",5,0,3,4,"u　和 up 开头相同。"],["听一听，哪种动物名字中间也有这个短短的声音？",7,3,2,6,"听一听，哪种动物名字中间也有这个短短的声音？"]]},{"type":"speak","turns":[4,5,6,7,8],"line":4},{"type":"quiz","check":true,"rounds":[["🐢　告诉朋友你想养乌龟。",8,1,7,9,"告诉朋友你想养乌龟。"],["🐸　试着猜它是不是青蛙。",10,4,22,null,"试着猜它是不是青蛙。"],["🐸　它是青蛙。",3,11,5,2,"它是青蛙。"],["🐦　先介绍小鸟，再说本领。",19,16,26,null,"先介绍小鸟，再说本领。"],["🐈　接着模仿叫声。",31,27,30,28,"接着模仿叫声。"]],"rows":[["I want a pet.","我想要一只宠物。",0],["I want a dog.","我想要一只狗。",0],["Is it a bird?","它是一只鸟吗？",0],["No, it isn't.","不是。",0],["Is it a turtle?","它是一只乌龟吗？",0],["Yes, it is.","是的。",0],["It is a turtle. It is green.","它是乌龟。它是绿色的。",0],["I can feed it.","我会喂它。",0],["I want a turtle.","我想要一只乌龟。",0],["Do you want one?","你想要一只吗？",0],["Is it a frog?","是青蛙吗？",0],["No, I don't.","没有。",0],["Cats are furry.","猫毛茸茸的。",1],["Spiders are scary.","蜘蛛很吓人。",1],["Rabbits are fast.","兔子跑得快。",1],["Turtles are slow.","乌龟走得慢。",1],["It is a fish. It is yellow.","它是鱼，黄色的。",1],["It is a rabbit. It is black.","它是兔子，黑色的。",1],["It is a mouse. It is orange.","它是老鼠，橙色的。",1],["It is a bird. It can fly.","它是鸟。它会飞。",1],["What is it?","它是什么？",1],["It's a duck.","是鸭子。",1],["Is it a duck?","是鸭子吗？",1],["Yes, it is.","是的。",1],["I have a duck.","我有一只鸭子。",2],["It is yellow.","它是黄色的。",2],["It can swim.","它会游泳。",2],["It goes quack.","它嘎嘎叫。",2],["I have a cat.","我有一只猫。",2],["It is black.","它是黑色的。",2],["It can jump.","它会跳。",2],["It goes meow.","它喵喵叫。",2],["quack","嘎嘎叫",3],["run","跑",3],["swim","游泳",3],["turtle","乌龟",3],["up","向上",3],["under","在下面",3],["mum","妈妈",3],["duck","鸭子",3],["jump","跳",3]]}]}],"extra":[["It goes quack, quack.","它嘎嘎叫。"],["Do you have a pet?","你有宠物吗？"]],"chat":{"start":["What pet do you want?","想养什么宠物？","I want a dog.","I want a turtle."],"first":["Can a dog run?","小狗会跑吗？","Yes, it can.","A dog can run."],"second":["Can a turtle swim?","乌龟会游泳吗？","Yes, it can.","A turtle can swim."]}},{"id":"2-6","place":"点心餐厅","title":"I want ice-cream!","parts":[{"id":"hungry","title":"毛毛虫的午餐","note":"毛毛虫从水果吃到蛋糕。听清顺序，帮它找到午餐。睡一觉，它会变成蝴蝶！","words":[["grape","葡萄","🍇"],["banana","香蕉","🍌"],["apple","苹果","🍎"],["orange","橙子","🍊"],["cake","蛋糕","🍰"],["hungry","饿的","😋"],["juice","果汁","🧃"]],"base":5,"lines":[["A little caterpillar is hungry.","一只小毛毛虫饿了。",30],["A grape, a banana, an apple, an orange and a cake.","一颗葡萄、一根香蕉、一个苹果、一个橙子和一个蛋糕。",[32,33,34,35,36]],["He falls asleep.","它睡着了。",30],["He becomes a butterfly!","它变成了蝴蝶！",31],["I'm hungry.","我饿了。","😋"],["I want the apple and the banana.","我想要这个苹果和这根香蕉。",[34,33]]],"games":[{"type":"trail","ask":1,"order":[0,1,2,3,4]},{"type":"read","words":[5,6,2,3,1]},{"type":"speak","turns":[4,5],"line":4}]},{"id":"drinks","title":"饮品柜台","note":"问客人想要什么，用“你想要什么”。说出你想喝的饮料，最后加上“请”，更有礼貌。","words":[["tea","茶","🍵"],["milk","牛奶","🥛"],["orange juice","橙汁","🧃"],["water","水","💧"],["cookie","曲奇饼","🍪"]],"base":5,"lines":[["What do you want?","你想要什么？",37],["I want orange juice.","我想要橙汁。",37],["Milk and a cookie, please.","请给我牛奶和一块曲奇饼。",[38,40]],["Water, please.","请给我水。",78],["I want the orange juice.","我想要这杯橙汁。",37],["I want the cake and the milk.","我想要这块蛋糕和这杯牛奶。",[36,38]]],"games":[{"type":"mole"},{"type":"build","line":0,"tiles":["What","do","you","want"],"punctuation":"?"},{"type":"speak","turns":[0,[0,1],[0,2],[0,3]],"line":0}]},{"id":"menu","title":"饿了选套餐","note":"饿了先说出感受。指着餐台上选好的食物，就说想要那一样。一次要两样，在它们中间加上“和”。","words":[["noodles","面条","🍜"],["hamburger","汉堡包","🍔"],["ice-cream","冰淇淋","🍦"],["chicken","鸡肉","🍗"],["French fries","薯条","🍟"]],"base":5,"lines":[["I want a hamburger.","我想要一个汉堡包。",41],["I want an ice-cream.","我想要一个冰淇淋。",42],["Milk, a hamburger and an ice-cream, please.","请给我牛奶、一个汉堡和一个冰淇淋。",[38,41,42]],["I'm hungry.","我饿了。","😋"],["I want the apple and the banana.","我想要这个苹果和这根香蕉。",[34,33]],["I want the orange juice.","我想要这杯橙汁。",37],["I want the ice cream.","我想要这个冰淇淋。",42],["I want the cake and the milk.","我想要这块蛋糕和这杯牛奶。",[36,38]],["What do you want?","你想要什么？",37]],"games":[{"type":"match"},{"type":"quiz","rounds":[["🍰 🥛",7,4,5,8,"找一找，蛋糕和牛奶。"],["🍎 🍌",4,7,6,8,"找一找，苹果和香蕉。"],["🍦",6,5,7,8,"找一找，冰淇淋。"]]},{"type":"speak","turns":[3,[8,4],[8,5],[8,6],[8,7]],"line":3}]},{"id":"order","title":"点餐小能手","note":"轮流当服务员和客人。先问需要什么，点餐可以说完整句，也可以直接说食物，最后记得说请。鸡肉和薯条放慢读一遍。","words":[["please","请","🙏"],["what","什么","❓"],["want","想要","💭"],["chicken","鸡肉","🍗"],["French fries","薯条","🍟"]],"base":5,"lines":[["What do you want?","你想要什么？",37],["I want juice, please.","请给我果汁。",37],["A hamburger, please.","请给我一个汉堡包。",41],["I want chicken, please.","请给我鸡肉。",76],["French fries, please.","请给我薯条。",77],["I want chicken and French fries, please.","请给我鸡肉和薯条。",[76,77]],["Let's eat. Let's have fun!","我们吃吧。开心玩吧！",[41,76,77]]],"games":[{"type":"read"},{"type":"quiz","rounds":[["🍔",2,4,1,0,"找一找，汉堡包。"],["🍗 🍟　两样都要。",5,3,4,0,"鸡肉和薯条，两样都要。"]]},{"type":"speak","turns":[0,[0,1],[0,2],[0,3],[0,4],5,6],"line":0},{"type":"quiz","check":true,"rounds":[["肚子咕咕叫，先说自己的感受。",4,6,0,null,"肚子咕咕叫，先说自己的感受。"],["轮到你当服务员，问客人要什么。",6,4,27,null,"轮到你当服务员，问客人要什么。"],["🥛 🍪　礼貌点餐。",8,9,11,6,"请点牛奶和饼干。"],["🍗 🍟　点两样热食。",26,24,25,6,"鸡肉和薯条，两样都要。"],["🍎 🍌　点两样水果。",5,10,18,6,"点苹果和香蕉。"]],"rows":[["A little caterpillar is hungry.","一只小毛毛虫饿了。",0],["A grape, a banana, an apple, an orange and a cake.","一颗葡萄、一根香蕉、一个苹果、一个橙子和一个蛋糕。",0],["He falls asleep.","它睡着了。",0],["He becomes a butterfly!","它变成了蝴蝶！",0],["I'm hungry.","我饿了。",0],["I want the apple and the banana.","我想要这个苹果和这根香蕉。",0],["What do you want?","你想要什么？",1],["I want orange juice.","我想要橙汁。",1],["Milk and a cookie, please.","请给我牛奶和一块曲奇饼。",1],["Water, please.","请给我水。",1],["I want the orange juice.","我想要这杯橙汁。",1],["I want the cake and the milk.","我想要这块蛋糕和这杯牛奶。",1],["I want a hamburger.","我想要一个汉堡包。",2],["I want an ice-cream.","我想要一个冰淇淋。",2],["Milk, a hamburger and an ice-cream, please.","请给我牛奶、一个汉堡和一个冰淇淋。",2],["I'm hungry.","我饿了。",2],["I want the apple and the banana.","我想要这个苹果和这根香蕉。",2],["I want the orange juice.","我想要这杯橙汁。",2],["I want the ice cream.","我想要这个冰淇淋。",2],["I want the cake and the milk.","我想要这块蛋糕和这杯牛奶。",2],["What do you want?","你想要什么？",2],["What do you want?","你想要什么？",3],["I want juice, please.","请给我果汁。",3],["A hamburger, please.","请给我一个汉堡包。",3],["I want chicken, please.","请给我鸡肉。",3],["French fries, please.","请给我薯条。",3],["I want chicken and French fries, please.","请给我鸡肉和薯条。",3],["Let's eat. Let's have fun!","我们吃吧。开心玩吧！",3]]}]}],"extra":[],"chat":{"start":["What do you want?","你想要什么？","A hamburger, please.","I want juice, please."],"first":["And a drink?","还想喝点什么吗？","Water, please.","Milk, please."],"second":["And something to eat?","还要吃点什么吗？","A cookie, please.","French fries, please."]}}],"revisions":[{"id":"revision-1","place":"复习一 · 开学日","title":"复习一 · 开学日","parts":[{"id":"festival","title":"复习一 · 开学日","note":"新同桌来了。先打招呼，介绍名字，再介绍自己的新铅笔。听到问数量，别忘了数清楚再回答。","words":[["I'm","我是","🙋"],["my","我的","🏷️"],["is","是","🟰"],["name","名字","📛"],["look","看","👀"]],"base":5,"lines":[["My name is Sunny.","我叫小太阳。","🏷️"],["It's my pencil. It's new.","这是我的铅笔。它是新的。",{"id":2,"action":"brandNew"}],["I have three new pencils.","我有三支新铅笔。",{"n":3,"id":2}],["Good morning! What's your name?","早上好！你叫什么名字？","🌅"],["Our pencils!","我们的铅笔！",[2,2]],["Look, a pencil!","看，一支铅笔！",2],["How many pencils do you have?","你有几支铅笔？",{"n":3,"id":2}],["One, two. Tie your shoe.","一、二，系鞋带。","👟"],["Three, four. Close the door.","三、四，关上门。",55],["Five, six. Pick up sticks.","五、六，捡小棍。","🥢"],["Seven, eight. Don't be late.","七、八，别迟到。","⏰"],["Nine, ten. Start again.","九、十，再来一次。","🔁"]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["和新同桌认识。",0,1,2,3,"和新同桌认识。"],["告诉他铅笔是你的。",1,0,4,5,"告诉他铅笔是你的。"],["✏️ ✏️ ✏️",2,0,1,6,"找一找，三支铅笔。"]]},{"type":"speak","turns":[[3,0],[5,1],6,[6,2],4],"line":0},{"type":"song","lyrics":[7,8,9,10,11]}]}],"extra":[]},{"id":"revision-2","place":"复习二 · 玩具剧场","title":"复习二 · 玩具剧场","parts":[{"id":"festival","title":"复习二 · 玩具剧场","note":"先介绍你喜欢的玩具和颜色，再让小动物动起来。听到不同的问题，分清是在问有没有、什么颜色，还是会不会。","words":[["swim","游泳","🏊"],["run","跑","🏃"],["jump","跳","袋鼠"],["fly","飞","🐦"]],"base":4,"lines":[["Yes, I do.","我有。",9],["Yes, I can.","我会。",{"id":22,"action":"bounceOver"}],["It's green. I like green.","它是绿色的。我喜欢绿色。","🟢🚗"],["Do you have a little car?","你有小汽车吗？",9],["What colour is it?","它是什么颜色的？","🎨"],["Can you jump?","你会跳吗？",22],["Swim, swim, I can swim.","游呀游，我会游。",{"id":23,"action":"swimBy"}],["Run, run, I can run.","跑呀跑，我会跑。",{"id":18,"action":"scamper"}],["Jump, jump, I can jump.","跳呀跳，我会跳。",{"id":22,"action":"bounceOver"}],["Fly, fly, I can fly.","飞呀飞，我会飞。",{"id":24,"action":"flyBy"}]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["你有一辆绿色的玩具车。",0,1,2,3,"你有一辆绿色的玩具车。"],["回答颜色。",2,0,1,4,"回答颜色。"],["扮演会跳的袋鼠。",1,0,2,5,"扮演会跳的袋鼠。"]]},{"type":"speak","turns":[[3,0],[4,2],[5,1]],"line":0},{"type":"song","lyrics":[6,7,8,9]}]}],"extra":[]},{"id":"revision-3","place":"复习三 · 朋友来访","title":"复习三 · 朋友来访","parts":[{"id":"festival","title":"复习三 · 朋友来访","note":"客人先认识家人，再参观房间。请他一起玩，帮他找到玩具。听清是在问谁，还是问在哪里。","words":[["mother","妈妈","👩"],["living-room","客厅","🛋️"],["bedroom","卧室","🛏️"],["chair","椅子","椅"]],"base":4,"lines":[["My mother.","我妈妈。",67],["This is the living-room.","这是客厅。",49],["It's behind the chair.","它在椅子后面。",{"ref":54,"moving":7,"pos":"behind"}],["Who's this?","这是谁？",67],["Let's play.","一起玩吧。",7],["Where is the teddy bear?","泰迪熊在哪里？",7]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["👩　介绍妈妈。",0,1,2,3,"介绍妈妈。"],["🛋️　带朋友参观客厅。",1,0,4,null,"带朋友参观客厅。"],["🧸　邀请他一起玩。",4,0,5,null,"邀请他一起玩。"],["小熊在椅子后。",2,0,1,5,"小熊在椅子后。"]]},{"type":"speak","turns":[[3,0],1,4,5,[5,2]],"line":0}]}],"extra":[]},{"id":"revision-4","place":"复习四 · 野餐会","title":"复习四 · 野餐会","parts":[{"id":"festival","title":"复习四 · 野餐会","note":"和朋友一起野餐。先说看见了什么，猜一猜谁来做客，再说自己饿了，礼貌点餐。注意听清，问的是看见还是想要。","words":[["picture","图画","🖼️"],["duck","鸭子","🦆"],["water","水","💧"],["cookie","曲奇饼","🍪"]],"base":4,"lines":[["I see a picture of a duck.","我看见一幅鸭子的画。","🖼️🦆"],["Yes, it is. It can swim.","是的。它会游泳。",{"id":25,"action":"swimBy"}],["I want water and a cookie, please.","请给我水和一块饼干。",[78,40]],["What do you see?","你看到了什么？","👀"],["I'm hungry.","我饿了。","😋"],["Is it a duck?","它是鸭子吗？",25],["What do you want?","你想要什么？",37],["Let's eat!","我们吃吧！",[78,40]]],"games":[{"type":"hunt"},{"type":"quiz","rounds":[["🖼️ 🦆　描述你看到的画。",0,1,2,3,"你看到一幅鸭子的画。"],["嘎嘎！来的是小鸭。",1,0,4,5,"嘎嘎！来的是小鸭。"],["当服务员，问客人想要什么。",6,3,5,4,"当服务员，问客人想要什么。"],["💧 🍪　礼貌点餐。",2,0,4,6,"请点水和饼干。"]]},{"type":"speak","turns":[3,[3,0],5,[5,1],4,6,[6,2],7],"line":3}]}],"extra":[]}]};
+const speechFiles={"I'm hungry.":"./audio/7.mp3","hungry":"./audio/53.mp3","Goodbye!":"./audio/56.mp3","What's your name?":"./audio/57.mp3","I'm Sunny.":"./audio/58.mp3","Hello!":"./audio/63.mp3","How are you?":"./audio/64.mp3","My name is Sunny.":"./audio/65.mp3","See you soon!":"./audio/72.mp3","apple":"./audio/76.mp3","banana":"./audio/78.mp3","orange":"./audio/81.mp3","book":"./audio/105.mp3","It's a book.":"./audio/106.mp3","pencil":"./audio/107.mp3","bag":"./audio/108.mp3","eraser":"./audio/110.mp3","No, it isn't.":"./audio/115.mp3","Yes, it is.":"./audio/116.mp3","Yes, I do.":"./audio/126.mp3","water":"./audio/167.mp3","cap":"./audio/169.mp3","Are you OK?":"./audio/184.mp3","cake":"./audio/190.mp3","balloon":"./audio/194.mp3","It's red.":"./audio/204.mp3","No, I can't.":"./audio/219.mp3","I like pink.":"./audio/264.mp3","Good morning.":"./audio/281.mp3","Here!":"./audio/282.mp3","Mr Leo":"./audio/283.mp3","Miss Gao":"./audio/284.mp3","Good morning, Mr Leo.":"./audio/285.mp3","Sunny!":"./audio/286.mp3","Here, Mr Leo.":"./audio/287.mp3","Here, Miss Gao.":"./audio/288.mp3","Hello! What's your name?":"./audio/293.mp3","Super!":"./audio/296.mp3","Good!":"./audio/297.mp3","OK!":"./audio/298.mp3","Great!":"./audio/299.mp3","Hello, Sunny. How are you?":"./audio/300.mp3","Super! Good! OK! Great!":"./audio/301.mp3","new":"./audio/304.mp3","I have a book.":"./audio/305.mp3","I have a new bag.":"./audio/306.mp3","I have a new pencil.":"./audio/307.mp3","Here is my pencil. It is new.":"./audio/308.mp3","pencil-case":"./audio/310.mp3","ruler":"./audio/311.mp3","Show me your pencil-case.":"./audio/313.mp3","Show me your ruler.":"./audio/314.mp3","I have a book, a pencil-case and a ruler.":"./audio/316.mp3","open":"./audio/318.mp3","close":"./audio/319.mp3","Open your book.":"./audio/321.mp3","Close your book.":"./audio/322.mp3","I have a new tooth!":"./audio/323.mp3","Me too!":"./audio/324.mp3","one":"./audio/327.mp3","two":"./audio/328.mp3","three":"./audio/329.mp3","four":"./audio/330.mp3","five":"./audio/331.mp3","One, two, three, four, five.":"./audio/332.mp3","How many cats?":"./audio/333.mp3","Three cats.":"./audio/334.mp3","six":"./audio/336.mp3","seven":"./audio/337.mp3","eight":"./audio/338.mp3","nine":"./audio/339.mp3","ten":"./audio/340.mp3","Six, seven, eight, nine, ten.":"./audio/341.mp3","How many dogs?":"./audio/342.mp3","Eight dogs.":"./audio/343.mp3","dog":"./audio/345.mp3","teddy bear":"./audio/346.mp3","cat":"./audio/347.mp3","doll":"./audio/348.mp3","How many teddy bears?":"./audio/349.mp3","I have two teddy bears.":"./audio/350.mp3","How many dolls?":"./audio/351.mp3","I have four dolls.":"./audio/352.mp3","I have six new pencils.":"./audio/353.mp3","purple":"./audio/356.mp3","blue":"./audio/357.mp3","green":"./audio/358.mp3","yellow":"./audio/359.mp3","What colour is it?":"./audio/360.mp3","It's green.":"./audio/361.mp3","Purple, blue, green and yellow.":"./audio/362.mp3","red":"./audio/364.mp3","pink":"./audio/365.mp3","black":"./audio/366.mp3","Red up! Red down!":"./audio/367.mp3","I like black. It's cool.":"./audio/368.mp3","I like orange.":"./audio/369.mp3","help":"./audio/371.mp3","sorry":"./audio/372.mp3","Help!":"./audio/373.mp3","I'm OK.":"./audio/374.mp3","Sorry, Bobby.":"./audio/375.mp3","plane":"./audio/378.mp3","car":"./audio/379.mp3","puzzle":"./audio/380.mp3","train":"./audio/381.mp3","Here's my plane.":"./audio/382.mp3","Here's my puzzle.":"./audio/383.mp3","Here's my train.":"./audio/384.mp3","A car, a train and a plane.":"./audio/385.mp3","scooter":"./audio/387.mp3","skip rope":"./audio/388.mp3","watch":"./audio/389.mp3","Do you have a scooter?":"./audio/390.mp3","Do you have a plane?":"./audio/391.mp3","No, I don't.":"./audio/392.mp3","I have a train.":"./audio/394.mp3","It's red and green.":"./audio/395.mp3","It's new.":"./audio/396.mp3","I like my train.":"./audio/397.mp3","lion":"./audio/400.mp3","monkey":"./audio/401.mp3","rabbit":"./audio/402.mp3","elephant":"./audio/403.mp3","kangaroo":"./audio/404.mp3","Andy is a monkey.":"./audio/405.mp3","Andy can swing.":"./audio/406.mp3","I'm a lion. I can run.":"./audio/407.mp3","I'm a kangaroo. I can jump.":"./audio/408.mp3","run":"./audio/410.mp3","jump":"./audio/411.mp3","walk":"./audio/412.mp3","swing":"./audio/413.mp3","Run like a lion.":"./audio/414.mp3","Jump like a kangaroo.":"./audio/415.mp3","Walk like an elephant.":"./audio/416.mp3","Swing like a monkey.":"./audio/417.mp3","fish":"./audio/419.mp3","bird":"./audio/420.mp3","swim":"./audio/421.mp3","fly":"./audio/422.mp3","I'm a bird. I can fly.":"./audio/423.mp3","I'm a fish. I can swim.":"./audio/424.mp3","Let me help you.":"./audio/425.mp3","Thank you.":"./audio/426.mp3","father":"./audio/430.mp3","mother":"./audio/431.mp3","brother":"./audio/432.mp3","sister":"./audio/433.mp3","baby":"./audio/434.mp3","Who's this?":"./audio/435.mp3","My mother.":"./audio/436.mp3","My father.":"./audio/437.mp3","My baby sister.":"./audio/438.mp3","grandpa":"./audio/440.mp3","grandma":"./audio/441.mp3","Amy's mother":"./audio/442.mp3","Andy's bag":"./audio/443.mp3","Amy's mother.":"./audio/444.mp3","One for grandpa, one for grandma.":"./audio/445.mp3","It's Andy's bag.":"./audio/446.mp3","short":"./audio/448.mp3","tall":"./audio/449.mp3","big":"./audio/450.mp3","small":"./audio/451.mp3","Mother short, father tall.":"./audio/452.mp3","Brother big, sister small.":"./audio/453.mp3","Short or tall, big or small,":"./audio/454.mp3","I love them all.":"./audio/455.mp3","house":"./audio/459.mp3","living-room":"./audio/460.mp3","bedroom":"./audio/461.mp3","kitchen":"./audio/462.mp3","washroom":"./audio/463.mp3","Come to my house.":"./audio/464.mp3","This is the bedroom.":"./audio/465.mp3","This is the kitchen.":"./audio/466.mp3","This is the living-room.":"./audio/467.mp3","sleep":"./audio/469.mp3","eat":"./audio/470.mp3","cook":"./audio/471.mp3","play":"./audio/472.mp3","Where's Sammy?":"./audio/473.mp3","In the bedroom.":"./audio/474.mp3","I sleep in the bedroom.":"./audio/475.mp3","I eat in the kitchen.":"./audio/476.mp3","wash":"./audio/478.mp3","watch TV":"./audio/479.mp3","I'm bored!":"./audio/480.mp3","Let's play.":"./audio/481.mp3","Let's watch TV.":"./audio/482.mp3","Let's cook.":"./audio/483.mp3","Let's wash the dog.":"./audio/484.mp3","room":"./audio/487.mp3","bed":"./audio/488.mp3","desk":"./audio/489.mp3","chair":"./audio/490.mp3","This is my room.":"./audio/491.mp3","What is it?":"./audio/492.mp3","It's a chair.":"./audio/493.mp3","It's on the bed. What is it?":"./audio/494.mp3","It's the bag.":"./audio/495.mp3","in":"./audio/497.mp3","on":"./audio/498.mp3","under":"./audio/499.mp3","behind":"./audio/500.mp3","Put your book in your bag.":"./audio/501.mp3","Put your book on your bag.":"./audio/502.mp3","Put your book under your bag.":"./audio/503.mp3","Put your book behind your bag.":"./audio/504.mp3","door":"./audio/506.mp3","floor":"./audio/507.mp3","wall":"./audio/508.mp3","It's on the floor.":"./audio/509.mp3","It's under the desk.":"./audio/510.mp3","It's behind the door.":"./audio/511.mp3","It's in the bag.":"./audio/512.mp3","It's a bed.":"./audio/513.mp3","sofa":"./audio/516.mp3","closet":"./audio/517.mp3","sink":"./audio/518.mp3","toilet":"./audio/519.mp3","What do you see?":"./audio/520.mp3","I see a sofa.":"./audio/521.mp3","A closet, a sink and a toilet.":"./audio/522.mp3","table":"./audio/524.mp3","fridge":"./audio/525.mp3","TV":"./audio/526.mp3","Where is it?":"./audio/527.mp3","It's under the table.":"./audio/528.mp3","It's behind the chair.":"./audio/529.mp3","It's on the fridge.":"./audio/530.mp3","It's in the closet.":"./audio/531.mp3","mouse":"./audio/533.mp3","scared":"./audio/534.mp3","I'm scared!":"./audio/535.mp3","It's under the sink.":"./audio/536.mp3","It's a mouse!":"./audio/537.mp3","duck":"./audio/540.mp3","frog":"./audio/541.mp3","turtle":"./audio/542.mp3","spider":"./audio/543.mp3","It goes quack, quack.":"./audio/544.mp3","Is it a frog?":"./audio/545.mp3","Is it a duck?":"./audio/546.mp3","furry":"./audio/548.mp3","scary":"./audio/549.mp3","fast":"./audio/550.mp3","slow":"./audio/551.mp3","Cats are furry.":"./audio/552.mp3","Spiders are scary.":"./audio/553.mp3","Rabbits are fast.":"./audio/554.mp3","Turtles are slow.":"./audio/555.mp3","pet":"./audio/557.mp3","feed":"./audio/558.mp3","want":"./audio/559.mp3","Do you have a pet?":"./audio/560.mp3","Do you want one?":"./audio/561.mp3","I want a turtle.":"./audio/562.mp3","I can feed it.":"./audio/563.mp3","毛毛虫从水果吃到蛋糕。听清顺序，帮它找到午餐。睡一觉，它会变成蝴蝶！":"./audio/565.mp3","grape":"./audio/566.mp3","A little caterpillar is hungry.":"./audio/567.mp3","A grape, a banana, an apple, an orange and a cake.":"./audio/568.mp3","He falls asleep.":"./audio/569.mp3","He becomes a butterfly!":"./audio/570.mp3","问客人想要什么，用“你想要什么”。说出你想喝的饮料，最后加上“请”，更有礼貌。":"./audio/571.mp3","tea":"./audio/572.mp3","milk":"./audio/573.mp3","orange juice":"./audio/574.mp3","cookie":"./audio/575.mp3","What do you want?":"./audio/576.mp3","I want orange juice.":"./audio/577.mp3","Milk and a cookie, please.":"./audio/578.mp3","Water, please.":"./audio/579.mp3","noodles":"./audio/581.mp3","hamburger":"./audio/582.mp3","ice-cream":"./audio/583.mp3","chicken":"./audio/584.mp3","French fries":"./audio/585.mp3","I want a hamburger.":"./audio/587.mp3","I want an ice-cream.":"./audio/588.mp3","Milk, a hamburger and an ice-cream, please.":"./audio/589.mp3","I'm Lolo.":"./audio/601.mp3","I'm Pip.":"./audio/602.mp3","I'm Tango.":"./audio/603.mp3","I'm Dot.":"./audio/604.mp3","I'm Buddy.":"./audio/605.mp3","I'm Toby.":"./audio/606.mp3","I'm Honey.":"./audio/607.mp3","I'm Hazel.":"./audio/608.mp3","I'm Mimi.":"./audio/609.mp3","I'm Scout.":"./audio/610.mp3","I'm Bamboo.":"./audio/611.mp3","I'm Cookie.":"./audio/612.mp3","Hi!":"./audio/614.mp3","Good afternoon.":"./audio/615.mp3","Miss":"./audio/616.mp3","Mr":"./audio/617.mp3","Hello, I'm Andy.":"./audio/618.mp3","Hello, Andy.":"./audio/619.mp3","I'm Mr Leo.":"./audio/620.mp3","Hello, Mr Leo.":"./audio/621.mp3","Hello, Miss Gao.":"./audio/622.mp3","I":"./audio/624.mp3","my":"./audio/625.mp3","you":"./audio/626.mp3","is":"./audio/627.mp3","name":"./audio/628.mp3","I'm":"./audio/629.mp3","Hi, hello. What's your name?":"./audio/630.mp3","My name is Andy.":"./audio/631.mp3","I am Andy.":"./audio/632.mp3","I'm Andy.":"./audio/633.mp3","I'm fine, thank you. And you?":"./audio/634.mp3","Sunny":"./audio/637.mp3","Hello, my name is Sunny.":"./audio/638.mp3","Hi, my name is Andy.":"./audio/639.mp3","Hello, Andy. How are you?":"./audio/640.mp3","Hello, Andy. Hello, Sunny. How are you?":"./audio/641.mp3","a":"./audio/643.mp3","an":"./audio/644.mp3","have":"./audio/645.mp3","Show me your book.":"./audio/646.mp3","OK, my book.":"./audio/647.mp3","I have a bag.":"./audio/648.mp3","I have a pencil-case.":"./audio/649.mp3","I have an eraser.":"./audio/650.mp3","It is new.":"./audio/651.mp3","Show me your eraser.":"./audio/652.mp3","Bag, bag, a bag.":"./audio/654.mp3","Book, book, a book.":"./audio/655.mp3","Ruler, ruler, a ruler.":"./audio/656.mp3","Pencil, pencil, a pencil.":"./audio/657.mp3","I have a bag, a book, an eraser and a ruler.":"./audio/658.mp3","your":"./audio/660.mp3","and":"./audio/661.mp3","OK, my ruler.":"./audio/662.mp3","OK, my pencil-case.":"./audio/663.mp3","My ruler is new.":"./audio/664.mp3","little":"./audio/666.mp3","How many books?":"./audio/667.mp3","Six.":"./audio/668.mp3","How many dogs do you have?":"./audio/669.mp3","I have three dogs.":"./audio/670.mp3","How many cats do you have?":"./audio/671.mp3","I have one cat.":"./audio/672.mp3","Six books.":"./audio/673.mp3","Ten little cats.":"./audio/674.mp3","erasers":"./audio/676.mp3","pencils":"./audio/677.mp3","books":"./audio/678.mp3","I have one pencil-case and one ruler.":"./audio/679.mp3","I have two erasers, five pencils and six books.":"./audio/680.mp3","I have one pencil-case, one ruler, two erasers, five pencils and six books.":"./audio/681.mp3","I have two new pencils.":"./audio/682.mp3","I have three new pencils.":"./audio/683.mp3","One, two. Tie your shoe.":"./audio/689.mp3","Three, four. Close the door.":"./audio/690.mp3","Five, six. Pick up sticks.":"./audio/691.mp3","Seven, eight. Don't be late.":"./audio/692.mp3","Nine, ten. Start again.":"./audio/693.mp3","One, two, three, go!":"./audio/694.mp3","新同桌来了。先打招呼，介绍名字，再介绍自己的新铅笔。听到问数量，别忘了数清楚再回答。":"./audio/695.mp3","look":"./audio/696.mp3","Good morning! What's your name?":"./audio/697.mp3","Look, a pencil!":"./audio/698.mp3","It's my pencil. It's new.":"./audio/699.mp3","How many pencils do you have?":"./audio/700.mp3","Our pencils!":"./audio/701.mp3","like":"./audio/703.mp3","too":"./audio/704.mp3","Show me something new.":"./audio/705.mp3","I have a new pencil. It is yellow.":"./audio/706.mp3","I have a new pencil too.":"./audio/707.mp3","It is red.":"./audio/708.mp3","It is blue.":"./audio/709.mp3","I like green.":"./audio/710.mp3","Show me something yellow.":"./audio/711.mp3","rainbow":"./audio/713.mp3","a yellow cat":"./audio/714.mp3","a red dog":"./audio/715.mp3","a blue eraser":"./audio/716.mp3","a green book":"./audio/717.mp3","Rainbow smiling overhead.":"./audio/718.mp3","Rainbow red, rainbow orange.":"./audio/719.mp3","Rainbow yellow and green too.":"./audio/720.mp3","Rainbow blue, purple and pink too.":"./audio/721.mp3","A smiling rainbow.":"./audio/722.mp3","A purple rainbow.":"./audio/723.mp3","A blue rainbow.":"./audio/724.mp3","up":"./audio/726.mp3","down":"./audio/727.mp3","stand up":"./audio/728.mp3","sit down":"./audio/729.mp3","Up, up. Stand up.":"./audio/730.mp3","Down, down. Sit down.":"./audio/731.mp3","Book up.":"./audio/732.mp3","Pencil down.":"./audio/733.mp3","Ruler up.":"./audio/734.mp3","Eraser down.":"./audio/735.mp3","the":"./audio/737.mp3","My balloon is black.":"./audio/738.mp3","I like the black one.":"./audio/739.mp3","bus":"./audio/741.mp3","Is it a bus?":"./audio/742.mp3","Here's my scooter.":"./audio/743.mp3","tail":"./audio/745.mp3","I have a bag. Do you have a bag?":"./audio/746.mp3","I have a cap. Do you have a cap?":"./audio/747.mp3","I have a watch. Do you have a watch?":"./audio/748.mp3","I have a scooter. Do you have a scooter?":"./audio/749.mp3","I have a tail.":"./audio/750.mp3","Do you have a tail?":"./audio/751.mp3","No, I don't!":"./audio/752.mp3","Here's my doll.":"./audio/754.mp3","Here's my scooter in the rain.":"./audio/755.mp3","Here's my skip rope.":"./audio/756.mp3","换一件玩具也能做介绍。按顺序说出玩具、颜色、新旧和喜好。先听火车的介绍，再轮到你展示红色跳绳。":"./audio/757.mp3","this":"./audio/758.mp3","yes":"./audio/759.mp3","no":"./audio/760.mp3","what":"./audio/761.mp3","I have a skip rope.":"./audio/762.mp3","I like my skip rope.":"./audio/763.mp3","can":"./audio/765.mp3","far":"./audio/766.mp3","see":"./audio/767.mp3","A bird can fly.":"./audio/768.mp3","A fish can swim.":"./audio/769.mp3","A lion can run.":"./audio/770.mp3","A monkey can swing.":"./audio/771.mp3","An elephant can walk.":"./audio/772.mp3","A kangaroo can jump far.":"./audio/773.mp3","A rabbit can run.":"./audio/774.mp3","I can fly, too.":"./audio/775.mp3","Andy is a monkey. Andy can swing.":"./audio/777.mp3","Amy is a rabbit. Amy can run.":"./audio/778.mp3","Bobby is an elephant. Bobby can walk.":"./audio/779.mp3","Koto the kangaroo can jump far.":"./audio/780.mp3","Swim like a fish.":"./audio/781.mp3","Fly like a bird.":"./audio/782.mp3","Jump like a rabbit.":"./audio/783.mp3","问朋友会不会，回答也要用“能”或“不能”。飞和荡是从河上方过去，游和走是从这一岸到那一岸。给伙伴选条路。":"./audio/784.mp3","over":"./audio/785.mp3","across":"./audio/786.mp3","river":"./audio/787.mp3","Can you jump?":"./audio/788.mp3","Yes, I can.":"./audio/789.mp3","I can fly over the river.":"./audio/790.mp3","I can swing over the river.":"./audio/791.mp3","I can swim across the river.":"./audio/792.mp3","I can walk across the river.":"./audio/793.mp3","先介绍你喜欢的玩具和颜色，再让小动物动起来。听到不同的问题，分清是在问有没有、什么颜色，还是会不会。":"./audio/794.mp3","Do you have a little car?":"./audio/795.mp3","It's green. I like green.":"./audio/796.mp3","Swim, swim, I can swim.":"./audio/797.mp3","Run, run, I can run.":"./audio/798.mp3","Jump, jump, I can jump.":"./audio/799.mp3","Fly, fly, I can fly.":"./audio/800.mp3","that":"./audio/802.mp3","he":"./audio/803.mp3","she":"./audio/804.mp3","My grandpa.":"./audio/805.mp3","Who's that?":"./audio/806.mp3","He is my brother.":"./audio/807.mp3","She is my sister.":"./audio/808.mp3","I love my family.":"./audio/809.mp3","finger":"./audio/811.mp3","here":"./audio/812.mp3","family":"./audio/813.mp3","Where are you?":"./audio/814.mp3","Here I am.":"./audio/815.mp3","How do you do?":"./audio/816.mp3","分点心时，先说一个，再说给谁。发现分得不公平时可以说出来。听听小太阳重新分好后，奶奶怎么夸他。":"./audio/817.mp3","for":"./audio/818.mp3","me":"./audio/819.mp3","unfair":"./audio/820.mp3","It's unfair.":"./audio/821.mp3","Sorry!":"./audio/822.mp3","One for grandma, one for me.":"./audio/823.mp3","You are a good girl.":"./audio/824.mp3","You are a good boy.":"./audio/825.mp3","come":"./audio/827.mp3","to":"./audio/828.mp3","go":"./audio/829.mp3","This is my house.":"./audio/830.mp3","Where is Amy?":"./audio/831.mp3","She is in the bedroom.":"./audio/832.mp3","He is in the kitchen.":"./audio/833.mp3","This is the washroom.":"./audio/834.mp3","I cook in the kitchen.":"./audio/836.mp3","I play in the living-room.":"./audio/837.mp3","I watch TV in the living-room.":"./audio/838.mp3","I wash my hands in the washroom.":"./audio/839.mp3","朋友还觉得无聊吗？邀请他一起做点事。说“让我们”后面直接跟动作。听懂“还是无聊”和“真好玩”的区别就好。":"./audio/840.mp3","still":"./audio/841.mp3","bored":"./audio/842.mp3","have fun":"./audio/843.mp3","very":"./audio/844.mp3","I'm bored.":"./audio/845.mp3","I'm still bored.":"./audio/846.mp3","Come on.":"./audio/847.mp3","This is fun.":"./audio/848.mp3","Let's eat.":"./audio/849.mp3","Let's have fun.":"./audio/850.mp3","where's":"./audio/852.mp3","let's":"./audio/853.mp3","put":"./audio/854.mp3","It's a door.":"./audio/855.mp3","Where is the book?":"./audio/856.mp3","It's under the chair.":"./audio/857.mp3","Look, here is my book.":"./audio/858.mp3","先说颜色，再说位置，最后让朋友猜猜看。绿色的书在床上，红色的汽车在椅子下。听清两条线索才能猜中。":"./audio/859.mp3","it's":"./audio/860.mp3","is it":"./audio/861.mp3","it":"./audio/862.mp3","It's green. It's on the bed.":"./audio/863.mp3","It's the book.":"./audio/864.mp3","It's red. It's under the chair.":"./audio/865.mp3","It's the car.":"./audio/866.mp3","on the bed":"./audio/868.mp3","in the pencil case":"./audio/869.mp3","under the desk":"./audio/870.mp3","behind the door":"./audio/871.mp3","Books in the bag.":"./audio/872.mp3","Books on the floor.":"./audio/873.mp3","Books under the chair.":"./audio/874.mp3","Books behind the door.":"./audio/875.mp3","Your room is messy, Mr. Gore.":"./audio/876.mp3","clock":"./audio/878.mp3","Look under the chair.":"./audio/879.mp3","It's a bird. It's green and red.":"./audio/880.mp3","Look on the wall, behind the clock.":"./audio/881.mp3","Ah! It's a spider! A black spider!":"./audio/882.mp3","Look in the bag.":"./audio/883.mp3","It's a cat. It's a blue cat.":"./audio/884.mp3","先看字母，再听单词。读妈妈时，开头和结尾都闭上嘴唇，轻轻哼出鼻音。听小猴、早晨的开头，还有房间的末尾。":"./audio/885.mp3","mum":"./audio/886.mp3","morning":"./audio/887.mp3","kite":"./audio/888.mp3","客人先认识家人，再参观房间。请他一起玩，帮他找到玩具。听清是在问谁，还是问在哪里。":"./audio/889.mp3","Where is the teddy bear?":"./audio/890.mp3","别人问看到了什么，就从“我看见”开始回答。观察衣柜、洗手盆和马桶，再看墙上的画里画的是什么。":"./audio/891.mp3","picture":"./audio/892.mp3","I see a closet.":"./audio/893.mp3","I see a toilet.":"./audio/894.mp3","I see a sink.":"./audio/895.mp3","I see a picture.":"./audio/896.mp3","A picture of a cat.":"./audio/897.mp3","小鸟飞到衣柜旁。听它是在里面、上面、下面还是后面。先听完整的位置，再点出小鸟藏身的图。":"./audio/898.mp3","It's on the closet.":"./audio/899.mp3","It's under the closet.":"./audio/900.mp3","It's behind the closet.":"./audio/901.mp3","Where is the bird?":"./audio/902.mp3","第一次看到一只鸟，说“一只”。再找到刚才那只鸟，就说“那只”。这一次，画里还有玩具飞机和一只小老鼠。":"./audio/903.mp3","a house":"./audio/904.mp3","a bird":"./audio/905.mp3","the bird":"./audio/906.mp3","a plane":"./audio/907.mp3","Dora, a house!":"./audio/908.mp3","Yes, a house!":"./audio/909.mp3","And a bird.":"./audio/910.mp3","And the bird.":"./audio/911.mp3","I see a plane.":"./audio/912.mp3","Where is the mouse?":"./audio/913.mp3","It's under the plane.":"./audio/914.mp3","I want a pet.":"./audio/916.mp3","I want a dog.":"./audio/917.mp3","Is it a bird?":"./audio/918.mp3","Is it a turtle?":"./audio/919.mp3","It is a turtle. It is green.":"./audio/920.mp3","It is a fish. It is yellow.":"./audio/922.mp3","It is a rabbit. It is black.":"./audio/923.mp3","It is a mouse. It is orange.":"./audio/924.mp3","It is a bird. It can fly.":"./audio/925.mp3","It's a duck.":"./audio/926.mp3","用四句话介绍宠物。先说养了什么，再说颜色、本领，最后模仿它的叫声。鸭子嘎嘎叫，小猫怎么叫呢？":"./audio/927.mp3","quack":"./audio/928.mp3","meow":"./audio/929.mp3","I have a duck.":"./audio/930.mp3","It is yellow.":"./audio/931.mp3","It can swim.":"./audio/932.mp3","It goes quack.":"./audio/933.mp3","I have a cat.":"./audio/934.mp3","It is black.":"./audio/935.mp3","It can jump.":"./audio/936.mp3","It goes meow.":"./audio/937.mp3","饿了先说出感受。指着餐台上选好的食物，就说想要那一样。一次要两样，在它们中间加上“和”。":"./audio/939.mp3","juice":"./audio/940.mp3","I want the apple and the banana.":"./audio/941.mp3","I want the orange juice.":"./audio/942.mp3","I want the ice cream.":"./audio/943.mp3","I want the cake and the milk.":"./audio/944.mp3","轮流当服务员和客人。先问需要什么，点餐可以说完整句，也可以直接说食物，最后记得说请。鸡肉和薯条放慢读一遍。":"./audio/945.mp3","please":"./audio/946.mp3","I want juice, please.":"./audio/947.mp3","A hamburger, please.":"./audio/948.mp3","I want chicken, please.":"./audio/949.mp3","French fries, please.":"./audio/950.mp3","I want chicken and French fries, please.":"./audio/951.mp3","Let's eat. Let's have fun!":"./audio/952.mp3","和朋友一起野餐。先说看见了什么，猜一猜谁来做客，再说自己饿了，礼貌点餐。注意听清，问的是看见还是想要。":"./audio/953.mp3","I see a picture of a duck.":"./audio/954.mp3","Yes, it is. It can swim.":"./audio/955.mp3","I want water and a cookie, please.":"./audio/956.mp3","Let's eat!":"./audio/957.mp3","P, S":"./audio/958.mp3","I, J, K, L, M":"./audio/959.mp3","Q, R, S, T, U":"./audio/960.mp3","Hello, I'm Andy":"./audio/961.mp3","Hello, Andy! How are you?":"./audio/962.mp3","Hi, Sunny! How are you?":"./audio/963.mp3","太阳升起来啦，向老师问早。听到自己的名字就举起手，大声说到！":"./audio/964.mp3","利奥老师在点小太阳的名字。":"./audio/965.mp3","新朋友安迪来了。听听他说自己的名字。见到男老师和女老师，称呼也不一样。":"./audio/966.mp3","下午两点到校，向老师问好。":"./audio/967.mp3","放学了，和老师道别。":"./audio/968.mp3","遇见高老师。":"./audio/969.mp3","两人面对面，拍手问名字。先扮演安迪，再用游戏名字小太阳回答。":"./audio/970.mp3","My":"./audio/971.mp3","朋友问你今天过得怎么样，说说自己的心情。先谢谢对方，再问问他。":"./audio/972.mp3","刚进教室，向男老师问早。":"./audio/973.mp3","你扮演小太阳。":"./audio/974.mp3","问问新同桌叫什么。":"./audio/975.mp3","回应同桌，再问候他。":"./audio/976.mp3","I have a new bag":"./audio/977.mp3","What do you have?":"./audio/978.mp3","Here is my book.":"./audio/979.mp3","What colour is your pencil?":"./audio/980.mp3","先说我有，再说是什么。新书包和新铅笔的名字前面，都能加上“新的”。":"./audio/981.mp3","听一听，一只笔袋和一块橡皮的开头有什么不同？读到橡皮，前面的小词要把鼻音带出来。":"./audio/982.mp3","先听清单，再按顺序装进书包。念完每一件，最后两件之间记得说“和”。":"./audio/983.mp3","轮流当老师，先请同桌出示尺子、笔袋和橡皮，再指挥大家打开书，合上书。":"./audio/984.mp3","递上朋友要看的东西。":"./audio/985.mp3","现在换一样文具。":"./audio/986.mp3","介绍新书包。":"./audio/987.mp3","想看看同桌的笔袋。":"./audio/988.mp3","把书给老师看。":"./audio/989.mp3","说说你有一块橡皮。":"./audio/990.mp3","下课啦，请同桌合上书。":"./audio/991.mp3","Count from one to ten":"./audio/992.mp3","Do you have any cats?":"./audio/993.mp3","How many books do you have?":"./audio/994.mp3","Two books.":"./audio/995.mp3","一只只数，数过的小猫点一下。朋友问有几只，可以答数字，也可以加上小猫。":"./audio/996.mp3","Three.":"./audio/997.mp3","接着从六数到十。听歌时用手指跟着数，再来数一数小狗。":"./audio/998.mp3","One, two, three little cats.":"./audio/999.mp3","Four, five, six little cats.":"./audio/1000.mp3","Seven, eight, nine little cats.":"./audio/1001.mp3","Eight.":"./audio/1002.mp3","问问伙伴有几只小动物。一只猫，三只狗，听听好几只小狗的尾音有什么变化。":"./audio/1003.mp3","做个小小统计员，先数清每样文具有几件。介绍新铅笔时先说几支，再说是新的。":"./audio/1004.mp3","想知道同桌养了几只猫。":"./audio/1005.mp3","找一找，一只猫。":"./audio/1006.mp3","找一找，两只泰迪熊。":"./audio/1007.mp3","两支铅笔，都是新的。":"./audio/1008.mp3","I like green":"./audio/1009.mp3","What colour do you like?":"./audio/1010.mp3","A green book or a green balloon?":"./audio/1011.mp3","A green book.":"./audio/1012.mp3","A green balloon.":"./audio/1013.mp3","A pink pencil or a pink bag?":"./audio/1014.mp3","A pink pencil.":"./audio/1015.mp3","A pink bag.":"./audio/1016.mp3","听颜色，按顺序找到四只气球。问伙伴是什么颜色，听完再说出答案。":"./audio/1017.mp3","What":"./audio/1018.mp3","colour":"./audio/1019.mp3","Green.":"./audio/1020.mp3","说它是什么颜色和说喜欢什么颜色，开头不一样。你也有新铅笔，就加上“也”。":"./audio/1021.mp3","跟着彩虹拍手唱。听到颜色和物品，先找颜色，再找它说的那件东西。":"./audio/1022.mp3","找一找，蓝色的彩虹。":"./audio/1023.mp3","找一找，黄色和绿色。":"./audio/1024.mp3","听口令举高、放下。博比捡气球时摔倒了，赶快问他有没有事。碰到了别人，记得道歉。":"./audio/1025.mp3","橙色，说你喜欢这种颜色。":"./audio/1026.mp3","绿色，先说颜色。":"./audio/1027.mp3","请同桌找一件黄色的东西。":"./audio/1028.mp3","同桌放低了铅笔，听到的是什么？":"./audio/1029.mp3","同桌摔倒了，先关心他。":"./audio/1030.mp3","Here's my scooter":"./audio/1031.mp3","What colour is your plane?":"./audio/1032.mp3","用“这是我的”来展示玩具。听飞机和拼图开头的声音，再听滑板车和跳绳，哪一组像小蛇在嘶嘶叫？":"./audio/1033.mp3","听 plane，找另一个 p 开头的玩具。":"./audio/1034.mp3","听 scooter，找另一个 s 开头的玩具。":"./audio/1035.mp3","猜东西，问它是不是。问朋友有没有，听听回答的结尾有什么不同。":"./audio/1036.mp3","公共汽车，猜对了。":"./audio/1037.mp3","这次是小汽车。":"./audio/1038.mp3","你有一架。":"./audio/1039.mp3","你只有滑板车。":"./audio/1040.mp3","听小猴问你有没有包、帽子、手表和滑板车。最后它问起尾巴，你会怎么回答？":"./audio/1041.mp3","先说你有跳绳。":"./audio/1042.mp3","再介绍红色。":"./audio/1043.mp3","最后说喜欢跳绳。":"./audio/1044.mp3","想知道朋友有没有飞机。":"./audio/1045.mp3","你只有一架飞机。":"./audio/1046.mp3","展示自己的滑板车。":"./audio/1047.mp3","介绍完火车，用喜好收尾。":"./audio/1048.mp3","I can jump":"./audio/1049.mp3","Can you jump like a rabbit?":"./audio/1050.mp3","Can you swim?":"./audio/1051.mp3","谁在树上荡？谁能跳得远？先说动物，再说它会做的动作。":"./audio/1052.mp3","动动手指，学小动物走、跑、跳、荡。听到动物名字就模仿它，再换你来发口令。":"./audio/1053.mp3","谁是艾米？":"./audio/1054.mp3","谁能跳得远？":"./audio/1055.mp3","扮演袋鼠和小鱼，回答我会或我不会。也想试一试，就跟着小鸟说我也会飞。":"./audio/1056.mp3","Can":"./audio/1057.mp3","大象怎样过河？":"./audio/1058.mp3","猴子怎样过河？":"./audio/1059.mp3","发一个模仿兔子的指令。":"./audio/1060.mp3","替小鱼回答，它在水里游，不会跳。":"./audio/1061.mp3","说说大象的本领。":"./audio/1062.mp3","扮演小鸟，告诉朋友怎样过河。":"./audio/1063.mp3","伙伴主动来帮助你。":"./audio/1064.mp3","I love my family":"./audio/1065.mp3","Is your mother tall?":"./audio/1066.mp3","Yes, she is.":"./audio/1067.mp3","No, she isn't.":"./audio/1068.mp3","Is your grandpa tall?":"./audio/1069.mp3","Yes, he is.":"./audio/1070.mp3","No, he isn't.":"./audio/1071.mp3","看看全家福。问这是谁，回答时说我的，再接上家人的称呼。":"./audio/1072.mp3","指着身边的人问这是谁，指向远处问那是谁。听艾米的妈妈、安迪的书包，名字后面有一个轻轻的声音。":"./audio/1073.mp3","藏起一根手指，问它在哪里。再伸出来打招呼，一边比高矮、大小，一边拍手唱。":"./audio/1074.mp3","只有一个人拿了全部点心。":"./audio/1075.mp3","现在奶奶和你各一个。":"./audio/1076.mp3","夸一夸分享点心的男孩。":"./audio/1077.mp3","向朋友打听远处的那个人。":"./audio/1078.mp3","照片里是自己的小妹妹。":"./audio/1079.mp3","这位是艾米的妈妈。":"./audio/1080.mp3","分给爷爷和奶奶各一个。":"./audio/1081.mp3","用一句话告诉家人你爱这个家。":"./audio/1082.mp3","Come to my house":"./audio/1083.mp3","In the kitchen.":"./audio/1084.mp3","Is he asleep?":"./audio/1085.mp3","Is he cooking?":"./audio/1086.mp3","来做小导游，先介绍自己的房子。每打开一扇门，就告诉客人这是什么房间。":"./audio/1087.mp3","This":"./audio/1088.mp3","问艾米和山米在哪里。听清问的是谁，再告诉大家在哪间房。":"./audio/1089.mp3","帮忙找到艾米。":"./audio/1090.mp3","山米在做饭。":"./audio/1091.mp3","He's in the bedroom.":"./audio/1092.mp3","睡觉去卧室，做饭吃饭去厨房。去客厅看电视，到洗手间洗手。你还想在哪儿玩呢？":"./audio/1093.mp3","找一找，在卧室睡觉。":"./audio/1094.mp3","正在做饭。":"./audio/1095.mp3","坐在沙发上看电视。":"./audio/1096.mp3","洗手准备吃饭。":"./audio/1097.mp3","先邀请朋友玩。":"./audio/1098.mp3","小狗身上都是泥，换个主意吧。":"./audio/1099.mp3","玩得真开心！":"./audio/1100.mp3","刚打开家门，先介绍整座房子。":"./audio/1101.mp3","请大家一起看电视。":"./audio/1102.mp3","艾米在卧室。":"./audio/1103.mp3","邀请客人开饭。":"./audio/1104.mp3","This is my room":"./audio/1105.mp3","It's a car.":"./audio/1106.mp3","It's on the bed.":"./audio/1107.mp3","Where is the car?":"./audio/1108.mp3","想知道是什么，就问物品。要找书，就问它在哪里。看看椅子下面！":"./audio/1109.mp3","听到书包，先别着急。仔细听是里面、上面、下面还是后面，再把书放好。":"./audio/1110.mp3","绿色的书在床上，红色的汽车在椅子下，书包在门后。":"./audio/1111.mp3","i　听开头，找“在里面”。":"./audio/1112.mp3","j　哪个动作是跳？":"./audio/1113.mp3","k　风筝的开头。":"./audio/1114.mp3","l　狮子的开头。":"./audio/1115.mp3","m　和 mum 开头相同的动物。":"./audio/1116.mp3","哪个词的末尾也有这个鼻音？":"./audio/1117.mp3","请朋友把书放在书包后面。":"./audio/1118.mp3","要找书，应该问什么？":"./audio/1119.mp3","椅子下面有本书。":"./audio/1120.mp3","给红色小汽车出个谜语。":"./audio/1121.mp3","告诉朋友这件家具的名称。":"./audio/1122.mp3","I see a bird.":"./audio/1123.mp3","I see a mouse.":"./audio/1124.mp3","找一找，洗手盆。":"./audio/1125.mp3","找一找，一幅画。":"./audio/1126.mp3","找一找，马桶。":"./audio/1127.mp3","听听小鼠躲在哪里。桌子下、椅子后、冰箱上，最后再看看洗手盆下面。":"./audio/1128.mp3","Where":"./audio/1129.mp3","第一次发现一只鸟。":"./audio/1130.mp3","重新找到刚才那只鸟。":"./audio/1131.mp3","它躲在玩具飞机下。":"./audio/1132.mp3","想知道朋友看到了什么。":"./audio/1133.mp3","找一找，沙发。":"./audio/1134.mp3","在衣柜后，露出半个脑袋。":"./audio/1135.mp3","小鼠藏在洗手盆下面。":"./audio/1136.mp3","I want a pet":"./audio/1137.mp3","What pet do you want?":"./audio/1138.mp3","Can a dog run?":"./audio/1139.mp3","Yes, it can.":"./audio/1140.mp3","A dog can run.":"./audio/1141.mp3","Can a turtle swim?":"./audio/1142.mp3","A turtle can swim.":"./audio/1143.mp3","你想养哪种宠物？先问它是不是，猜中了说是，猜错了说不是。说说你会怎么照顾它。":"./audio/1144.mp3","谜底是乌龟。":"./audio/1145.mp3","这次猜对啦。":"./audio/1146.mp3","领养后你能做什么？":"./audio/1147.mp3","听动物的特点和颜色。猜它是什么，和猜它是不是鸭子，回答可不一样。":"./audio/1148.mp3","找一找，橙色的小老鼠。":"./audio/1149.mp3","嘎嘎！说出动物名称。":"./audio/1150.mp3","嘎嘎！猜对了。":"./audio/1151.mp3","小猫怎样叫？":"./audio/1152.mp3","鸭子在水里有什么本领？":"./audio/1153.mp3","读读字母名。再听向上和下面开头短短的声音。妈妈、鸭子和跳的中间也有这个声音。嘴巴放松，轻轻读。":"./audio/1154.mp3","q 和 u 在一起，哪一个是鸭子的叫声？":"./audio/1155.mp3","r　哪个动作是跑？":"./audio/1156.mp3","s　哪个动作是游？":"./audio/1157.mp3","t　哪种动物走得慢？":"./audio/1158.mp3","u　和 up 开头相同。":"./audio/1159.mp3","告诉朋友你想养乌龟。":"./audio/1161.mp3","试着猜它是不是青蛙。":"./audio/1162.mp3","它是青蛙。":"./audio/1163.mp3","先介绍小鸟，再说本领。":"./audio/1164.mp3","接着模仿叫声。":"./audio/1165.mp3","I want ice-cream!":"./audio/1166.mp3","And a drink?":"./audio/1167.mp3","Milk, please.":"./audio/1168.mp3","And something to eat?":"./audio/1169.mp3","A cookie, please.":"./audio/1170.mp3","do":"./audio/1171.mp3","找一找，蛋糕和牛奶。":"./audio/1172.mp3","找一找，苹果和香蕉。":"./audio/1173.mp3","找一找，冰淇淋。":"./audio/1174.mp3","找一找，汉堡包。":"./audio/1175.mp3","鸡肉和薯条，两样都要。":"./audio/1176.mp3","肚子咕咕叫，先说自己的感受。":"./audio/1177.mp3","轮到你当服务员，问客人要什么。":"./audio/1178.mp3","请点牛奶和饼干。":"./audio/1179.mp3","点苹果和香蕉。":"./audio/1180.mp3","和新同桌认识。":"./audio/1181.mp3","告诉他铅笔是你的。":"./audio/1182.mp3","找一找，三支铅笔。":"./audio/1183.mp3","你有一辆绿色的玩具车。":"./audio/1184.mp3","回答颜色。":"./audio/1185.mp3","扮演会跳的袋鼠。":"./audio/1186.mp3","介绍妈妈。":"./audio/1187.mp3","带朋友参观客厅。":"./audio/1188.mp3","邀请他一起玩。":"./audio/1189.mp3","小熊在椅子后。":"./audio/1190.mp3","你看到一幅鸭子的画。":"./audio/1191.mp3","嘎嘎！来的是小鸭。":"./audio/1192.mp3","当服务员，问客人想要什么。":"./audio/1193.mp3","请点水和饼干。":"./audio/1194.mp3","听一听，哪种动物名字中间也有这个短短的声音？":"./audio/1195.mp3","朋友长了一颗新牙，你也长了一颗。":"./audio/1196.mp3","朋友来关心你，告诉他你没事。":"./audio/1197.mp3"};
 const img={"logo":"./art/logo.webp","atlas":"./art/atlas.webp","stroll":"./art/stroll.webp","guide0":"./art/guide0.webp","guide1":"./art/guide1.webp","guide2":"./art/guide2.webp","guide3":"./art/guide3.webp","guide4":"./art/guide4.webp","guide5":"./art/guide5.webp","guide6":"./art/guide6.webp","guide7":"./art/guide7.webp","guide8":"./art/guide8.webp","guide9":"./art/guide9.webp","guide10":"./art/guide10.webp","guide11":"./art/guide11.webp","site0":"./art/site0.webp","site1":"./art/site1.webp","site2":"./art/site2.webp","site3":"./art/site3.webp","site4":"./art/site4.webp","site5":"./art/site5.webp","site6":"./art/site6.webp","site7":"./art/site7.webp","site8":"./art/site8.webp","site9":"./art/site9.webp","site10":"./art/site10.webp","site11":"./art/site11.webp","sun0":"./art/sun0.webp","sun1":"./art/sun1.webp","sun2":"./art/sun2.webp","sun3":"./art/sun3.webp","sun4":"./art/sun4.webp","sun5":"./art/sun5.webp","piece0":"./art/piece0.webp","piece1":"./art/piece1.webp","piece2":"./art/piece2.webp","piece3":"./art/piece3.webp","piece4":"./art/piece4.webp","piece5":"./art/piece5.webp","piece6":"./art/piece6.webp","piece7":"./art/piece7.webp","piece8":"./art/piece8.webp","piece9":"./art/piece9.webp","piece10":"./art/piece10.webp","piece11":"./art/piece11.webp","piece12":"./art/piece12.webp","piece13":"./art/piece13.webp","piece14":"./art/piece14.webp","piece15":"./art/piece15.webp","piece16":"./art/piece16.webp","piece17":"./art/piece17.webp","piece18":"./art/piece18.webp","piece19":"./art/piece19.webp","piece20":"./art/piece20.webp","piece21":"./art/piece21.webp","piece22":"./art/piece22.webp","piece23":"./art/piece23.webp","piece24":"./art/piece24.webp","piece25":"./art/piece25.webp","piece26":"./art/piece26.webp","piece27":"./art/piece27.webp","piece28":"./art/piece28.webp","piece29":"./art/piece29.webp","piece30":"./art/piece30.webp","piece31":"./art/piece31.webp","piece32":"./art/piece32.webp","piece33":"./art/piece33.webp","piece34":"./art/piece34.webp","piece35":"./art/piece35.webp","piece36":"./art/piece36.webp","piece37":"./art/piece37.webp","piece38":"./art/piece38.webp","piece39":"./art/piece39.webp","piece40":"./art/piece40.webp","piece41":"./art/piece41.webp","piece42":"./art/piece42.webp","piece43":"./art/piece43.webp","piece44":"./art/piece44.webp","piece45":"./art/piece45.webp","piece46":"./art/piece46.webp","piece47":"./art/piece47.webp","piece48":"./art/piece48.webp","piece49":"./art/piece49.webp","piece50":"./art/piece50.webp","piece51":"./art/piece51.webp","piece52":"./art/piece52.webp","piece53":"./art/piece53.webp","piece54":"./art/piece54.webp","piece55":"./art/piece55.webp","piece56":"./art/piece56.webp","piece57":"./art/piece57.webp","piece58":"./art/piece58.webp","piece59":"./art/piece59.webp","piece60":"./art/piece60.webp","piece61":"./art/piece61.webp","piece62":"./art/piece62.webp","piece63":"./art/piece63.webp","piece64":"./art/piece64.webp","piece65":"./art/piece65.webp","piece66":"./art/piece66.webp","piece67":"./art/piece67.webp","piece68":"./art/piece68.webp","piece69":"./art/piece69.webp","piece70":"./art/piece70.webp","piece71":"./art/piece71.webp","piece72":"./art/piece72.webp","piece73":"./art/piece73.webp","piece74":"./art/piece74.webp","piece75":"./art/piece75.webp","piece76":"./art/piece76.webp","piece77":"./art/piece77.webp","piece78":"./art/piece78.webp","piece79":"./art/piece79.webp"};
 const islandSongs=["./music/jump.mp3","./music/sails.mp3","./music/colors.mp3","./music/market.mp3"];
-// Each book has six units. A part is one teacher demo followed by short games.
-// Refer to lines by their zero-based index so the game uses the exact model audio.
-const schoolUnits=(()=>{
-  function unit(id,place,title,...parts){
-    const steps=parts.flatMap((part,p)=>part.games.map((game,g)=>({part,p,game,g})));
-    return {id,place,title,parts,steps};
+// Stable IDs in the source are validated and resolved at build time.
+const {schoolUnits,revisions}=lessonData;
+for(const u of [...schoolUnits,...revisions]){
+  u.steps=u.parts.flatMap((part,p)=>part.games.map((game,g)=>({part,p,game,g})));
+}
+const bookLabel=i=>(i<6?'上册':'下册')+' U'+(i%6+1);
+
+// Each classroom has its own cursor, sticker and lecture bookmark.
+// Replaying a completed classroom never erases a pupil's previous results.
+const allCourses=[...schoolUnits,...revisions];
+const freshRecord=u=>({v:2,pos:0,stars:0,finished:0,focus:0,counts:u.parts.map(()=>0),seen:0,marks:u.parts.map(()=>null)});
+const newYear=()=>Object.fromEntries(allCourses.map(u=>[u.id,freshRecord(u)]));
+const donePart=(u,r,p)=>r.counts[p]===u.parts[p].games.length;
+const nextPart=(u,r)=>donePart(u,r,r.focus)?u.parts.findIndex((_,p)=>!donePart(u,r,p)):r.focus;
+function readProgress(payload){
+  if(payload.app!=='CloudIsland-v1')throw Error();
+  if(!payload.year&&payload.progress?.length===6)return null;
+  const year=newYear();
+  function number(n,max){if(!Number.isSafeInteger(n)||n<0||n>max)throw Error('进度超出课程范围');return n}
+  for(const [i,u] of allCourses.entries()){
+    const old=payload.year[u.id],r=year[u.id];
+    if(i>=12&&!old)continue;
+    r.stars=number(old.stars,3);r.finished=number(old.finished,1e9);
+    if(old.v===2){
+      r.focus=number(old.focus,u.parts.length-1);
+      r.seen=number(old.seen,(1<<u.parts.length)-1);
+      u.parts.forEach((p,j)=>{
+        r.counts[j]=number(old.counts[j],p.games.length);
+        const mark=old.marks[j];
+        if(mark)r.marks[j]=[number(mark[0],3),number(mark[1],p.words.length+p.lines.length-1)];
+      });
+      if(old.pos!==r.counts.reduce((s,n)=>s+n,0))throw Error('进度总数不一致');
+    }else{
+      // v1 had two releases with different lesson counts. Keep credit for the
+      // proportion completed and retain historical stars and completions.
+      const max=[18,19,24,21,22,23,18,19,27,17,22,18][i];
+      const first=[8,9,10,8,8,9,8,8,9,7,8,8][i];
+      number(old.taught,[6,6,7,7,7,7,6,6,9,6,7,6][i]);
+      number(old.pos,max);
+      let n=old.pos===max||(old.finished&&old.pos===first&&old.taught===3)?u.steps.length:Math.max(Math.min(old.pos,3),Math.floor(u.steps.length*old.pos/max));
+      for(const [p,part] of u.parts.entries()){
+        r.counts[p]=Math.min(n,part.games.length);n-=r.counts[p];
+        if(r.counts[p]||old.taught>p)r.seen|=1<<p;
+      }
+    }
+    r.pos=r.counts.reduce((s,n)=>s+n,0);
   }
-  function part(title,note,bank,lines,...games){
-    const words=bank?bank.split('|').map(card=>card.split('/')):[];
-    return {title,note,words,lines,games};
+  return year;
+}
+let revision=-1,run=null;
+const unitAt=i=>i!==undefined?schoolUnits[i]:revision<0?schoolUnits[data.unit]:revisions[revision];
+const yearProgress=()=>data.year[unitAt().id];
+const schoolCaption=()=>revision<0?bookLabel(data.unit):'阶段复习';
+function beginSchool(section){
+  const u=unitAt(),r=yearProgress(),remaining=nextPart(u,r);
+  const p=section??Math.max(remaining,0);
+  if(!u.parts[p])return;
+  run={p,g:donePart(u,r,p)?0:r.counts[p],replay:remaining<0&&section===undefined,single:section!==undefined};
+  r.focus=p;
+  chime('start');schoolView();
+}
+function beginRevision(i){
+  if(!revisions[i])return;
+  if(pop.open)closePop(false);
+  revision=i;data.unit=3*i+2;beginSchool();
+}
+function saveRound(b){
+  const u=unitAt(),r=yearProgress(),p=b.p;
+  const before=r.pos;
+  r.counts[p]=Math.max(r.counts[p],b.g+1);
+  r.pos=r.counts.reduce((s,n)=>s+n,0);
+  const done=u.parts.filter((_,j)=>donePart(u,r,j)).length;
+  const earned=revision<0?[0,1,2,2,3][done]:0;
+  b.star=earned>r.stars;
+  r.stars=Math.max(r.stars,earned);
+  b.last=b.g===b.part.games.length-1;
+  b.finish=b.last&&(run.replay?p===u.parts.length-1:before<u.steps.length&&r.pos===u.steps.length);
+  if(b.finish)r.finished++;
+  if(!b.last)run.g++;
+  else if(!b.finish){
+    const next=run.replay?p+1:nextPart(u,r);
+    if(next>=0){r.focus=next;run.p=next;run.g=r.counts[next]===u.parts[next].games.length?0:r.counts[next]}
+    b.back=run.single||next<0;
   }
-  const match={type:'match'},hunt={type:'hunt'},mole={type:'mole'},place={type:'place'};
-  const build=line=>({type:'build',line});
-  const speak=(line,prize,ask,...alts)=>({type:'speak',line,prize,ask,alts});
-  const chooseLine=(ask,...choices)=>({...speak(choices[0][0],choices[0][1],ask),choices});
-  const reply=(ask,line,...wrong)=>({type:'reply',ask,line,wrong});
-  const trail=(ask,...order)=>({type:'trail',ask,order});
-  const count=(ask,total,icon,piece)=>({type:'count',ask,total,icon,piece});
-  return [
-    unit('1-1','交个朋友',"Hello, I'm Sunny!",
-      part('早安，灯塔！','早上见面，先问好。老师点到你的名字，就说“到”，再加上对老师的称呼。',
-        'Good morning./早上好/🌅|Here!/到！/🙋|Mr Leo/利奥老师/👨‍🏫|Miss Gao/高老师/👩‍🏫',
-        [["Good morning, Mr Leo.","早上好，利奥老师。"],["Sunny!","小太阳！"],["Here, Mr Leo.","到，利奥老师。"],["Here, Miss Gao.","到，高老师。"]],
-        match,reply(1,2,"Good night!","Goodbye!"),speak(3,'🙋',1)),
-      part('领取名字牌','问对方的名字，句尾声音轻轻落下来。报名字有两种说法。今天你的冒险名字叫小太阳。',
-        'Stick your photo./贴上照片/🖼️|Write your name./写下名字/✏️|Pull the string through the holes./把绳子穿过小孔/🧵',
-        [["Hello! What's your name?","你好！你叫什么名字？"],["My name is Sunny.","我的名字叫小太阳。"],["I'm Sunny.","我是小太阳。"],["Introduce yourself.","介绍一下自己。"]],
-        match,build(1),speak(1,'🏷️',0,"I'm Sunny.")),
-      part('问候接力','朋友问你过得怎么样，可以说好、很棒或是还不错。跟着节拍换一种回答吧！',
-        'Super!/超级棒/🚀|Good!/很好/👍|OK!/还不错/👌|Great!/太棒了/🌟',
-        [["Hello, Sunny. How are you?","小太阳，你好。你好吗？"],["Super! Good! OK! Great!","超级棒！很好！还不错！太棒了！"],["How are you?","你好吗？"],["Great!","太棒了！"]],
-        trail(1,0,1,2,3),speak(3,'🌟',2,'Good!','Super!','OK!'))),
-    unit('1-2','我的书包','I Have a New Bag',
-      part('打开新书包','介绍自己有什么，先说“我有”，再说一样东西。想强调它是新的，就把“新的”放在物品前面。',
-        'bag/书包/🎒|book/书/📘|pencil/铅笔/✏️|new/新的/✨',
-        [["I have a book.","我有一本书。"],["I have a new bag.","我有一个新书包。"],["I have a new pencil.","我有一支新铅笔。"],["Here is my pencil. It is new.","这是我的铅笔。它是新的。"]],
-        hunt,build(1),speak(2,'✏️')),
-      part('文具检阅','听到“给我看看”就举起对应的文具。橡皮有两种英语说法，今天学英式的说法。',
-        'pencil-case/铅笔盒/👝|ruler/尺子/📏|rubber/橡皮/🧽|book/书/📘',
-        [["Show me your pencil-case.","给我看看你的铅笔盒。"],["Show me your ruler.","给我看看你的尺子。"],["Show me your rubber.","给我看看你的橡皮。"],["I have a book, a pencil-case and a ruler.","我有一本书、一个铅笔盒和一把尺子。"]],
-        match,trail(3,3,0,1),speak(1,'📏')),
-      part('开合小魔术','听指令翻开书，再合上。朋友有了新牙，你也一样，就说“我也是”！',
-        'open/打开/📖|close/合上/📕|tooth/牙齿/🦷',
-        [["Open your book.","打开书。"],["Close your book.","合上书。"],["I have a new tooth!","我长了一颗新牙！"],["Me too!","我也是！"]],
-        hunt,reply(2,3,"Close your book.","Here!"),speak(3,'🦷',2))),
-    unit('1-3','数到十','Count to Ten',
-      part('小猫排排站','从一数到五，每只小猫只数一次。听到问有多少，就用数字回答。',
-        'one/一/1|two/二/2|three/三/3|four/四/4|five/五/5',
-        [["One, two, three, four, five.","一、二、三、四、五。"],["How many cats?","有几只猫？"],["Three cats.","三只猫。"]],
-        match,count(1,3,'🐈',16),speak(2,'🐈',1,'Three.')),
-      part('小狗大游行','接着从六数到十。先数一排，再接着数第二排，一起看看来了几只小狗。',
-        'six/六/6|seven/七/7|eight/八/8|nine/九/9|ten/十/10',
-        [["Six, seven, eight, nine, ten.","六、七、八、九、十。"],["How many dogs?","有几只狗？"],["Eight dogs.","八只狗。"]],
-        mole,count(1,8,'🐶',17),speak(2,'🐶',1,'Eight.')),
-      part('玩具清点员','数量放在物品前面。超过一个时，这些物品的名字末尾要加上字母 S。听听最后的小尾音。',
-        'dog/狗/🐶|teddy bear/泰迪熊/🧸|cat/猫/🐱|doll/玩偶/🎎',
-        [["How many teddy bears?","有几只泰迪熊？"],["I have two teddy bears.","我有两只泰迪熊。"],["How many dolls?","有几个玩偶？"],["I have four dolls.","我有四个玩偶。"],["I have six new pencils.","我有六支新铅笔。"]],
-        match,count(0,2,'🧸',7),build(4),speak(3,'🎎',2))),
-    unit('1-4','彩虹气球','I Like Green',
-      part('风车调色盘','问颜色时，说“它是什么颜色”。回答时，先说“它是”，接着说颜色。',
-        'purple/紫色/🟣|blue/蓝色/🔵|green/绿色/🟢|yellow/黄色/🟡',
-        [["What colour is it?","它是什么颜色？"],["It's green.","它是绿色的。"],["Purple, blue, green and yellow.","紫、蓝、绿和黄。"]],
-        trail(2,0,1,2,3),build(0),speak(1,'🟢',0,'Green.')),
-      part('举起彩旗','听到向上就把手举高，听到向下就放低。说自己喜欢哪种颜色时，把颜色接在“我喜欢”后面。',
-        'orange/橙色/🟠|red/红色/🔴|pink/粉色/🩷|black/黑色/⚫',
-        [["Red up! Red down!","红色举高！红色放下！"],["I like pink.","我喜欢粉色。"],["I like black. It's cool.","我喜欢黑色。它很酷。"],["I like orange.","我喜欢橙色。"]],
-        hunt,build(1),speak(3,'🟠')),
-      part('捡回气球','看见朋友跌倒，先问他还好吗。自己没事就说“我没事”。不小心碰到别人要记得道歉。',
-        'balloon/气球/🎈|help/帮忙/🆘|sorry/对不起/🙏',
-        [["Help!","帮帮忙！"],["Are you OK?","你还好吗？"],["I'm OK.","我没事。"],["Sorry, Bobby.","对不起，博比。"]],
-        reply(1,2,"It's green.","I like pink."),speak(3,'🎈'))),
-    unit('1-5','玩具小铺',"Here's My Scooter",
-      part('玩具亮相','展示自己的玩具，可以说“这是我的”，再接上玩具的名字。每说一样，就把它摆上货架。',
-        'plane/飞机/✈️|car/汽车/🚗|puzzle/拼图/🧩|train/火车/🚂',
-        [["Here's my plane.","这是我的飞机。"],["Here's my puzzle.","这是我的拼图。"],["Here's my train.","这是我的火车。"],["A car, a train and a plane.","一辆汽车、一列火车和一架飞机。"]],
-        trail(3,1,3,0),speak(1,'🧩')),
-      part('你有滑板车吗','问朋友有没有某样东西，开头用助动词。回答也要用它，留意“有”和“没有”的不同。',
-        'scooter/滑板车/🛴|skip rope/跳绳/➰|cap/帽子/🧢|watch/手表/⌚',
-        [["Do you have a scooter?","你有滑板车吗？"],["Yes, I do.","有。"],["Do you have a plane?","你有飞机吗？"],["No, I don't.","没有。"]],
-        match,build(0),{...reply(0,1,"No, I don't.","I'm OK."),clue:"你的玩具箱里有一辆滑板车。"},speak(3,'🛴',2)),
-      part('玩具发布会','试着分四句话介绍你的火车。先说有什么，再说颜色、新旧，最后说你喜不喜欢。',
-        'train/火车/🚂|red/红色/🔴|green/绿色/🟢|new/新的/✨',
-        [["I have a train.","我有一列火车。"],["It's red and green.","它是红绿相间的。"],["It's new.","它是新的。"],["I like my train.","我喜欢我的火车。"]],
-        build(1),speak(3,'🚂'))),
-    unit('1-6','动物过河','I Can Swing',
-      part('森林运动会','说别人是什么动物，用“他是”。扮演动物时，改成“我是”。说本领时，“能”后面直接加动作。',
-        'lion/狮子/🦁|monkey/猴子/🐒|rabbit/兔子/🐰|elephant/大象/🐘|kangaroo/袋鼠/🦘',
-        [["Andy is a monkey.","安迪是一只猴子。"],["Andy can swing.","安迪会荡来荡去。"],["I'm a lion. I can run.","我是狮子。我会跑。"],["I'm a kangaroo. I can jump.","我是袋鼠。我会跳。"]],
-        mole,build(0),chooseLine(undefined,[3,'🦘'],[2,'🦁'])),
-      part('模仿小动物','先说动作，再说像哪种动物。听一听，试着用手指模仿这些动作。',
-        'run/跑/🏃|jump/跳/🦘|walk/走/🚶|swing/荡来荡去/🐒',
-        [["Run like a lion.","像狮子一样跑。"],["Jump like a kangaroo.","像袋鼠一样跳。"],["Walk like an elephant.","像大象一样走。"],["Swing like a monkey.","像猴子一样荡。"]],
-        match,build(2),chooseLine(undefined,[3,'🐒'],[0,'🦁'],[1,'🦘'],[2,'🐘'])),
-      part('一起过河','小鸟飞过河，小鱼游过河。遇到需要帮助的伙伴，主动说“让我来帮你”，得到帮助别忘了道谢。',
-        'fish/鱼/🐟|bird/鸟/🐦|swim/游泳/🏊|fly/飞/🪽',
-        [["I'm a bird. I can fly.","我是小鸟。我会飞。"],["I'm a fish. I can swim.","我是小鱼。我会游泳。"],["Let me help you.","让我来帮你。"],["Thank you.","谢谢你。"]],
-        hunt,reply(2,3,"I'm a bird.","Good night!"),speak(2,'🐘'))),
-    unit('2-1','我的家人','I Love My Family',
-      part('翻开全家福','问照片里的人是谁，用“这是谁”。回答自己的家人时，先说“我的”，再说称呼。',
-        'father/爸爸/👨|mother/妈妈/👩|brother/兄弟/👦|sister/姐妹/👧|baby/宝宝/👶',
-        [["Who's this?","这是谁？"],["My mother.","我妈妈。"],["My father.","我爸爸。"],["My baby sister.","我的小妹妹。"]],
-        match,build(3),chooseLine(0,[1,'👩'],[2,'👨'],[3,'👶'])),
-      part('艾米的相册','说艾米的妈妈，在艾米的名字后面加上撇号和字母 S，表示是谁的。再试试说安迪的书包。',
-        "grandpa/爷爷或外公/👴|grandma/奶奶或外婆/👵|Amy's mother/艾米的妈妈/👩|Andy's bag/安迪的书包/🎒",
-        [["Who's this?","这是谁？"],["Amy's mother.","艾米的妈妈。"],["One for grandpa, one for grandma.","给爷爷一份，给奶奶一份。"],["It's Andy's bag.","那是安迪的书包。"]],
-        hunt,reply(0,1,"It's Andy's bag.","One for me."),speak(1,'🖼️',0)),
-      part('高高矮矮歌','高和矮是一对，大和小是一对。跟着节拍读这首歌谣，伸手比一比。',
-        'short/矮的/↧|tall/高的/↥|big/大的/🐘|small/小的/🐭',
-        [["Mother short, father tall.","妈妈矮，爸爸高。"],["Brother big, sister small.","哥哥大，妹妹小。"],["Short or tall, big or small,","不管高矮，不管大小，"],["I love them all.","我都爱他们。"]],
-        trail(2,0,1,2,3),speak(3,'💗'))),
-    unit('2-2','来我家玩','Come to My House',
-      part('参观小屋','向客人介绍房间，用“这是”，再说出房间名。看看哪里可以睡觉，哪里可以做饭。',
-        'house/房子/🏠|living-room/客厅/🛋️|bedroom/卧室/🛏️|kitchen/厨房/🍳|washroom/洗手间/🚿',
-        [["Come to my house.","来我家吧。"],["This is the bedroom.","这是卧室。"],["This is the kitchen.","这是厨房。"],["This is the living-room.","这是客厅。"]],
-        match,build(1),speak(2,'🍳')),
-      part('山米躲在哪','想知道朋友在哪里，先问“在哪儿”，再说名字。回答在某个房间里，记得用表示“在里面”的词。',
-        'sleep/睡觉/💤|eat/吃/🍽️|cook/做饭/🥘|play/玩/🧸',
-        [["Where's Sammy?","山米在哪里？"],["In the bedroom.","在卧室。"],["I sleep in the bedroom.","我在卧室睡觉。"],["I eat in the kitchen.","我在厨房吃饭。"]],
-        hunt,reply(0,1,"I have a book.","My mother."),speak(1,'🛏️',0,"He's in the bedroom.")),
-      part('无聊变好玩','想邀请朋友一起做事，就说“让我们”，后面直接接动作。选一件有趣的事一起做吧。',
-        'wash/洗/🫧|watch TV/看电视/📺|play/玩/🧸|cook/做饭/🥘',
-        [["I'm bored!","我好无聊！"],["Let's play.","一起玩吧。"],["Let's watch TV.","一起看电视吧。"],["Let's cook.","一起做饭吧。"],["Let's wash the dog.","一起给小狗洗澡吧。"]],
-        build(4),chooseLine(0,[1,'🧸'],[2,'📺'],[3,'🥘'],[4,'🫧']))),
-    unit('2-3','整理房间','This Is My Room',
-      part('猜猜这是什么','先听物品的线索，再猜“它是什么”。第一次提到一件东西用“一个”，说那件指定的东西时就用“那个”。',
-        'room/房间/🛖|bed/床/🛏️|desk/书桌/📝|chair/椅子/🪑',
-        [["This is my room.","这是我的房间。"],["What is it?","这是什么？"],["It's a chair.","这是一把椅子。"],["It's on the bed. What is it?","它在床上。它是什么？"],["It's the bag.","是那个书包。"]],
-        match,{...reply(3,4,"It's a chair.","It's a bed."),clue:"床上放着一个红色的书包。"},speak(2,'🪑',1)),
-      part('书包小机关','听到“把书放好”，先找书，再听位置。放到里面、上面、下面和后面，意思可不同。',
-        'in/在里面/↘|on/在上面/↑|under/在下面/↓|behind/在后面/↶',
-        [["Put your book in your bag.","把书放进书包里。"],["Put your book on your bag.","把书放到书包上。"],["Put your book under your bag.","把书放到书包下面。"],["Put your book behind your bag.","把书放到书包后面。"]],
-        place,build(3),speak(2,'📘')),
-      part('追踪小蜘蛛','描述小蜘蛛的位置，先说“它在”，然后说什么地方。听一听，它从哪里爬到了哪里？',
-        'door/门/🚪|floor/地板/🟫|desk/书桌/📝|wall/墙/🧱',
-        [["It's on the floor.","它在地板上。"],["It's under the desk.","它在书桌下。"],["It's behind the door.","它在门后。"],["It's in the bag.","它在包里。"]],
-        hunt,build(2),speak(1,'🕷️'))),
-    unit('2-4','寻找小鼠','What Do You See?',
-      part('家里有什么','问你看见什么，用“你看见了什么”。找到物品后，用“我看见”来回答。',
-        'sofa/沙发/🛋️|closet/衣柜/🚪|sink/水槽/🚰|toilet/马桶/🚽',
-        [["What do you see?","你看见了什么？"],["I see a sofa.","我看见一张沙发。"],["A closet, a sink and a toilet.","一个衣柜、一个水槽和一个马桶。"]],
-        trail(2,1,2,3),speak(1,'🛋️',0)),
-      part('小鼠的脚印','想问小老鼠在哪里，可以把它的名字换成“它”。听到位置后，找一找它藏在哪件家具附近。',
-        'table/桌子/🍽️|fridge/冰箱/🧊|chair/椅子/🪑|TV/电视/📺',
-        [["Where is it?","它在哪里？"],["It's under the table.","它在桌子下。"],["It's behind the chair.","它在椅子后面。"],["It's on the fridge.","它在冰箱上面。"],["It's in the closet.","它在衣柜里。"]],
-        match,build(0),speak(3,'🐭',0)),
-      part('谁的影子','看见奇怪的影子，可以说“我害怕”。仔细听位置，原来是小老鼠躲在水槽下面。',
-        'mouse/小老鼠/🐭|scared/害怕的/😨|sink/水槽/🚰',
-        [["I'm scared!","我害怕！"],["Where is it?","它在哪里？"],["It's under the sink.","它在水槽下面。"],["It's a mouse!","是只小老鼠！"]],
-        reply(1,2,"I'm scared!","It's a mouse!"),speak(0,'🔦'))),
-    unit('2-5','猜猜宠物','I Want a Pet',
-      part('听叫声猜宠物','猜它是不是某种动物，先说“是”，再说“它”。猜对和猜错的回答，仔细听最后一个词。',
-        'duck/鸭子/🦆|mouse/老鼠/🐭|frog/青蛙/🐸|turtle/乌龟/🐢|spider/蜘蛛/🕷️',
-        [["It goes quack, quack.","它嘎嘎叫。"],["Is it a frog?","是青蛙吗？"],["No, it isn't.","不是。"],["Is it a duck?","是鸭子吗？"],["Yes, it is.","是的。"]],
-        mole,{...reply(1,2,"Yes, it is.","Yes, I do."),clue:"听，嘎嘎叫的是小鸭子！"},speak(4,'🦆',3)),
-      part('动物反义歌','说一类动物的特点，动物名字要用复数，接着说“是”，再说特点。找出跑得快的和走得慢的。',
-        'furry/毛茸茸的/🧶|scary/吓人的/🕷️|fast/快的/🐇|slow/慢的/🐢',
-        [["Cats are furry.","猫毛茸茸的。"],["Spiders are scary.","蜘蛛很吓人。"],["Rabbits are fast.","兔子跑得快。"],["Turtles are slow.","乌龟走得慢。"]],
-        match,build(2),chooseLine(undefined,[3,'🐢'],[0,'🐱'],[1,'🕷️'],[2,'🐇'])),
-      part('领养小伙伴','“我有”和“我想要”不一样。想养宠物，先说你想要哪一种，再告诉朋友你可以喂它。',
-        'pet/宠物/🐾|feed/喂养/🥬|want/想要/💭',
-        [["Do you have a pet?","你有宠物吗？"],["No, I don't.","没有。"],["Do you want one?","你想要一只吗？"],["I want a turtle.","我想要一只乌龟。"],["I can feed it.","我会喂它。"]],
-        build(4),speak(3,'🐢',2))),
-    unit('2-6','点心餐厅','I Want Ice-Cream!',
-      part('毛毛虫的午餐','毛毛虫从水果吃到蛋糕。听清顺序，帮它找到午餐。睡一觉，它会变成蝴蝶！',
-        'grape/葡萄/🍇|banana/香蕉/🍌|apple/苹果/🍎|orange/橙子/🍊|cake/蛋糕/🍰',
-        [["A little caterpillar is hungry.","一只小毛毛虫饿了。"],["A grape, a banana, an apple, an orange and a cake.","一颗葡萄、一根香蕉、一个苹果、一个橙子和一个蛋糕。"],["He falls asleep.","它睡着了。"],["He becomes a butterfly!","它变成了蝴蝶！"]],
-        trail(1,0,1,2,3,4),speak(3,'🦋')),
-      part('饮品柜台','问客人想要什么，用“你想要什么”。说出你想喝的饮料，最后加上“请”，更有礼貌。',
-        'tea/茶/🍵|milk/牛奶/🥛|orange juice/橙汁/🧃|water/水/💧|cookie/曲奇饼/🍪',
-        [["What do you want?","你想要什么？"],["I want orange juice.","我想要橙汁。"],["Milk and a cookie, please.","请给我牛奶和一块曲奇饼。"],["Water, please.","请给我水。"]],
-        mole,build(0),chooseLine(0,[2,'🥛'],[1,'🧃'],[3,'💧'])),
-      part('礼貌点餐','说一个汉堡和一个冰淇淋时，前面的小词不同。冰淇淋的英文以元音开头，多听听它前面的小鼻音。',
-        'noodles/面条/🍜|hamburger/汉堡包/🍔|ice-cream/冰淇淋/🍦|chicken/鸡肉/🍗|French fries/薯条/🍟',
-        [["What do you want, Miss?","小姐，你想要什么？"],["I want a hamburger.","我想要一个汉堡包。"],["I want an ice-cream.","我想要一个冰淇淋。"],["Milk, a hamburger and an ice-cream, please.","请给我牛奶、一个汉堡和一个冰淇淋。"]],
-        match,build(2),chooseLine(0,[3,'🍔🥛🍦'],[1,'🍔'],[2,'🍦'])))
-  ];
-})();
+  save();
+}
+function revisionMenu(){
+  modal(`<div class="modalTitle"><h2>阶段复习 · 集齐四枚奖章</h2>${round('close','close','关闭')}</div>
+    <div class="festival">${revisions.map((u,i)=>button('revision:'+i,
+      '<span>'+['🎒','🎭','🏠','🍎'][i]+'</span><b>'+u.place+'</b><small>'+bookLabel(i*3)+'–U'+(i%2?6:3)+'</small>'+
+      (data.year[u.id].finished?ic('star')+'已获奖章':'去挑战'),'festivalCard')).join('')}</div>`,'schoolBook');
+}
 
 
 const aliModels=Object.freeze({llm:'qwen3.5-flash',asr:'qwen3-asr-flash',tts:'qwen3-tts-flash'});
@@ -286,7 +202,7 @@ if(audioObj){audioObj.pause();if(audioObj.src.startsWith("blob:")&&audioObj.src!
 app.classList.remove('talking')}
 function say(text,slow=false){speakQueue([text],slow)}
 function autoSpeak(lines){if(data.auto&&data.sound){clearTimeout(guideTimer);guideTimer=setTimeout(()=>speakQueue(lines),230)}}
-function speakQueue(lines,slow=false,hooks={}){if(recording||decoding)return;if(!data.sound){toast('声音已关闭，可用右上角喇叭开启。');return}
+function speakQueue(lines,slow=false,hooks={}){if(recording||decoding)return;if(!data.sound){toast(scene==='map'?'请在「设置 → 声音与练习」中开启游戏声音。':'声音已关闭，可用右上角喇叭开启。');return}
 silence();if(scene==='map'){mapReading=true;stopMusic()}const seq=voiceSeq;let i=0;
 function playClip(a){
   if(hooks.progress)a.ontimeupdate=()=>{
@@ -296,7 +212,7 @@ function playClip(a){
 }
 function next(){if(seq!==voiceSeq)return;let line=lines[i++];if(!line){app.classList.remove('talking');hooks.end?.();if(mapReading){mapReading=false;music()}return}
 hooks.start?.(i-1);
-app.classList.add('talking');let chinese=/[\u3400-\u9fff]/.test(line),rate=slow?.67:chinese?.97:+data.rate;
+app.classList.add('talking');let chinese=/[\u3400-\u9fff]/.test(line),rate=slow?.56:chinese?.97:+data.rate;
 let complete=()=>{if(seq===voiceSeq){utter=null;app.classList.remove('talking');setTimeout(next,hooks.gap??220)}};
 function bundled(){
 if(seq!==voiceSeq)return;
@@ -305,7 +221,7 @@ const parts=Object.hasOwn(speechFiles,line)?[line]:line.replace(/[.]$/,'').split
 if(!parts.every(x=>Object.hasOwn(speechFiles,x))){voiceWarning();complete();return}
 let j=0;
 function playPart(){if(seq!==voiceSeq)return;if(j>=parts.length){audioObj=null;complete();return}
-const a=audioObj=new Audio(speechFiles[parts[j++]]);a.playbackRate=Math.max(.7,rate);a.onended=playPart;
+const a=audioObj=new Audio(speechFiles[parts[j++]]);a.playbackRate=Math.max(.5,rate);a.onended=playPart;
 const failed=()=>{if(seq!==voiceSeq||audioObj!==a)return;audioObj=null;if(hooks.fail)return hooks.fail();voiceWarning();complete()};
 a.onerror=failed;playClip(a).catch(failed)}
 playPart()
@@ -336,12 +252,25 @@ function voiceWarning(){if(Date.now()-warnAt>35000){toast('未能朗读。请检
 function micPrompt(fn){
 if(micAllowed){fn();return}
 modal(`<div class="modalTitle"><h2>${ic('mic')}开启麦克风</h2>${round('close','close','关掉')}</div><p>请先让家长确认。只用游戏里的名字，不要说出真实姓名、学校或地址。</p><p>${configOn('asr')?'语音会发给已设置的识别服务。':data.rec==='record'?'跟读录音只在本页临时回放。':'浏览器可能会联网处理语音。'}${configOn('llm')?'对话屋会将对话文字发给设置的对话服务。':''} 游戏不会把录音或对话存入存档。</p><div class="row">${button('close','暂不开启')+button('allow','允许本页使用','sky')}</div>`,'tiny');pendingMic=fn}
-function micUI(msg=''){let el=$('#listen');if(el){el.disabled=decoding||(scene==='school'&&correct)||(scene==='chat'&&thinking);el.innerHTML=ic(recording?'stop':'mic')+(recording?'说完了':decoding?'识别中…':scene==='chat'?'说英语':'点我说');el.classList.toggle('hearing',recording)}if($('#heard'))$('#heard').textContent=msg;app.classList.toggle('isRec',recording)}
+function micUI(msg=''){
+  const busy=decoding||recording;
+  $$('#activity button:not(#listen):not(#recordAlt), .chatChoices button, #sendline [data-a=send], [data-a=sayPal], [data-a=sayMe]').forEach(btn=>{
+    if(busy&&!btn.disabled){btn.disabled=true;btn.dataset.micBusy='1'}
+    else if(!busy&&btn.dataset?.micBusy){btn.disabled=false;delete btn.dataset.micBusy}
+  });
+  const alt=$('#recordAlt');
+  if(alt){
+    alt.disabled=decoding;
+    alt.innerHTML=ic(recording?'stop':'ear');
+    alt.title=recording?'说完了':'只录音并回听';
+    alt.setAttribute('aria-label',alt.title);
+  }
+let el=$('#listen');if(el){el.disabled=decoding||(scene==='school'&&correct)||(scene==='chat'&&thinking);el.innerHTML=ic(recording?'stop':'mic')+(recording?'说完了':decoding?'识别中…':scene==='chat'?'说英语':'点我说');el.classList.toggle('hearing',recording)}if($('#heard'))$('#heard').textContent=msg;app.classList.toggle('isRec',recording)}
 function release(){clearTimeout(recTimer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;recog=null;mediaRec=null;decoding=recording=false}
 function cancelMic(){micSession++;asrPending?.abort();asrPending=null;if(recog)try{recog.abort()}catch{}if(mediaRec&&mediaRec.state!=='inactive')try{mediaRec.stop()}catch{}release();if(blobURL)URL.revokeObjectURL(blobURL);blobURL='';micUI();if($('#hearMine'))$('#hearMine').hidden=true}
-function micFail(msg){release();micUI(msg);if($('#recordAlt'))$('#recordAlt').hidden=false}
+function micFail(msg){release();micUI(msg);if(scene==='school'&&board.game?.type==='speak')coachVoice('');if($('#recordAlt'))$('#recordAlt').hidden=false}
 function listen(){if(scene==='school'&&(correct||!board.targets?.length))return;if(recording){endRec();return}if(decoding)return;micPrompt(()=>startRec(false))}
-function recordOnly(){if(recording||decoding)return;micPrompt(()=>startRec(true))}
+function recordOnly(){if(recording)return endRec();if(decoding)return;micPrompt(()=>startRec(true))}
 function endRec(){clearTimeout(recTimer);recording=false;decoding=true;micUI('正在听你的回答…');try{if(recog)recog.stop();else if(mediaRec)mediaRec.stop();else {cancelMic();return}}catch{micFail('请重新试一次。');return}
 let id=micSession;recTimer=setTimeout(()=>{if(micSession===id&&decoding){cancelMic();micFail('等待时间太长了，试试录音回听吧。')}},16000)}
 function startRec(only){
@@ -354,24 +283,60 @@ r.onerror=e=>{if(id!==micSession||returned)return;returned=true;micFail(({'not-a
 r.onend=()=>{if(id===micSession&&!returned){returned=true;micFail('没听清，再说一遍吧。')}};
 r.start();recording=true;micUI('正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
 }catch{recog=null}}
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail('此环境没有麦克风功能，可自主跟读或打字。');return}
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail('这里不能录音。可以自己读完点「我读完了」，或直接点选答案。');return}
 decoding=true;micUI('请允许使用麦克风…');
 navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{
 if(id!==micSession){s.getTracks().forEach(t=>t.stop());return}stream=s;let chunks=[],m=mediaRec=new MediaRecorder(s);
 m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 m.onstop=async()=>{if(id!==micSession)return;clearTimeout(recTimer);s.getTracks().forEach(t=>t.stop());let blob=new Blob(chunks,{type:m.mimeType||'audio/webm'});release();if(!blob.size){micFail('没有录到声音，再试一次吧。');return}
 blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
-if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字或选句发送。':'已录音。回听后，点「我读完了」继续。');replayBlob();return}
+if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字或选句发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
 decoding=true;micUI('正在识别…');let fd=new FormData();fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',data.asr.model);fd.append('language','en');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
 try{let result=aliActive()?await aliHear(blob,c.signal):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
 catch(e){if(id===micSession)micFail(aliActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
 };
-m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点停止。':'录音回听模式，说完请点停止。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)
+m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点「说完了」。':'录音回听模式，说完请点「说完了」。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)
 }).catch(()=>{if(id===micSession)micFail('请允许麦克风权限，或用跟读和文字练习。')})}
 function replayBlob(){if(!blobURL||recording||decoding)return;silence();audioObj=new Audio(blobURL);audioObj.play().catch(()=>micUI('无法自动回放，请再点一次回听。'))}
-function norm(v){return v.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(im|i m)\b/g,'i am').replace(/\bits\b/g,'it is').replace(/\byoure\b/g,'you are').replace(/\b(isnt|is not)\b/g,'is not').replace(/\b(heres|thats|whats|lets|id)\b/g,m=>({heres:'here is',thats:'that is',whats:'what is',lets:'let us',id:'i would'})[m]).replace(/\bdont\b/g,'do not').replace(/\bcolour\b/g,'color').replace(/\b(whos|wheres)\b/g,m=>m==='whos'?'who is':'where is').replace(/\b(10|[1-9])\b/g,m=>['','one','two','three','four','five','six','seven','eight','nine','ten'][+m]).replace(/\b(okay|ok)\b/g,'ok').replace(/\bsonny\b/g,'sunny').replace(/\bto(o)?$/,'too').replace(/\bgood bye\b/g,'goodbye').replace(/\s+/g,' ').trim()}
-function matches(raw,pattern){let a=norm(raw),b=norm(pattern);if(!a||!b)return false;if(a===b)return true;let strip=x=>x.replace(/^(well |uh |um |oh )+/,'');return strip(a)===strip(b)}
+function norm(v){return v.toLowerCase().replace(/(miss|ms)\s*高/g,'miss gao').replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(im|i m)\b/g,'i am').replace(/\bits\b/g,'it is').replace(/\byoure\b/g,'you are').replace(/\b(isnt|is not)\b/g,'is not').replace(/\b(heres|thats|whats|lets|id)\b/g,m=>({heres:'here is',thats:'that is',whats:'what is',lets:'let us',id:'i would'})[m]).replace(/\bdont\b/g,'do not').replace(/\bcolour\b/g,'color').replace(/\b(whos|wheres)\b/g,m=>m==='whos'?'who is':'where is').replace(/\b(10|[1-9])\b/g,m=>['','one','two','three','four','five','six','seven','eight','nine','ten'][+m]).replace(/\b(okay|ok)\b/g,'ok').replace(/\b(sonny|suny)\b/g,'sunny')
+.replace(/\bmr\b/g,'mister').replace(/\bhes\b/g,'he is').replace(/\bshes\b/g,'she is')
+.replace(/\b(miss|ms) (gao|gow|go|kao|gall)\b/g,'miss gao')
+.replace(/\bmister (leo|leon|lio|lee o)\b/g,'mister leo')
+.replace(/\bmister (gore|goar|gour|gower)\b/g,'mister gore')
+.replace(/\b(koto|coto|cotto|kota|co toe|ko toe)\b/g,'koto')
+.replace(/\b(cant|cannot)\b/g,'can not').replace(/\bto(o)?$/,'too').replace(/\bgood bye\b/g,'goodbye').replace(/\s+/g,' ').trim()}
+// Do not turn a negative, a different number, or the wrong noun into a success.
+function matches(raw,pattern){
+  const clean=s=>norm(s).replace(/^(well |uh |um |oh )+/,'');
+  const heard=clean(raw),target=clean(pattern);
+  if(!heard||!target)return false;
+  if(heard===target)return true;
+  const words=target.split(' '),spoken=heard.split(' ');
+  if(words.length<6)return false;
+  const core=a=>a.filter(w=>!['a','an','the','and','is','am','are','my','your'].includes(w));
+  const expected=core(words),actual=core(spoken);
+  if(!expected.length||expected.join(' ')!==actual.join(' '))return false;
+  let j=0;
+  for(const word of words)if(word===spoken[j])j++;
+  return j===spoken.length&&j>=words.length*.75;
+}
+function coachVoice(raw){
+  if(board.game.type!=='speak')return false;
+  board.attempts=(board.attempts||0)+1;
+  const spoken=norm(raw).split(' '),answer=$('#answer');
+  if(answer&&raw){
+    answer.hidden=false;
+    answer.innerHTML=board.model.split(' ').map(w=>{
+      const ok=norm(w).split(' ').every(x=>spoken.includes(x));
+      return ok?'<mark>'+esc(w)+'</mark>':esc(w);
+    }).join(' ');
+  }
+  if(board.attempts<2)return false;
+  $('#activity [data-a=self]')?.classList.add('encourage');
+  $('#schoolFeedback').textContent='你已经认真练了两次！自己读一遍，点「我读完了」也可以继续。';
+  return true;
+}
 async function handleVoice(arr){
 if(!arr.length)return micFail('没听清，再试试看。');
 if(scene==='chat'){micUI();$('#msg').value=arr[0].slice(0,160);sendChat($('#msg').value);return}
@@ -430,7 +395,6 @@ const character=(i,cls='')=>`<img class="pal ${cls}" draggable="false" src="${im
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
-const newYear=()=>Object.fromEntries(schoolUnits.map(u=>[u.id,{pos:0,taught:0,stars:0,finished:0}]));
 const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
 function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',1);r.onupgradeneeded=()=>r.result.createObjectStore('player');r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
@@ -444,14 +408,14 @@ function save(){
     tr.commit?.();
   }catch(e){toast('当前无法存档，请检查浏览器权限。')}
 }
-document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();silence();cancelMic();stopMusic() }else music()});
-window.addEventListener('pagehide',()=>{pauseLecture();save();cancelMic();silence();stopMusic()});
+document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();stopSong();silence();cancelMic();stopMusic() }else music()});
+window.addEventListener('pagehide',()=>{pauseLecture();stopSong();save();cancelMic();silence();stopMusic()});
 function toast(v){let el=$('#toasts');if(!el)return;if(pop.open){pop.append(el)}else document.body.append(el);el.textContent=v;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
 function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document.body.append($('#toasts'));pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0}
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();
@@ -461,7 +425,8 @@ function enter(name){
 const stars=()=>Object.values(data.year).reduce((s,x)=>s+x.stars,0);
 const starLine=n=>`<div class="starline">${[1,2,3].map(i=>`<span class="${n<i?'dim':''}">${ic('star')}</span>`).join('')}</div>`;
 function soundBtns(){return round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')+round('setup','gear','设置','gear')}
-function confetti(){let fx=$('#fx');fx.innerHTML=Array.from({length:45},(_,i)=>`<i style="left:${Math.random()*100}%;--d:${Math.random()*.7}s;--x:${Math.random()*180-90}px;background:${['#ffbc23','#ff597f','#47dcbd','#a490f5','#fff288'][i%5]}"></i>`).join('');setTimeout(()=>fx.replaceChildren(),3000)}
+let confettiTimer=0;
+function confetti(){clearTimeout(confettiTimer);let fx=$('#fx');fx.innerHTML=Array.from({length:45},(_,i)=>`<i style="left:${Math.random()*100}%;--d:${Math.random()*.7}s;--x:${Math.random()*180-90}px;background:${['#ffbc23','#ff597f','#47dcbd','#a490f5','#fff288'][i%5]}"></i>`).join('');confettiTimer=setTimeout(()=>fx.replaceChildren(),3000)}
 function act(a){
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
 if(lecture)return lectureAction(k,i);
@@ -470,15 +435,27 @@ case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');
 case 'begin':return beginSchool();
 case 'map':return map();
 case 'album':return notebook(i??data.unit);
-case 'advanceUnit':if(data.unit+1<schoolUnits.length){data.unit++;return beginSchool()}return map();
-case 'schoolStudy':closePop(false);data.unit=i;return beginSchool();
+case 'festivals':return revisionMenu();
+case 'revision':return beginRevision(i);
+case 'advanceUnit':revision=-1;if(data.unit+1<schoolUnits.length){data.unit++;return beginSchool()}return map();
+case 'schoolStudy':closePop(false);revision=-1;data.unit=i;return beginSchool(j);
 case 'schoolWord':return say(unitAt(i).parts.flatMap(p=>p.words)[j][0]);
+case 'schoolExtra':return say(unitAt(i).extra[j][0]);
+case 'schoolLine':return say(unitAt(i).parts.flatMap(p=>p.lines)[j][0]);
 case 'review':return reviewSchool();
 case 'sample':return say(unitAt().title);
+case 'mapScreen':return toggleScreen();
 case 'setup':return settings();
 case 'recap':return chatRecap();
 case 'replayChat':return say(chat.slice(-12)[i].text);
-case 'sound':data.sound=!data.sound;save();if(!data.sound){silence();stopMusic()}else{music();chime('pick')};$$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
+case 'sound':
+  stopSong();
+  data.sound=!data.sound;save();
+  if(!data.sound){silence();stopMusic()}else{music();chime('pick')}
+  if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
+    renderSchoolGame();autoSpeak(board.lines);
+  }
+  $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
 case 'chat':return openChat();
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
@@ -489,7 +466,7 @@ default:if(pop.open)return setupAction(k,i);if(scene==='chat')return chatAction(
 }}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');
-  if((!b&&scene!=='map')||b?.disabled||Number(b?.dataset.ignore)>Date.now())return;
+  if((!b&&scene!=='map')||b?.disabled)return;
   unlockAudio();
   if(b)act(b.dataset.a);
   music();
@@ -505,7 +482,14 @@ function migrate(saved){
   if(!schoolUnits[state.unit])state.unit=0;
   // Legacy six-course records stay untouched in IndexedDB and never count toward the year.
   delete state.book;delete state.selected;
-  state.year={...newYear(),...state.year};
+  state.year=newYear();
+  if(saved.year)for(const u of allCourses){
+    if(!saved.year[u.id])continue;
+    try{
+      const year={...state.year,[u.id]:saved.year[u.id]};
+      state.year[u.id]=readProgress({app:'CloudIsland-v1',year})[u.id];
+    }catch{/* One unreadable unit must not reset the others. */}
+  }
   return state;
 }
 async function init(){
@@ -522,8 +506,13 @@ const hosts=[
 const piece=(i,cls='')=>`<img class="piece ${cls}" src="${img['piece'+i]}" alt="" draggable="false">`;
 const sunny=(i,cls='')=>`<img class="sunnyYear ${cls}" src="${img['sun'+i]}" alt="Sunny" draggable="false">`;
 function map(){
-  enter('map');
+  revision=-1;enter('map');
   app.innerHTML=`<div class="world islandYear">
+    <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
+      <nav>${button('album',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
+      button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'对话屋','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
+    </header>
+    <div class="mapField">
     <img class="island" id="atlas" src="${img.atlas}" alt="云朵英语岛，十二个学习地点" draggable="false">
     <canvas id="tide" aria-hidden="true" width="1672" height="941"></canvas>
     <div class="mapMotion" aria-hidden="true">
@@ -533,16 +522,14 @@ function map(){
       <i class="trainLight"></i>
     </div>
     ${towerClock()}
-    <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
-      <nav>${button('album',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
-      button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'对话屋','hud pink')+soundBtns()}</nav>
-    </header>
+
     <section class="stops" aria-label="一年级十二单元">${schoolUnits.map((unit,i)=>{
       const {x,y}=hosts[i],r=data.year[unit.id];
-      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="第 ${i+1} 单元 ${unit.place}，已获 ${r.stars} 星">
-        <span class="hit"></span><span class="label"><strong>${i+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
+      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="${bookLabel(i)} ${unit.place}，已获 ${r.stars} 星">
+        <span class="hit"></span><span class="label"><strong>${i<6?'上':'下'}${i%6+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
         ${r.stars?starLine(r.stars):''}</button>`;
     }).join('')}</section>
+    </div>
     <section id="unitDock" class="dock paper" aria-live="polite"></section>
     ${db?'':'<small class="noStore">浏览器未开放存档，仅本次有效</small>'}</div>`;
   selectUnit(sel);
@@ -552,16 +539,17 @@ function map(){
 function selectUnit(index){
   silence();
   data.unit=sel=index;
-  const unit=unitAt(),r=yearProgress(),step=unit.steps[r.pos];
+  const unit=unitAt(),r=yearProgress(),step=unit.parts[nextPart(unit,r)];
   $$('.stops .spot').forEach((el,i)=>{
     el.classList.toggle('chosen',i===index);
     el.setAttribute('aria-pressed',String(i===index));
   });
   $('#unitDock').innerHTML=`<div class="buddy">${character(sel,'bob')}</div>
-    <div class="intro"><div class="kicker"><span>第 ${sel+1} 单元</span>${esc(unit.title)}</div>
+    <div class="intro"><div class="kicker"><span>${bookLabel(sel)}</span>${esc(unit.title)}</div>
       <div class="headline"><h1>${unit.place}</h1>${round('sample','sound','听听本课英语','demo')}</div></div>
-    <div class="progressInfo">${step?`<b>${step.part.title} · ${r.pos}/${unit.steps.length}</b><progress max="${unit.steps.length}" value="${r.pos}"></progress>`:starLine(r.stars)}</div>
-    ${button('begin',ic('play')+(!step?'再玩一次':r.pos||r.taught?'继续学习':'开始学习'),'primary start')}`;
+    <div class="progressInfo">${step?`<b>${step.title} · ${r.pos}/${unit.steps.length}</b><progress max="${unit.steps.length}" value="${r.pos}"></progress>`:starLine(r.stars)}</div>
+    ${button('album:'+sel,'选小节','hud chapters')}
+    ${button('begin',ic('play')+(!step?'再玩一次':r.pos||r.seen||r.marks.some(Boolean)?'继续学习':'开始学习'),'primary start')}`;
   save();
 }
 // The painted clock has fixed hands. Cover just the dial inside its gold rim.
@@ -640,7 +628,7 @@ function drawSeaWaves(c,waves,t){
   c.restore();
 }
 // Rolling surf follows the front beach, with turquoise troughs below each foamy edge.
-function drawBreakers(c,t){
+function drawBreakers(c,t,surfStep=7){
   c.save();
   for(let front=0;front<3;front++){
     const cycle=(t*.19+front/3)%1;
@@ -660,7 +648,7 @@ function drawBreakers(c,t){
     c.lineTo(right,y0+24);c.lineTo(left,y0+24);c.closePath();
     c.globalAlpha=alpha*.61;c.fillStyle=gradient;c.fill();
     // Small foam beads break up the rolling edge.
-    for(let x=left;x<right;x+=7){
+    for(let x=left;x<right;x+=surfStep){
       const sea=Math.sin(x*.046+t*1.55);
       if(sea<-.58)continue;
       const px=x+3*Math.cos(t*2+x);
@@ -671,7 +659,9 @@ function drawBreakers(c,t){
   }
   c.restore();
 }
+const lightSea=()=>matchMedia('(pointer:coarse)').matches||((window.navigator?.hardwareConcurrency||8)<=4);
 function startIsland(){
+  const light=lightSea();
   syncTowerClock();
   const canvas=$('#tide'),c=canvas.getContext('2d'),actors=islandActors();
   const houses=islandHouses(c,actors);
@@ -698,7 +688,7 @@ function startIsland(){
     const [x0,y0,w0]=path[j-1];
     return Array.from({length:Math.round((y-y0)*.54)},()=>({x,y,w,x0,y0,w0,s:Math.random()*2-1,offset:Math.random(),speed:(48+Math.random()*35)/(y-y0)}));
   })).flat();
-  const ripples=Array.from({length:430},(_,i)=>{
+  const ripples=Array.from({length:light?150:430},(_,i)=>{
     const bank=i%5;
     const y=bank===0?82+Math.random()*42:bank<=2?858+Math.random()*80:160+Math.random()*612;
     const x=bank<=2?Math.random()*1672:bank===3?Math.random()*37:1635+Math.random()*37;
@@ -710,13 +700,13 @@ function startIsland(){
   };
   function frame(ms){
     islandFrame=requestAnimationFrame(frame);
-    if(document.hidden||pop.open||ms-last<32)return;
+    if(document.hidden||pop.open||ms-last<(light?63:32))return;
     if(last)elapsed+=Math.min(ms-last,100)*.001;
     last=ms;
     const t=elapsed;
     c.clearRect(0,0,1672,941);c.lineCap='round';c.strokeStyle='#fff';
     drawSeaWaves(c,waves,t);
-    drawBreakers(c,t);
+    drawBreakers(c,t,light?18:7);
     for(const {x,y,w,o} of ripples){
       const phase=t*1.9+o,life=Math.max(0,Math.sin(phase)),xx=x+Math.sin(phase)*9,yy=y+Math.cos(t*1.5+o)*4;
       stroke(xx,yy,w*life,.8,.8*life,1.8);
@@ -1193,9 +1183,13 @@ const propsByName=[
   'mr leo','miss gao','guest','bike','chicken','french fries','water','star'
 ];
 const paintIndex=new Map(propsByName.map((name,i)=>[name,i]));
+function pictureFor(en){
+  const name=en.toLowerCase();
+  return paintIndex.get(name)??({eraser:5,erasers:5,books:1,pencils:2,room:48,bedroom:50,'living-room':49,juice:37,'watch tv':61,'sit down':54})[name];
+}
 function objectCard(en,icon){
   if(en==='orange'&&icon==='🟠')return icon;
-  const i=paintIndex.get(en.toLowerCase());
+  const i=pictureFor(en);
   return i===undefined?icon:piece(i,'cardArt');
 }
 function airForSet(i){
@@ -1205,9 +1199,9 @@ function airForSet(i){
     Array.from({length:18},(_,j)=>`<i style="left:${j*71%100}%;top:${j*37%76}%;animation-delay:-${j*.42}s"></i>`).join('');
 }
 // Stage coordinates are relative to the space between the speaking characters.
-function propScene(ids,action='arrive'){
+function propScene(ids,action='arrive',counts){
   return `<div class="arrangement ${action}" style="--many:${ids.length}">${ids.map((id,i)=>
-    `<span style="--i:${i}">${piece(id)}</span>`).join('')}</div>`;
+    `<span style="--i:${i}">${piece(id)}${counts?`<b class="itemCount">${counts[i]}</b>`:''}</span>`).join('')}</div>`;
 }
 function countScene(n,id){
   return `<div class="countParade"><b>${n}</b><div>${Array.from({length:n},(_,i)=>
@@ -1230,10 +1224,6 @@ function locationScene(ref,moving,position){
     ${inner?'<div class="pocketMask">'+piece(0)+'</div>':''}
     ${ref===56&&position==='in'?'<div class="closetDoors">'+piece(56)+'</div>':''}</div>`;
 }
-function letterCard(step=1){
-  return `<div class="visitorCard sign${step}">${sunny(1)}<b>Sunny</b>${step===1?piece(2,'signPencil'):''}
-    ${step===2?'<i class="lanyard"></i>':''}</div>`;
-}
 function storyBook(open){
   return `<div class="storyBook ${open?'opening':'closing'}"><div class="leaf">${piece(16)}</div>
     <div class="cover">${piece(1)}<div class="leaf">${piece(17)}</div></div></div>`;
@@ -1241,132 +1231,46 @@ function storyBook(open){
 function caterpillarLunch(){
   return `<div class="lunch">${propScene([32,33,34,35,36],'snackTrain')}${piece(30,'eater')}</div>`;
 }
-const guideCue=[
-  [[72,73],[2,0],[79,79,79]],[[0,1,2],[3,4,5],[1,6]],[[16,16,16],[17,17],[7,62]],
-  [[47],[47],[47]],[[8,11],[12,15],[11]],[[18,22],[19,21],[23,24]],
-  [[66,67,70],[64,65],[68,69]],[[48],[50,51],[61,71]],[[50,54],[0,1],[29,53]],
-  [[49,56],[26,54],[26,57]],[[25,27],[20,28],[28]],[[30,34],[38,40],[41,42]]
-];
-// Two changes of action during the Chinese narration. Each pair refers to lines in
-// the same part. For example, the teacher opens the book, closes it, then shows a tooth.
-const introLines=[
-  [[1,2],[0,1],[1,3]], [[1,2],[1,3],[1,2]], [[0,2],[0,2],[1,3]],
-  [[1,2],[0,1],[0,2]], [[1,3],[1,3],[1,3]], [[1,3],[1,2],[0,1]],
-  [[1,3],[1,3],[0,1]], [[1,2],[2,3],[2,4]], [[1,2],[2,3],[1,2]],
-  [[1,2],[1,3],[0,2]], [[1,3],[2,3],[3,4]], [[2,3],[1,2],[1,2]]
-];
 function narrateScene(t,fraction){
   const beat=fraction<.32?0:fraction<.65?1:2;
   if(!motionOK||!beat||t.beat===beat)return;
   t.beat=beat;
-  const line=introLines[sel][t.p][beat-1];
-  const [,pose,art]=playMoment(sel,t.p,1,line,t.part.lines[line]);
+  const line=Math.floor((t.part.lines.length-1)*beat/2);
+  const [,pose,art]=playMoment(t.part,1,line,t.part.lines[line]);
   $('#filmKid').src=img['sun'+pose];
   $('#actionArt').innerHTML=art;
 }
-function playMoment(u,p,phase,line,[en]){
-  const group=guideCue[u][p];
+function practiceArt(cue){
+  if(typeof cue==='number')return propScene([cue]);
+  if(Array.isArray(cue))return propScene(cue);
+  if(typeof cue==='string')return '<div class="sceneSign">'+esc(cue)+'</div>';
+  if(cue.pos)return locationScene(cue.ref,cue.moving,cue.pos);
+  if(cue.n)return countScene(cue.n,cue.id);
+  if(cue.items)return propScene(cue.items,cue.action,cue.counts);
+  return propScene([cue.id],cue.action);
+}
+function playMoment(part,phase,line,[en,,cue]){
   if(phase===3)return ['together',5,propScene([79,79,79],'prizeBurst')];
-  if(phase===0){
-    const art=u===0&&p===1?letterCard(0):u===1&&p===2?storyBook(true):
-      u===11&&p===0?caterpillarLunch():u===3?balloonScene(['red','green','blue','yellow']):
-      u===8&&p===1?locationScene(0,1,'on'):u===9?locationScene(group[1],26,'behind'):propScene(group);
-    return ['teacherSpeaks',u===0&&p===0?1:0,art];
+  if(!phase)return ['teacherSpeaks',3,practiceArt(part.lines[0][2])];
+  const word=line<0,lower=en.toLowerCase();
+  const guide=word||/\?$|^(Show|Look|Come|Put|Swim|Fly|Jump|Sunny)\b/.test(en);
+  let pose=/^(Hi|Good|Hello|Here)/.test(en)?1:/jump|fun|love|great/i.test(en)?5:guide?0:2;
+  let art=practiceArt(word?(pictureFor(en)??cue):cue);
+  if(/^good morning/i.test(en))art=practiceArt('🌅');
+  if(/^here[!,]/i.test(en))art=practiceArt('🙋');
+  if(/^sorry, bobby/i.test(en))art=propScene([21,47],'welcome');
+  if(/^(open|close)( your book)?\.?$/i.test(en))art=storyBook(lower.startsWith('open'));
+  if(/^a (little caterpillar|grape,)/i.test(en))art=caterpillarLunch();
+  if(['colours','like','rainbow'].includes(part.id)){
+    const colors=lower.match(/\b(purple|green|blue|yellow|red|orange|pink|black)\b/g);
+    if(colors&&(!word||colors[0]===lower)&&!lower.includes('pencil'))art=balloonScene(colors);
   }
-  const word=line<0,lower=en.toLowerCase(),known=paintIndex.get(lower);
-  const child=!word&&(!/[?]$/.test(en)&&!/^Sunny!|^Show |^Put |^Open |^Close |^Introduce |^Look |^Let me |^Help!/.test(en));
-  const speaker=child?'sunnySpeaks':'teacherSpeaks';
-  let pose=child?2:0;
-  if(/^(Here[,!]|Good morning|Hello|Hi)/.test(en))pose=1;
-  if(/book|read/.test(lower))pose=4;
-  if(/(what|look|here's|this is|it.s|i have|put your|show me|i want)/.test(lower))pose=3;
-  if(/jump|great!|super!|thank you/i.test(en))pose=5;
-  let art=known!==undefined?propScene([known]):'';
-  const feature=(id,motion)=>propScene([id],motion);
-  const phrase=propScene;
-  const numbers=['one','two','three','four','five','six','seven','eight','nine','ten'];
-  if(u===0){
-    if(p===0)art=/Gao/.test(en)?feature(73,'welcome'):/Leo/.test(en)?feature(72,'welcome'):
-      /morning/.test(en)?feature(44,'welcome'):letterCard(2);
-    if(p===1)art=letterCard(word?line+3:1);
-    if(p===2)art=phrase(Array.from({length:word?1:line===1?4:2},()=>79),'prizeBurst');
+  if(word&&/^(in|on|under|behind)$/.test(lower)){
+    const game=part.games.find(g=>g.type==='place');
+    if(game)art=locationScene(game.ref,game.moving,lower);
   }
-  if(u===1){
-    if(/open|close/.test(lower))art=storyBook(lower.startsWith('open'));
-    else if(/book,/.test(lower))art=phrase([1,3,4],'packUp');
-    else if(!art){
-      const id=/tooth|me too/.test(lower)?6:/pencil-case/.test(lower)?3:/pencil/.test(lower)?2:/ruler/.test(lower)?4:/rubber/.test(lower)?5:/book/.test(lower)?1:0;
-      art=feature(id,/new/.test(lower)?'brandNew':'arrive');
-    }
-  }
-  if(u===2){
-    const num=numbers.findIndex(n=>lower.includes(n))+1;
-    if(word&&num)art=countScene(num,p===0?16:17);
-    else if(!word){
-      const amount=p===0?(line===0?5:3):p===1?(line===0?10:8):line<2?2:line<4?4:6;
-      art=countScene(amount,p===0?16:p===1?17:line<2?7:line<4?62:2);
-    }
-  }
-  if(u===3){
-    let colors=lower.match(/purple|green|blue|yellow|red|orange|pink|black/g);
-    art=balloonScene(colors||[p===0?'green':'pink']);
-    if(/up!/.test(lower))art=art.replace('balloonsYear','balloonsYear signalFlag');
-  }
-  if(u===4&&word&&/^(red|green)$/.test(lower))art=balloonScene([lower]);
-  if(u===4&&!word){
-    const ids=p===0?[[8],[10],[11],[9,11,8]][line]:p===1?[[12],[12],[8],[8]][line]:[11];
-    art=phrase(ids,line===3&&p===1?'rollAway':'toyTrack');
-  }
-  if(u===5){
-    const id=/monkey|swing/.test(lower)?19:/rabbit/.test(lower)?20:/elephant|walk|help|thank/.test(lower)?21:/kangaroo|jump/.test(lower)?22:/fish|swim/.test(lower)?23:/bird|fly/.test(lower)?24:18;
-    const move=({18:'scamper',19:'swingBranch',20:'bounceOver',21:'stroll',22:'bounceOver',23:'swimBy',24:'flyBy'})[id];
-    art=feature(id,move);
-  }
-  if(u===6){
-    if(/andy/.test(lower))art=feature(0);
-    else if(p===2){
-      const pair=word?(/tall|big/.test(lower)?[66]:[69]):line===0?[67,66]:line===1?[68,69]:[66,67,68,69];
-      art=phrase(pair,word&&/small|short/.test(lower)?'little':line===0?'shortTall':line===1?'bigSmall':'family');
-    }else if(!art){
-      const ids=/grandpa/.test(lower)?[64,65]:/baby/.test(lower)?[70]:/father/.test(lower)?[66]:[67];
-      art=phrase(ids,'family');
-    }
-  }
-  if(u===7){
-    const id=/bedroom|sleep|sammy/.test(lower)?50:/kitchen|cook|eat/.test(lower)?51:/wash/.test(lower)?52:/tv/.test(lower)?61:/living/.test(lower)?49:/house/.test(lower)?48:7;
-    art=/wash the dog/.test(lower)?phrase([52,71],'washPup'):feature(id);
-    if(p===1&&!word&&line<2)art=locationScene(50,68,'behind');
-  }
-  if(u===8||u===9){
-    if(u===8&&p===1)art=locationScene(0,1,lower.match(/\b(in|on|under|behind)\b/)[0]);
-    else if(u===8&&p===0&&line===1)art=feature(54,'mystery');
-    else if(u===8&&p===2&&word&&/^(wall|floor)$/.test(lower))art=`<div class="pointOut ${lower}"></div>`;
-    else if(u===8&&p===0&&/room/.test(lower))art=phrase([50,53,54]);
-    else if(u===8&&p===0&&line>=3)art=locationScene(50,0,'on');
-    else if(u===9&&p===0&&line===2)art=phrase([56,57,58]);
-    else if(u===9&&p===2&&(lower.includes('scared')||line===1))art=feature(26,'mystery');
-    else if(u===9&&p===2&&line===3)art=feature(26,'scamper');
-    else if(!word&&(u===9&&p>0||u===8&&p===2)){
-      const id=/closet/.test(lower)?56:/fridge/.test(lower)?60:/chair/.test(lower)?54:/door/.test(lower)?55:/desk/.test(lower)?53:/bag/.test(lower)?0:/sink/.test(lower)?57:59;
-      const pos=lower.match(/\b(in|on|under|behind)\b/)?.[0]||'behind';
-      art=/floor/.test(lower)?feature(29,'scamper'):locationScene(id,u===8?29:26,pos);
-    }else if(!art)art=feature(/chair/.test(lower)?54:/sofa/.test(lower)?49:/floor/.test(lower)?29:48);
-  }
-  if(u===10){
-    if(p===0&&!word)art=feature(line===1?27:25,'bounceOver');
-    if(p===1){
-      const id=/cat|furry/.test(lower)?16:/spider|scary/.test(lower)?29:/rabbit|fast/.test(lower)?20:28;
-      art=feature(id,id===20?'scamper':id===28?'stroll':'arrive');
-    }
-    if(p===2)art=/feed/.test(lower)?phrase([28,34],'feeding'):
-      feature(/pet/.test(lower)?71:28,line===1?'rollAway':'stroll');
-  }
-  if(u===11&&!word){
-    if(p===0)art=line===0?feature(30,'stroll'):line===1?caterpillarLunch():line===2?feature(30,'nap'):feature(31,'flyBy');
-    if(p===1)art=phrase([[37,38,39],[37],[38,40],[78]][line],'serve');
-    if(p===2)art=phrase([[74],[41],[42],[38,41,42]][line],'serve');
-  }
-  return [speaker,pose,art||feature(group[0])];
+  if(word&&/^\d+$/.test(cue)&&/^(one|two|three|four|five|six|seven|eight|nine|ten)$/.test(lower))art=countScene(+cue,16);
+  return [guide?'teacherSpeaks':'sunnySpeaks',pose,art];
 }
 
 // The play is a full-screen modal, so returning from a review restores the untouched puzzle.
@@ -1374,6 +1278,8 @@ let lecture=null,lectureTimer=0;
 function teach(part,caption,onReady=null){
   const rows=[...part.words,...part.lines];
   lecture={part,rows,onReady,phase:0,index:0,playing:false,p:unitAt().parts.indexOf(part)};
+  const mark=onReady&&yearProgress().marks[lecture.p];
+  if(mark)[lecture.phase,lecture.index]=mark;
   modal(`<div class="film set${sel}">
     <div class="setPainting" style="background-image:url(${img['site'+sel]})"></div>
     <div class="setAir" aria-hidden="true">${airForSet(sel)}</div>
@@ -1387,7 +1293,7 @@ function teach(part,caption,onReady=null){
     </div>
     <div id="filmCaption" aria-live="polite"></div>
     <footer class="paper">
-      <div class="actBar">${['老师讲解','第一遍 · 仔细听','第二遍 · 跟着读','去闯关'].map((s,i)=>`<span id="phase${i}">${s}</span>`).join('')}</div>
+      <div class="actBar">${['老师讲解','第一遍 · 仔细听','第二遍 · 跟着读','去闯关'].map((s,i)=>`<button type="button" data-a="phase:${i}" id="phase${i}">${s}</button>`).join('')}</div>
       <div class="filmTools">
         <div id="reel"></div>
         <div id="teacherBtns"></div>
@@ -1399,7 +1305,7 @@ function teach(part,caption,onReady=null){
       ${rows.map(([en,zh],i)=>button('teachHear:'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
     </section>
   </div>`,'cinema');
-  if(data.auto&&data.sound)playLecture();
+  if(data.auto&&data.sound&&lecture.phase!==3)playLecture();
   else drawLecture();
 }
 function drawLecture(){
@@ -1411,9 +1317,13 @@ function drawLecture(){
     el.classList.toggle('now',j===phase);
   }
   const [en,zh]=rows[index];
-  const [speaker,pose,art]=playMoment(sel,t.p,phase,index-wordCount,rows[index]);
+  const [speaker,pose,art]=playMoment(part,phase,index-wordCount,rows[index]);
   const key=phase+'-'+index;
   if(key!==t.shot){
+    if(t.onReady){
+      yearProgress().marks[t.p]=[phase,index];
+      if(!index)save();
+    }
     $('.film').classList.remove('paused');
     t.shot=key;
     $('#filmCast').className=speaker;
@@ -1421,13 +1331,13 @@ function drawLecture(){
     $('#actionArt').innerHTML=art;
     const caption=$('#filmCaption');
     caption.className=speaker+(phase===0?' explanation':en.length>30?' longLine':'');
-    caption.innerHTML=`<div>${phase===0?esc(part.note):done?'两遍都读完了！':`<b>${esc(en)}</b><small>${esc(zh)}</small>`}</div>
+    caption.innerHTML=`<div>${phase===0?esc(part.note):done?'准备好了吗？':`<b>${esc(en)}</b><small>${esc(zh)}</small>`}</div>
       ${data.sound&&!done?round('teachReplay','sound','重听这句','mini'):''}`;
   }
   $('#reel').innerHTML=done?'<b>准备好啦！</b>':phase===0?'<b>先听老师讲一讲</b>':
     `<b>${index<wordCount?'认词':'读句子'}　${index+1} / ${rows.length}</b><div>${rows.map((_,i)=>'<i class="'+(i<=index?'filled':'')+'"></i>').join('')}</div>`;
   const label=done?(t.onReady?'开始闯关':'返回练习'):phase===0?'读第一遍':index<rows.length-1?'下一句':phase===1?'读第二遍':'读完了';
-  const controls=(phase&&!done?button('teachBack','上一句','backCue'):'')+
+  const controls=(!done&&t.onReady?button('teachSkip','跳过讲解','skipCue'):'')+(phase&&!done?button('teachBack','上一句','backCue'):'')+
     (data.sound?button('teachPlay',ic(playing?'stop':'play')+(playing?'暂停':done?'再听一遍':'自动播放'),'sky'):'')+
     (playing?'':button('teachMove',label,'primary'));
   if(t.controls!==controls){$('#teacherBtns').innerHTML=controls;t.controls=controls}
@@ -1479,6 +1389,14 @@ function playLecture(single=false){
 }
 function lectureAction(k,i){
   const t=lecture;
+  if(k==='teachSkip'||(k==='phase'&&i===3)){
+    stopLecture();lecture=null;closePop();t.onReady?.();return;
+  }
+  if(k==='phase'){
+    stopLecture();t.phase=i;t.index=0;t.shot='';
+    if(data.sound&&data.auto)playLecture();else drawLecture();
+    return;
+  }
   if(k==='teachExit')return closePop();
   if(k==='script'){
     const page=$('.scriptPage');
@@ -1513,51 +1431,50 @@ function lectureAction(k,i){
   lecture=null;closePop();t.onReady?.();
 }
 
-const unitAt=(i=data.unit)=>schoolUnits[i];
-const yearProgress=()=>data.year[unitAt().id];
-const schoolCaption=()=>'第 '+(data.unit+1)+' 单元';
 const schoolGames={
   mole:['听音打地鼠','听英语，点举着对应牌子的小地鼠。没赶上就等它再出来！'],
-  match:['词义连线','先点左边的英语，再连到右边的意思。'],
+  match:['词义连线','点英语和对应的图片，先点哪边都可以。'],
   hunt:['听音寻宝','听我说，点出对应的宝物，收齐这一组！'],
   build:['拼句小火车','听一听，按顺序点词块，把句子拼完整。'],
-  reply:['接住对话','听伙伴说话，选一句接上。也可以按 V 直接说。'],
+  reply:['接住对话','先点喇叭听一听，再选一句回答。'],
   count:['数数侦探','每个只数一次。选出正确的英文数字。'],
   trail:['听音接力','听清先后顺序，依次点选卡片。'],
-  place:['书包捉迷藏','听位置指令，找出书摆对了的那一幅图。'],
-  speak:['轮到你说','用英语回应伙伴，点亮这一段的星星！']
+  place:['方位捉迷藏','听位置提示，找出摆对了的那一幅图。'],
+  read:['听音认词','听读音，找出对应的英文。需要时点提示看意思。'],
+  quiz:['情境挑战','听线索，点喇叭听选项，再选一句英语。答错的题，稍后再挑战一次。'],
+  song:['拍手歌谣','点跟着唱，跟着亮起的小圆点拍手。也可以一句句自己唱。'],
+  speak:['轮到你说','用英语回应伙伴。可以先听示范，再试着自己说。']
 };
 function notebook(index){
   const u=unitAt(index),r=data.year[u.id];
-  let n=0;
+  let n=0,line=0;
   modal(`<div class="modalTitle"><h2>${ic('book')}一年级 · 学习册</h2>${round('close','close','关闭')}</div>
-    <div class="tabs unitTabs">${schoolUnits.map((_,i)=>button('album:'+i,'单元 '+(i+1),index===i?'active':'')).join('')}</div>
+    <div class="tabs unitTabs">${schoolUnits.map((_,i)=>button('album:'+i,bookLabel(i),index===i?'active':'')).join('')}</div>
     <div class="row"><b>${u.place} · ${esc(u.title)}</b>${starLine(r.stars)}<small>${r.pos} / ${u.steps.length} 关</small></div>
+    <div class="chapterList">${u.parts.map((p,j)=>button('schoolStudy:'+index+':'+j,
+      (donePart(u,r,j)?'🏅 ':'' )+(j+1)+' '+p.title+'<small>'+r.counts[j]+' / '+p.games.length+'</small>','chapterBtn')).join('')}</div>
     ${u.parts.map((p,j)=>`<h3>${j+1}　${p.title}</h3><div class="wordShelf">${p.words.map(([en,zh,icon])=>
-      button('schoolWord:'+index+':'+n++,`<em>${objectCard(en,icon)}</em><span>${esc(en)}<small>${zh}</small></span>`,'vocabBtn')).join('')}</div>`).join('')}
-    <div class="row"><small>点词卡试听 · 完成一段得一星</small>${button('schoolStudy:'+index,r.pos===u.steps.length?'再玩一次':r.taught?'继续学习':'开始学习','primary')}</div>`,'schoolBook');
+      button('schoolWord:'+index+':'+n++,`<em>${objectCard(en,icon)}</em><span>${esc(en)}<small>${zh}</small></span>`,'vocabBtn')).join('')}</div>
+      <details class="lessonNotes"><summary>听例句 · 共 ${p.lines.length} 句</summary>
+        <p>${esc(p.note)}</p>${p.lines.map(([en,zh])=>button('schoolLine:'+index+':'+line++,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
+      </details>`).join('')}
+    ${u.extra.length?'<details class="lessonNotes"><summary>拓展试听</summary>'+u.extra.map(([en,zh],i)=>button('schoolExtra:'+index+':'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')+'</details>':''}
+    <div class="row"><small>点词卡或例句试听 · 每单元三颗星</small>${button('schoolStudy:'+index,r.pos===u.steps.length?'再玩一次':r.seen?'继续学习':'开始学习','primary')}</div>`,'schoolBook');
 }
-function beginSchool(){
-  const r=yearProgress();
-  if(r.pos===unitAt().steps.length){r.pos=0;r.taught=0}
-  chime('start');
-  schoolView();
-}
-function reviewSchool(){teach(board.part,schoolCaption())}
+function reviewSchool(){teach(board.reviewPart??board.part,schoolCaption())}
 function schoolView(){
   enter('school');
   const u=unitAt(),r=yearProgress();
-  if(r.pos===u.steps.length)return schoolResult();
-  const step=u.steps[r.pos],{part,p,g,game}=step;
-  const [name,guide]=schoolGames[game.type];
-  const instruction=game.choices?'选一张图跟读，也可以直接说出你喜欢的那一句！':guide;
+  const step=u.steps.find(x=>x.p===run.p&&x.g===run.g),{part,p,g,game}=step;
+  const [name,guide]=game.check?['单元挑战','点喇叭听选项，自己说或点选答案。需要帮助就回看讲解。']:schoolGames[game.type];
+  const instruction=guide+((game.check||game.type==='reply')&&!matchMedia('(pointer:coarse)').matches?' 也可按 V 说。':'');
   correct=false;
   board={...step,targets:[],picked:[],current:-1,lines:[]};
   initSchoolGame();
   app.innerHTML=backdrop()+`<section class="schoolStage">
     <header>${button('map',ic('home')+'回地图','hud')}
       <div class="schoolTrail"><b>${schoolCaption()} · ${u.place}</b>
-      ${u.parts.map((section,i)=>`<span class="${i===p?'here':i<p?'done':''}">${i<p?ic('check'):i+1} ${section.title}</span>`).join('')}</div>
+      <span class="here">第 ${p+1} / ${u.parts.length} 段 · ${part.title}</span></div>
       <nav>${button('review',ic('book')+'回看讲解','hud')}${round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')}</nav>
     </header>
     <div class="schoolPlay">
@@ -1572,13 +1489,14 @@ function schoolView(){
       </section>
     </div></section>`;
   renderSchoolGame();
-  const start=()=>{r.taught=p+1;save();autoSpeak(board.lines)};
-  if(r.taught!==p+1)teach(part,schoolCaption(),start);
+  const start=()=>{r.seen|=1<<p;r.marks[p]=null;save();autoSpeak(board.lines)};
+  if(!(r.seen&(1<<p)))teach(part,schoolCaption(),start);
   else autoSpeak(board.lines);
 }
 function initSchoolGame(){
   const b=board,{game:t,part:{lines,words}}=b;
-  const ids=words.map((_,i)=>i);
+  const ids=t.words||Array.from({length:b.part.base},(_,i)=>i);
+  if(t.type==='song'){b.verse=0;b.claps=0;return}
   b.cards=mix(ids);
   b.order=mix(ids);
   b.model=lines[t.line]?.[0];
@@ -1590,7 +1508,7 @@ function initSchoolGame(){
   }
   if(t.type==='reply')b.options=mix([b.model,...t.wrong]);
   if(t.type==='build'){
-    b.tiles=b.model.split(' ');
+    b.tiles=t.tiles;
     b.cards=mix(b.tiles.map((_,i)=>i));
   }
   if(t.type==='count'){
@@ -1601,25 +1519,73 @@ function initSchoolGame(){
   if(t.type==='trail')b.order=t.order;
   if(t.type==='hunt'||t.type==='mole')b.prompt=words[b.order[0]][0];
   if(t.type==='place')b.prompt=lines[b.order[0]][0];
-  b.lines=[b.prompt||b.model].filter(Boolean);
+  if(t.type==='read'||t.type==='quiz'){
+    b.rounds=t.type==='quiz'?(t.check?mix(t.rounds):[...t.rounds]):mix(ids).map(id=>
+      [words[id][1],id,...mix(ids.filter(i=>i!==id)).slice(0,2)]);
+    b.total=b.rounds.length;
+  }
+  if(b.rounds||t.turns)return prepareTurn(b);
+  b.lines=[t.clue,b.prompt||b.model].filter(Boolean);
+}
+// Work on a per-game queue. Missed items return once at the end, without changing
+// the source lesson, progress on the island, or the state saved during a review.
+function prepareTurn(b){
+  const {part:{lines,words},game:t}=b;
+  b.turn=b.picked.length;
+  b.reveal=false;
+  b.missed=false;b.attempts=0;
+  if(t.turns){
+    const turn=t.turns[b.turn];
+    [b.ask,b.choice]=Array.isArray(turn)?turn:[undefined,turn];
+    b.model=lines[b.choice][0];
+    b.targets=[b.model];
+    b.prompt=lines[b.ask]?.[0];
+    b.lines=[b.prompt||b.model];
+  }else{
+    const reading=t.type==='read',rows=reading?words:t.rows||lines;
+    const [clue,id,x,y,ask,voice]=b.rounds[b.turn];
+    b.clue=clue;
+    b.ask=ask;
+    b.model=rows[id][0];
+    b.options=mix([id,x,y]).map(i=>rows[i][0]);
+    b.prompt=reading?b.model:rows[ask]?.[0];
+    if(t.check){
+      b.reviewPart=unitAt().parts[rows[id][2]];
+      b.targets=[b.model];
+    }
+    b.voice=voice;
+    b.lines=[voice,b.prompt].filter(Boolean);
+  }
+}
+function finishTurn(answer){
+  const b=board,t=b.game;
+  if(!t.turns&&!b.rounds)return schoolWin(answer);
+  b.picked.push(answer);
+  if(b.picked.length===(t.turns||b.rounds).length)return schoolWin(answer);
+  cancelMic();silence();chime('pick');
+  prepareTurn(b);
+  renderSchoolGame();
+  $('#schoolFeedback').textContent='✓ '+answer;
+  const echo=t.type==='quiz'?[answer]:[];
+  autoSpeak([...echo,...b.lines]);
 }
 // These activities update only the board. The modal pauses sound without replacing the board.
 function schoolPrompt(en,zh=''){
   return `<div class="schoolPrompt">${round('schoolHear','sound','重听','demo')}<div>${esc(en)}${zh?'<small>'+esc(zh)+'</small>':''}</div></div>`;
 }
 function drawPairs(b){
-  const words=b.part.words, height=words.length*100;
+  const words=b.part.words, height=b.cards.length*100;
   function column(left){
     return (left?b.cards:b.order).map(id=>{
       const [en,zh,icon]=words[id],done=b.picked.includes(id);
-      return `<button data-a="${left?'left':'right'}:${id}" class="${left&&b.current===id?'lit':''}" ${done?'disabled':''}>
+      return `<button data-a="${left?'left':'right'}:${id}" class="${b.side===(left?'left':'right')&&b.current===id?'lit':''}" ${done?'disabled':''}>
         ${left?ic('sound')+esc(en):'<em>'+objectCard(en,icon)+'</em>'+zh}</button>`;
     }).join('');
   }
   return `<div class="pairField"><div>${column(true)}</div>
     <svg viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true">
     ${b.picked.map((id,j)=>`<line x1="0" x2="100" y1="${b.cards.indexOf(id)*100+50}" y2="${b.order.indexOf(id)*100+50}"
-      stroke="${['#1bad93','#499cec','#ff9e3c','#926ada','#f26490'][j]}" vector-effect="non-scaling-stroke" stroke-width="5"/>`).join('')}</svg>
+      stroke="${['#1bad93','#499cec','#ff9e3c','#926ada','#f26490','#15b3cd'][j]}" vector-effect="non-scaling-stroke" stroke-width="5"/>`).join('')}</svg>
     <div>${column(false)}</div></div>`;
 }
 function drawCollection(b){
@@ -1631,7 +1597,7 @@ function drawCollection(b){
      <div class="catchCards">${b.cards.map(id=>{
        const [en,label,icon]=b.part.words[id];
        return `<button data-a="pick:${id}" ${!placing&&b.picked.includes(id)?'disabled':''}>
-         ${placing?'<span class="positionPic">'+locationScene(0,1,en)+'</span>':'<em>'+objectCard(en,icon)+'</em>'}<span>${label}</span></button>`;
+         ${placing?'<span class="positionPic">'+locationScene(b.game.ref??0,b.game.moving??1,en)+'</span>':'<em>'+objectCard(en,icon)+'</em>'}<span>${label}</span></button>`;
      }).join('')}</div>
      <div class="schoolTools">${button('schoolSlow',ic('ear')+'慢速','link')}
        ${button('showClue',b.reveal?(list?'再听一次':'找一找「'+zh+'」'):'看提示','link')}</div>`;
@@ -1645,18 +1611,25 @@ function schoolMic(){
   return `<div class="micbar"><span id="heard" role="status"></span>
     ${button('readback',ic('ear')+'回听','link').replace('<button','<button hidden id="hearMine"')}</div>`;
 }
+function audibleChoice(action,hear,text,i){
+  return '<div class="hearChoice">'+round(hear+':'+i,'sound','试听选项 '+(i+1),'demo')+
+    button(action+':'+i,esc(text))+'</div>';
+}
 function renderSchoolGame(){
   const b=board,{game:t,part:{lines}}=b;
-  const cue=()=>schoolPrompt(b.prompt,data.hints?lines[t.ask][1]:'');
-  const choices=()=>`<div class="schoolChoices">${b.options.map((v,i)=>button('pick:'+i,esc(v))).join('')}</div>`;
+  const cue=()=>schoolPrompt(b.prompt,data.hints&&!t.check?lines[b.ask??t.ask][1]:'');
+  const progress=()=>`<span class="turnCount">${b.turn>=b.total?'再试一次 · ':''}${b.turn+1} / ${(t.turns||b.rounds).length}</span>`;
+  const choices=()=>`<div class="schoolChoices">${b.options.map((v,i)=>audibleChoice('pick','previewAnswer',v,i)).join('')}</div>`;
+  const situation=clue=>'<div class="situation">'+round('hearScene','sound','听题目','demo')+'<b>'+esc(clue)+'</b></div>';
   let html;
   switch(t.type){
+    case 'song':html=drawSong();break;
     case 'match':html=drawPairs(b);break;
     case 'mole':html=drawBurrows(b);break;
     case 'hunt':case 'place':case 'trail':html=drawCollection(b);break;
     case 'build':{
       const slots=b.tiles.map((word,i)=>`<i class="${i<b.picked.length?'filled':''}">${i<b.picked.length?esc(word):i+1}</i>`).join('');
-      html=schoolPrompt(lines[t.line][1])+`<div class="trainSlots">${slots}</div>
+      html=schoolPrompt(lines[t.line][1])+`<div class="trainSlots">${slots}<b>${esc(t.punctuation)}</b></div>
         <div class="schoolChoices">${b.cards.map(id=>`<button class="btn" data-a="pick:${id}" ${b.picked.includes(id)?'disabled':''}>${esc(b.tiles[id])}</button>`).join('')}</div>
         ${button('showClue',b.reveal?esc(b.model):ic('hint')+'看原句','link')}`;
       break;
@@ -1664,11 +1637,18 @@ function renderSchoolGame(){
     case 'count':
       html=cue()+`<div class="countPad">${Array.from({length:t.total},(_,i)=>button('tick:'+i,piece(t.piece,'cardArt'),b.picked.includes(i)?'counted':'','标记第 '+(i+1)+' 个')).join('')}</div>`+choices();break;
     case 'reply':
-      html=cue()+(t.clue?'<p>'+t.clue+'</p>':'')+choices()+button('listen',ic('mic')+'点我说','sky').replace('<button','<button id="listen"')+schoolMic();break;
+      html=cue()+(t.clue?situation(t.clue):'')+choices()+button('listen',ic('mic')+'点我说','sky').replace('<button','<button id="listen"')+schoolMic();break;
+    case 'read':case 'quiz':{
+      const reading=t.type==='read',hint=b.reveal||!data.auto||!data.sound;
+      html=progress()+(reading?schoolPrompt(hint?b.clue:'听听看'):(b.prompt?cue():'')+situation(b.clue))+
+        choices()+(reading?button('showClue',hint?'慢速重听':'看提示','link'):'')+
+        (t.check?button('listen',ic('mic')+'点我说','sky').replace('<button','<button id="listen"')+schoolMic():'');
+      break;
+    }
     case 'speak':
       const options=t.choices?`<div class="pickLine">${t.choices.map(([id,icon])=>
         button('pickLine:'+id,icon,b.choice===id?'selected':'',lines[id][1])).join('')}</div>`:'';
-      html=(t.ask===undefined?'':cue())+options+`<div class="speakModel"><span>请说　${esc(lines[b.choice??t.line][1])}</span>
+      html=((b.ask??t.ask)===undefined?'':cue())+options+`<div class="speakModel"><span>${t.turns?progress()+' ':''}请说　${esc(lines[b.choice??t.line][1])}</span>
         <div>${round('schoolModel','sound','听示范','demo')}
         <b id="answer" ${data.hints||b.reveal?'':'hidden'}>${esc(b.model)}</b>
         ${!data.hints&&!b.reveal?button('showClue','看示范','link'):''}${button('schoolSlow','慢速','link')}</div></div>
@@ -1676,6 +1656,7 @@ function renderSchoolGame(){
       break;
   }
   $('#activity').innerHTML=html;
+  if(t.type==='song')lyric(b);
 }
 function schoolRetry(msg){
   chime('no');
@@ -1685,16 +1666,25 @@ function schoolVoice(arr){
   if(correct||lecture||!board.targets.length)return;
   const hit=board.targets.find(v=>arr.some(x=>matches(x,v)));
   if(!hit){
+    const retry=coachVoice(arr[0]);
     micUI('听到 “'+arr[0].slice(0,70)+'”');
-    return schoolRetry('再听听示范，慢慢说一次。');
+    if(retry)return;
+    return schoolRetry(board.game.check?'再想一想，可以点选答案或回看讲解。':'再听听示范，慢慢说一次。');
   }
-  schoolWin(hit);
+  finishTurn(hit);
 }
 function schoolAction(k,i){
   const b=board,{game:t,part:{words,lines}}=b;
   if(lecture)return;
-  if(k==='schoolNext'&&correct)return schoolView();
+  if(k==='schoolNext'&&correct){
+    if(b.finish)return schoolResult();
+    if(b.back){map();return notebook(data.unit)}
+    return schoolView();
+  }
   if(correct||recording||decoding)return;
+  if(t.type==='song')return songAction(k,b);
+  if(k==='previewAnswer')return say(b.options[i]);
+  if(k==='hearScene')return say(b.voice||t.clue);
   if(k==='schoolHear')return say(b.prompt||b.model);
   if(k==='schoolSlow')return say(t.type==='speak'?b.model:b.prompt||b.model,true);
   if(k==='schoolModel')return say(b.model);
@@ -1714,7 +1704,7 @@ function schoolAction(k,i){
     return;
   }
   $('#schoolFeedback').textContent='';
-  if(k==='self'&&t.type==='speak')return schoolWin(b.model);
+  if(k==='self'&&t.type==='speak')return finishTurn(b.model);
   if(k==='tick'){
     const at=b.picked.indexOf(i);
     if(at<0)b.picked.push(i);else b.picked.splice(at,1);
@@ -1722,69 +1712,80 @@ function schoolAction(k,i){
   }
   if(t.type==='match'){
     if(b.picked.includes(i))return;
-    if(k==='left'){
-      b.current=i;
-      if(data.sound)say(words[i][0]);
-    }else if(k==='right'){
-      if(b.current<0)return schoolRetry('先点左边的英语吧。');
-      if(i!==b.current)return schoolRetry('再找找看，右边哪个意思和它相同？');
+    if(k!=='left'&&k!=='right')return;
+    if(k==='left'&&data.sound)say(words[i][0]);
+    if(b.current<0||b.side===k){b.side=k;b.current=i}
+    else{
+      if(i!==b.current)return schoolRetry('再找找看，哪一张和它是一对？');
       b.picked.push(i);b.current=-1;chime('pick');
     }
     renderSchoolGame();
-    if(b.picked.length===words.length)schoolWin(words[i][0]);
+    if(b.picked.length===b.cards.length)schoolWin(words[i][0]);
     return;
   }
   if(k!=='pick')return;
   const j=b.picked.length;
+  if(b.rounds){
+    if(b.options[i]===b.model)return finishTurn(b.model);
+    if(!b.missed&&j<b.total)b.rounds.push(b.rounds[j]);
+    b.missed=true;
+    const rows=t.type==='read'?words:t.rows||lines;
+    const meaning=rows.find(([en])=>en===b.options[i])[1];
+    if(data.sound)say(b.options[i]);
+    return schoolRetry('你选的是“'+meaning+'”。再试一次吧！');
+  }
   if(t.type==='reply'||t.type==='count'){
     if(b.options[i]===b.model)return schoolWin(b.model);
     return schoolRetry(t.type==='count'?'点一下数过的小伙伴做标记，再数一遍。':'想想对方在问什么，再选一句吧。');
   }
   if(t.type==='build'){
     if(b.picked.includes(i))return;
+    if(data.sound&&(j+1<b.tiles.length||b.tiles[i]!==b.tiles[j]))say(b.tiles[i]);
     if(b.tiles[i]!==b.tiles[j])return schoolRetry('顺序不太对，点喇叭再听一句。');
     b.picked.push(i);chime('pick');renderSchoolGame();
     if(b.picked.length===b.tiles.length)schoolWin(b.model);
     return;
   }
-  if(i!==b.order[j])return schoolRetry('差一点！点「看提示」或回看老师的讲解。');
+  if(i!==b.order[j])return schoolRetry(b.reveal?'再听一遍，找找下一张。':'差一点！点「看提示」或回看老师的讲解。');
   b.picked.push(i);chime('pick');
   if(b.picked.length===b.order.length)return schoolWin(b.prompt);
-  b.reveal=false;
+  if(t.type!=='trail')b.reveal=false;
   if(t.type==='hunt'||t.type==='mole')b.prompt=words[b.order[j+1]][0];
   if(t.type==='place')b.prompt=lines[b.order[j+1]][0];
+  b.lines=[b.prompt];
   renderSchoolGame();
   if(t.type!=='trail'&&data.sound&&data.auto)say(b.prompt);
 }
 function schoolWin(answer){
   if(correct)return;
   correct=true;cancelMic();silence();chime('yes');
-  const b=board,r=yearProgress(),last=b.g===b.part.games.length-1;
-  r.pos++;
-  if(last)r.stars=Math.max(r.stars,b.p+1);
-  const finish=r.pos===unitAt().steps.length;
-  if(finish)r.finished++;
-  save();
+  const b=board;
+  stopSong();saveRound(b);
+  const {last,star:newStar,finish}=b;
   const prize=b.game.prize||b.game.icon||(b.game.type==='build'?'🚂':b.part.words[b.picked.at(-1)]?.[2])||'⭐';
   const reward=b.game.choices?.find(([id])=>b.part.lines[id][0]===answer)?.[1]||prize;
   $('#trophy').textContent=reward;
   $('#trophy').classList.toggle('platter',Array.from(reward).length>2);
-  $('#activity').innerHTML=`<div class="schoolWon"><div>${last?ic('star'):ic('check')}</div>
-    <h2>${last?'点亮一颗星！':'答对啦！'}</h2>
+  const revisited=b.game.check?b.rounds.length-b.total:0;
+  $('#activity').innerHTML=`<div class="schoolWon"><div>${newStar?ic('star'):ic('check')}</div>
+    <h2>${newStar?'点亮一颗星！':last?'🏅 收到一枚贴纸！':'答对啦！'}</h2>
     <b>${esc(answer)}</b>
-    ${button('schoolNext',finish?'领取奖励':last?'下一段讲解':'继续','primary')}</div>`;
+    ${b.game.check?`<span>单元挑战 · ${b.total} 题全部完成${revisited?'，其中 '+revisited+' 题已重练':''}</span>`:''}
+    ${button('schoolNext',finish?'领取奖励':b.back?'回到目录':last?'下一段讲解':'继续','primary')}</div>`;
   $('#schoolFeedback').textContent='';
-  if(data.sound&&data.auto)say(answer);
+  if(data.sound&&b.game.type==='build')speakQueue(data.auto?[b.tiles.at(-1),answer]:[b.tiles.at(-1)]);
+  else if(data.sound&&data.auto)say(answer);
   if(last)confetti();
 }
 function schoolResult(){
   enter('schoolResult');
-  const u=unitAt(),next=schoolUnits[data.unit+1];
+  const u=unitAt(),next=schoolUnits[data.unit+1],festival=revision<0&&(data.unit+1)%3===0;
   chime('win');confetti();
   app.innerHTML=backdrop()+`<section class="finish paper">${character(sel)}
-    <h1>${u.place} · 单元完成！</h1>${starLine(yearProgress().stars)}
-    <p>${u.parts.map(p=>p.title).join('　·　')}</p>
+    <h1>${u.place} · 完成！</h1>${revision<0?starLine(yearProgress().stars):'<h2>🏅 阶段奖章</h2>'}
+    <p>学完 ${u.parts.length} 段小课堂，完成 ${u.steps.length} 关。去学习册听听例句吧！</p>
     <div class="row">${button('map','回到地图')+button('album',ic('book')+'学习册','sky')+
+    (festival?button('revision:'+Math.floor(data.unit/3),'阶段复习','pink'):'')+
     (next?button('advanceUnit','下一单元','primary'):'')}</div></section>`;
 }
 
@@ -1817,31 +1818,69 @@ function drawBurrows(b){
        ${button('showClue',b.reveal?'找一找「'+b.part.words[target][1]+'」':'看提示','link')}</div>`;
 }
 
-// Short offline exchanges assembled from the same lines as the animated lessons.
-// [part, question, reply A, reply B]. Replies can reference another part.
-const chats=[
-  [[1,0,1,2],[2,2,3,'Good!'],[0,1,2,3]],
-  [[0,0,1,2],[1,1,3,[0,0]],[2,2,3,[0,2]]],
-  [[0,1,2,'three'],[1,1,2,'eight'],[2,0,1,'two'],[2,2,3,'four']],
-  [[0,0,1,'green'],[2,1,2,3],[1,1,2,3]],
-  [[1,0,1,3],[1,2,1,3],[0,0,1,2]],
-  [[0,2,3,[2,0]],[1,0,1,3],[2,2,3,[2,1]]],
-  [[0,0,1,2],[1,0,1,[0,3]],[2,2,3,[0,2]]],
-  [[1,0,1,'In the bag.'],[2,0,1,3],[2,0,2,4]],
-  [[0,1,2,4],[0,3,4,2],[2,0,1,2]],
-  [[0,0,1,2],[1,0,1,2],[2,1,2,[1,3]]],
-  [[0,1,2,4],[0,3,4,2],[2,0,1,'Yes, I do.'],[2,2,3,1]],
-  [[1,0,1,2],[2,0,1,2],[1,0,3,[2,3]]]
-];
-function chatLine(i,turn){
-  const parts=schoolUnits[i].parts,choices=chats[i];
-  const [p,q,a,b]=choices[turn%choices.length],lines=parts[p].lines;
-  const resolve=v=>Array.isArray(v)?parts[v[0]].lines[v[1]][0]:typeof v==='string'?v:lines[v][0];
-  return [...lines[q],resolve(a),resolve(b)];
+// One beat clock drives a soft original accompaniment. The current lyric
+// follows the recorded voice, even at a different playback speed.
+let songTimer=0;
+function stopSong(){
+  clearInterval(songTimer);songTimer=0;
+  const control=$('[data-a="sing"]');
+  if(control)control.textContent='跟着唱';
+}
+function drawSong(){
+  return '<div class="beatStrip">'+[1,2,3,4].map(i=>'<i>'+i+'</i>').join('')+'</div>'+
+    '<div class="lyrics"></div><div class="row">'+button('sing','跟着唱','sky')+button('clap','👏 拍手','primary')+
+    button('verse','下一句')+'</div>';
+}
+function lyric(b){
+  const [en,zh]=b.part.lines[b.game.lyrics[b.verse]];
+  $('.lyrics').innerHTML='<b>'+en.split(' ').map(w=>'<span>'+esc(w)+'</span>').join(' ')+'</b><small>'+esc(zh)+'</small>';
+  $('[data-a="verse"]').textContent=b.verse+1===b.game.lyrics.length?'唱完啦':'下一句';
+}
+function songAction(k,b){
+  if(k==='clap'){
+    notes([784,988],.055,.045);
+    $('#schoolFeedback').textContent='👏 × '+(++b.claps);
+    return;
+  }
+  const playing=!!songTimer;
+  silence();stopSong();
+  if(k==='verse'){
+    if(b.verse+1===b.game.lyrics.length)return schoolWin(b.part.lines[b.game.lyrics[b.verse]][0]);
+    b.verse++;lyric(b);return;
+  }
+  if(k!=='sing'||playing)return;
+  const tunes=[[523,659,784,659,587,659,523,392],[392,440,523,587,659,587,523,440],[523,587,659,784,880,784,659,587]];
+  const tune=tunes[sel%3];
+  let beat=0;
+  const tick=()=>{
+    if(board!==b||pop.open||correct)return stopSong();
+    $$('.beatStrip i').forEach((el,i)=>el.classList.toggle('lit',beat%4===i));
+    notes([tune[beat%8]],.1,.026);
+    if(!(beat%4))notes([tune[beat%8]/2],.1,.023);
+    beat++;
+  };
+  $('[data-a="sing"]').textContent='暂停';
+  tick();songTimer=setInterval(tick,460);
+  if(!data.sound)return;
+  const first=b.verse;
+  speakQueue(b.game.lyrics.slice(first).map(i=>b.part.lines[i][0]),false,{
+    bundled:true,gap:480,
+    start(i){b.verse=first+i;lyric(b)},
+    progress(f){
+      const words=$$('.lyrics span');
+      words.forEach((el,i)=>el.classList.toggle('lit',i<=Math.floor(f*words.length)));
+    },
+    fail:stopSong,end:stopSong
+  });
+}
+
+// Each first response leads to its own follow-up, then back to the topic.
+function chatLine(i,branch=0){
+  return schoolUnits[i].chat[['start','first','second'][branch]||'start'];
 }
 let chat=[],chatCtr=null,chatTurn=0,chatOptions=[],chatLast=[],thinking=false;
 function abortChat(){chatCtr?.abort();chatCtr=null;thinking=false}
-function openChat(){enter('chat');chat=[];chatTurn=0;showLine(chatLine(sel,0))}
+function openChat(){revision=-1;enter('chat');chat=[];chatTurn=0;showLine(chatLine(sel,0))}
 function showLine(arr){chatLast=arr;chatOptions=arr.slice(2,4);chat.push({me:false,text:arr[0],zh:arr[1]});renderChat();autoSpeak([arr[0]])}
 
 function renderChat(){
@@ -1855,7 +1894,7 @@ const last=chat.at(-1),mine=chat.filter(c=>c.me).at(-1);
 const dialogWho=(text,zh,me=false)=>`<div class="${me?'mySpeech':'bubbleTalk'}"><section class="dialogClip"><div>${round(me?'sayMe':'sayPal','sound',me?'听我的话':'再听一遍','mini')}<b>${esc(text)}</b></div>${!me&&data.hints?'<small>'+esc(zh)+'</small>':''}</section></div>`;
 $('#meter').innerHTML=`<b>${configOn('llm')?'AI 对话屋':'情景对话屋'}</b> <span>${chatTurn} 轮</span> ${button('recap','对话记录','link')}${round('restart','repeat','重新对话','mini')}`;
 $('#quest').innerHTML=(thinking?`<div class="bubbleTalk"><b>让我想一想…</b>${button('skipAI','使用情景回答','link')}</div>`:dialogWho(last.text,last.zh))+(mine?dialogWho(mine.text,'',true):'')+
-`<div class="chatChoices">${thinking?'':chatOptions.map((s,i)=>button('response:'+i,ic('chat')+esc(s))).join('')}</div>`;
+`<div class="chatChoices">${thinking?'':chatOptions.map((s,i)=>audibleChoice('response','chatPreview',s,i)).join('')}</div>`;
 
 $('#controlDeck').innerHTML=`<div class="chatNote">和${hosts[sel].name}聊一聊<small>用游戏名，别说个人信息</small></div><form id="sendline"><input id="msg" placeholder="用英语说话、打字或选回答…" aria-label="输入英文回答" maxlength="120" autocomplete="off" ${thinking?'disabled':''}>${button('send','发送','primary')}${button('listen',ic('mic')+'说英语','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form><div class="micbar"><span id="heard"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>`;
 $('#sendline').onsubmit=e=>{e.preventDefault();sendChat($('#msg').value)};
@@ -1867,11 +1906,19 @@ modal(`<div class="modalTitle"><h2>最近的对话</h2>${round('close','close','
 
 function localLine(text){
   const t=norm(text);
+  const start=chatLine(sel);
+  if(chatLast[0]===start[0]){
+    const selected=start.slice(2).findIndex(s=>matches(text,s));
+    if(selected>=0)return chatLine(sel,selected+1);
+    const keywords=[['andy','sunny'],['book','pencil'],['yes','no'],['green','pink'],['yes','no'],['yes','no'],['mother','grandpa'],['bedroom','kitchen'],['book','car'],['bird','mouse'],['dog','turtle'],['hamburger','juice']][sel];
+    const hit=keywords.findIndex(w=>t.split(' ').includes(w));
+    if(hit>=0)return chatLine(sel,hit+1);
+  }
   if(/^(goodbye|see you|bye)/.test(t))return ['See you soon!','回头见！','Good morning.','How are you?'];
   if(/your name/.test(t))return ["I'm "+hosts[sel].role+".","我是"+hosts[sel].name+"。","I'm Sunny.","How are you?"];
   if(/how are you/.test(t))return ["Great!","太棒了！","Good!","Super!"];
   if(/^(hi|hello|good morning)/.test(t))return chatLine(sel,0);
-  return chatLine(sel,chatTurn);
+  return start;
 }
 const sensitive=t=>/https?:|@|\d{4}|phone number|where do you live|home address|real name|school name|password|credit card|住址|手机号|真实姓名|密码/i.test(t);
 async function sendChat(text){
@@ -1892,29 +1939,12 @@ if(k==='sayPal')return say(chatLast[0]);
 if(k==='sayMe')return say(chat.filter(x=>x.me).at(-1).text);
 if(k==='send')return sendChat($('#msg').value);
 if(k==='response'){return sendChat(chatOptions[i])}
-if(k==='speakChat')return say(chat.slice(-12)[i].text);
+if(k==='chatPreview')return say(chatOptions[i]);
 if(k==='skipAI'){abortChat();showLine(localLine(chat.at(-1).text))}
 }
 
 
 const providers={llm:['LLM · 对话屋','chat/completions','对话模型'],tts:['TTS · 英语朗读','audio/speech','语音合成模型'],asr:['ASR · 语音识别','audio/transcriptions','语音识别模型']};
-function readProgress(payload){
-  if(payload.app!=='CloudIsland-v1')throw Error();
-  if(!payload.year){
-    if(Array.isArray(payload.progress)&&payload.progress.length===6)return null;
-    throw Error();
-  }
-  const year=newYear();
-  for(const u of schoolUnits){
-    const value=payload.year[u.id],max={taught:u.parts.length,pos:u.steps.length,stars:3,finished:1e9};
-    for(const key in max){
-      const n=value[key];
-      if(!Number.isSafeInteger(n)||n<0||n>max[key])throw Error();
-      year[u.id][key]=n;
-    }
-  }
-  return year;
-}
 // Fullscreen belongs to the document so native dialogs remain available.
 let pageOnly=false,lockingScreen=false;
 function screenActive(){
@@ -1927,6 +1957,12 @@ function syncScreen(){
   const active=screenActive();
   const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
   document.documentElement.classList.toggle('turn',active&&mobile&&innerHeight>innerWidth);
+  const shortcut=$('[data-a=mapScreen]');
+  if(shortcut){
+    shortcut.innerHTML=ic(active?'shrink':'expand');
+    shortcut.title=active?'退出全屏':'全屏';
+    shortcut.setAttribute('aria-label',shortcut.title);
+  }
   const control=$('[data-a=fullscreen]');
   if(control)control.innerHTML=screenLabel();
   if(!active&&lockingScreen){
@@ -1955,14 +1991,31 @@ async function toggleScreen(){
 document.addEventListener('fullscreenchange',syncScreen);
 document.addEventListener('webkitfullscreenchange',syncScreen);
 window.addEventListener('resize',syncScreen);
+let parentOK=false,pendingPage=0,parentProduct=0;
+function parentGate(page){
+  pendingPage=page;
+  const a=12+Math.floor(Math.random()*17),b=3+Math.floor(Math.random()*6);
+  parentProduct=a*b;
+  const panel=$('#parentGate');
+  panel.hidden=false;
+  $('#gateQuestion').textContent='请家长计算 '+a+' × '+b+' = ?';
+  $('#gateHint').textContent='';
+  $('#gateAnswer').value='';
+  $('#gateAnswer').focus();
+  panel.scrollIntoView({block:'nearest'});
+}
 function settings(page=1){
+parentOK=false;
 if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
 <div class="tabs">${[[1,'声音与练习'],[0,'阿里云百炼'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
+<input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
 <section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+ ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测百炼语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
 <label>英语示范声音<select name="voice"><option value="">优先使用内置示范音</option><option value="builtin" ${selected(data.voice==='builtin')}>内置课程示范音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
@@ -1974,11 +2027,12 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
 <section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
 <h3>一年级口语</h3>
-<div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>第 ${i+1} 单元</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
-<p class="sub">每单元三段小课堂，每完成一段得一星。导出文件包含 12 个单元的学习进度。</p>
+<div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>${bookLabel(i)}</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
+<p class="sub">每单元按小课堂进度点亮三颗星，学完全部内容点亮最后一颗。导出文件包含 12 个单元和 4 次复习的进度。</p>
 <div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></section>
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
+$('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
 setupAction('tab',page);$('#aliSecret').value=aliKey;
 function resetProbe(){stopProbe();$('[data-a="testAli"]').disabled=false;$$('.modelList small').forEach(el=>{el.textContent='待检测';el.className=''})}
 $('#aliSecret').oninput=resetProbe;$('#prefs').elements.aliArea.onchange=resetProbe;
@@ -2002,15 +2056,25 @@ if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
+const micChanged=secret!==aliKey||(!!secret&&val('aliArea')!==aliArea)||val('rec')!==data.rec||
+  configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==val('asrKey'));
 if(secret!==aliKey||aliArea!==val('aliArea'))readings.clear();aliKey=secret;aliArea=val('aliArea');data.aliArea=aliArea;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
 for(const k in providers)keys[k]=val(k+'Key');
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
-micAllowed=false;save();closePop(false);
+if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
 toast(aliActive()?'百炼已启用 · Key 仅在本页有效':'设置已保存')
 }
-function setupAction(k,i){if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
+function setupAction(k,i){
+if(k==='unlock'){
+  if(+$('#gateAnswer').value!==parentProduct){$('#gateHint').textContent='请家长再算一次。';return}
+  parentOK=true;return setupAction('tab',pendingPage);
+}
+if(!parentOK&&k==='tab'&&i!==1)return parentGate(i);
+if(!parentOK&&['backup','restore','testAli','clearAli'].includes(k))return;
+if(k==='tab')$('#parentGate').hidden=true;
+if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

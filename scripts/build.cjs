@@ -8,8 +8,8 @@ const read = file => bytes(file).toString('utf8').replace(/\r\n/g, '\n');
 // These files form one classic script, with shared top-level bindings.
 // The last file calls init(). Preserve the order when adding a module.
 const modules = [
-  'curriculum', 'bailian', 'media', 'radio', 'main', 'island', 'wildlife', 'houses',
-  'direction', 'teacher', 'school', 'chat', 'settings'
+  'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wildlife', 'houses',
+  'direction', 'teacher', 'school', 'songs', 'chat', 'settings'
 ];
 const sheets = ['main', 'scene', 'school', 'cinema'];
 
@@ -30,7 +30,7 @@ function build() {
   for (const folder of ['art', 'audio', 'music']) {
     fs.mkdirSync(path.join(root, 'dist', folder), { recursive: true });
   }
-  const {art, collectLines} = require('./course.cjs');
+  const {art, collectLines,schoolUnits,revisions} = require('./course.cjs');
   const images = Object.fromEntries(art.map(name => [name, publishAsset('art/' + name + '.webp')]));
   const audio = Object.create(null);
   const include = new Set(collectLines());
@@ -48,6 +48,7 @@ function build() {
   const styles = sheets.map(f => read('src/styles/' + f + '.css')).join('\n');
   const script = [
     "'use strict';",
+    'const lessonData='+JSON.stringify({schoolUnits,revisions},(k,v)=>k==='steps'?undefined:v)+';',
     'const speechFiles=' + JSON.stringify(audio) + ';',
     'const img=' + JSON.stringify(images) + ';',
     'const islandSongs=' + JSON.stringify(songs) + ';',

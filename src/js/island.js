@@ -7,8 +7,13 @@ const hosts=[
 const piece=(i,cls='')=>`<img class="piece ${cls}" src="${img['piece'+i]}" alt="" draggable="false">`;
 const sunny=(i,cls='')=>`<img class="sunnyYear ${cls}" src="${img['sun'+i]}" alt="Sunny" draggable="false">`;
 function map(){
-  enter('map');
+  revision=-1;enter('map');
   app.innerHTML=`<div class="world islandYear">
+    <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
+      <nav>${button('album',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
+      button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'对话屋','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
+    </header>
+    <div class="mapField">
     <img class="island" id="atlas" src="${img.atlas}" alt="云朵英语岛，十二个学习地点" draggable="false">
     <canvas id="tide" aria-hidden="true" width="1672" height="941"></canvas>
     <div class="mapMotion" aria-hidden="true">
@@ -18,16 +23,14 @@ function map(){
       <i class="trainLight"></i>
     </div>
     ${towerClock()}
-    <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
-      <nav>${button('album',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
-      button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'对话屋','hud pink')+soundBtns()}</nav>
-    </header>
+
     <section class="stops" aria-label="一年级十二单元">${schoolUnits.map((unit,i)=>{
       const {x,y}=hosts[i],r=data.year[unit.id];
-      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="第 ${i+1} 单元 ${unit.place}，已获 ${r.stars} 星">
-        <span class="hit"></span><span class="label"><strong>${i+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
+      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="${bookLabel(i)} ${unit.place}，已获 ${r.stars} 星">
+        <span class="hit"></span><span class="label"><strong>${i<6?'上':'下'}${i%6+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
         ${r.stars?starLine(r.stars):''}</button>`;
     }).join('')}</section>
+    </div>
     <section id="unitDock" class="dock paper" aria-live="polite"></section>
     ${db?'':'<small class="noStore">浏览器未开放存档，仅本次有效</small>'}</div>`;
   selectUnit(sel);
@@ -37,16 +40,17 @@ function map(){
 function selectUnit(index){
   silence();
   data.unit=sel=index;
-  const unit=unitAt(),r=yearProgress(),step=unit.steps[r.pos];
+  const unit=unitAt(),r=yearProgress(),step=unit.parts[nextPart(unit,r)];
   $$('.stops .spot').forEach((el,i)=>{
     el.classList.toggle('chosen',i===index);
     el.setAttribute('aria-pressed',String(i===index));
   });
   $('#unitDock').innerHTML=`<div class="buddy">${character(sel,'bob')}</div>
-    <div class="intro"><div class="kicker"><span>第 ${sel+1} 单元</span>${esc(unit.title)}</div>
+    <div class="intro"><div class="kicker"><span>${bookLabel(sel)}</span>${esc(unit.title)}</div>
       <div class="headline"><h1>${unit.place}</h1>${round('sample','sound','听听本课英语','demo')}</div></div>
-    <div class="progressInfo">${step?`<b>${step.part.title} · ${r.pos}/${unit.steps.length}</b><progress max="${unit.steps.length}" value="${r.pos}"></progress>`:starLine(r.stars)}</div>
-    ${button('begin',ic('play')+(!step?'再玩一次':r.pos||r.taught?'继续学习':'开始学习'),'primary start')}`;
+    <div class="progressInfo">${step?`<b>${step.title} · ${r.pos}/${unit.steps.length}</b><progress max="${unit.steps.length}" value="${r.pos}"></progress>`:starLine(r.stars)}</div>
+    ${button('album:'+sel,'选小节','hud chapters')}
+    ${button('begin',ic('play')+(!step?'再玩一次':r.pos||r.seen||r.marks.some(Boolean)?'继续学习':'开始学习'),'primary start')}`;
   save();
 }
 // The painted clock has fixed hands. Cover just the dial inside its gold rim.
@@ -125,7 +129,7 @@ function drawSeaWaves(c,waves,t){
   c.restore();
 }
 // Rolling surf follows the front beach, with turquoise troughs below each foamy edge.
-function drawBreakers(c,t){
+function drawBreakers(c,t,surfStep=7){
   c.save();
   for(let front=0;front<3;front++){
     const cycle=(t*.19+front/3)%1;
@@ -145,7 +149,7 @@ function drawBreakers(c,t){
     c.lineTo(right,y0+24);c.lineTo(left,y0+24);c.closePath();
     c.globalAlpha=alpha*.61;c.fillStyle=gradient;c.fill();
     // Small foam beads break up the rolling edge.
-    for(let x=left;x<right;x+=7){
+    for(let x=left;x<right;x+=surfStep){
       const sea=Math.sin(x*.046+t*1.55);
       if(sea<-.58)continue;
       const px=x+3*Math.cos(t*2+x);
@@ -156,7 +160,9 @@ function drawBreakers(c,t){
   }
   c.restore();
 }
+const lightSea=()=>matchMedia('(pointer:coarse)').matches||((window.navigator?.hardwareConcurrency||8)<=4);
 function startIsland(){
+  const light=lightSea();
   syncTowerClock();
   const canvas=$('#tide'),c=canvas.getContext('2d'),actors=islandActors();
   const houses=islandHouses(c,actors);
@@ -183,7 +189,7 @@ function startIsland(){
     const [x0,y0,w0]=path[j-1];
     return Array.from({length:Math.round((y-y0)*.54)},()=>({x,y,w,x0,y0,w0,s:Math.random()*2-1,offset:Math.random(),speed:(48+Math.random()*35)/(y-y0)}));
   })).flat();
-  const ripples=Array.from({length:430},(_,i)=>{
+  const ripples=Array.from({length:light?150:430},(_,i)=>{
     const bank=i%5;
     const y=bank===0?82+Math.random()*42:bank<=2?858+Math.random()*80:160+Math.random()*612;
     const x=bank<=2?Math.random()*1672:bank===3?Math.random()*37:1635+Math.random()*37;
@@ -195,13 +201,13 @@ function startIsland(){
   };
   function frame(ms){
     islandFrame=requestAnimationFrame(frame);
-    if(document.hidden||pop.open||ms-last<32)return;
+    if(document.hidden||pop.open||ms-last<(light?63:32))return;
     if(last)elapsed+=Math.min(ms-last,100)*.001;
     last=ms;
     const t=elapsed;
     c.clearRect(0,0,1672,941);c.lineCap='round';c.strokeStyle='#fff';
     drawSeaWaves(c,waves,t);
-    drawBreakers(c,t);
+    drawBreakers(c,t,light?18:7);
     for(const {x,y,w,o} of ripples){
       const phase=t*1.9+o,life=Math.max(0,Math.sin(phase)),xx=x+Math.sin(phase)*9,yy=y+Math.cos(t*1.5+o)*4;
       stroke(xx,yy,w*life,.8,.8*life,1.8);

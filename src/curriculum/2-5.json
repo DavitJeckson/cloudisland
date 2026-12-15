@@ -1,0 +1,563 @@
+{
+  "id": "2-5",
+  "place": "猜猜宠物",
+  "title": "I want a pet",
+  "words": {
+    "duck": ["duck", "鸭子", "🦆"],
+    "mouse": ["mouse", "老鼠", "🐭"],
+    "frog": ["frog", "青蛙", "🐸"],
+    "turtle": ["turtle", "乌龟", "🐢"],
+    "spider": ["spider", "蜘蛛", "🕷️"],
+    "pet": ["pet", "宠物", "🐾"],
+    "bird": ["bird", "鸟", "🐦"],
+    "fish": ["fish", "鱼", "🐟"],
+    "rabbit": ["rabbit", "兔子", "🐇"],
+    "feed": ["feed", "喂食", "🥬"],
+    "furry": ["furry", "毛茸茸的", "🧶"],
+    "scary": ["scary", "吓人的", "🕷️"],
+    "fast": ["fast", "快的", "🐇"],
+    "slow": ["slow", "慢的", "🐢"],
+    "yes": ["yes", "是的", "✅"],
+    "no": ["no", "不是", "❌"],
+    "cat": ["cat", "猫", "🐱"],
+    "dog": ["dog", "狗", "🐶"],
+    "want": ["want", "想要", "💭"],
+    "quack": ["quack", "嘎嘎叫", "💬"],
+    "meow": ["meow", "喵喵叫", "🎵"],
+    "q-r-s-t-u": ["Q, R, S, T, U", "字母名", "🔤"],
+    "up": ["up", "向上", "⬆️"],
+    "under": ["under", "在下面", "⬇️"],
+    "mum": ["mum", "妈妈", "👩"],
+    "jump": ["jump", "跳", "袋鼠"]
+  },
+  "lines": {
+    "i-want-a-pet": ["I want a pet.", "我想要一只宠物。", "🐾"],
+    "i-want-a-dog": ["I want a dog.", "我想要一只狗。", 17],
+    "is-it-a-bird": ["Is it a bird?", "它是一只鸟吗？", 24],
+    "no-it-isnt": ["No, it isn't.", "不是。", "❌"],
+    "is-it-a-turtle": ["Is it a turtle?", "它是一只乌龟吗？", 28],
+    "yes-it-is": ["Yes, it is.", "是的。", "✅"],
+    "it-is-a-turtle-it-is-green": ["It is a turtle. It is green.", "它是乌龟。它是绿色的。", 28],
+    "i-can-feed-it": [
+      "I can feed it.",
+      "我会喂它。",
+      {
+        "items": [
+          28,
+          34
+        ],
+        "action": "feeding"
+      }
+    ],
+    "i-want-a-turtle": ["I want a turtle.", "我想要一只乌龟。", 28],
+    "cats-are-furry": ["Cats are furry.", "猫毛茸茸的。", 16],
+    "spiders-are-scary": ["Spiders are scary.", "蜘蛛很吓人。", 29],
+    "rabbits-are-fast": ["Rabbits are fast.", "兔子跑得快。", 20],
+    "turtles-are-slow": ["Turtles are slow.", "乌龟走得慢。", 28],
+    "it-is-a-fish-it-is-yellow": ["It is a fish. It is yellow.", "它是鱼，黄色的。", "🟡🐟"],
+    "it-is-a-rabbit-it-is-black": ["It is a rabbit. It is black.", "它是兔子，黑色的。", "⚫🐇"],
+    "it-is-a-mouse-it-is-orange": ["It is a mouse. It is orange.", "它是老鼠，橙色的。", "🟠🐭"],
+    "it-is-a-bird-it-can-fly": [
+      "It is a bird. It can fly.",
+      "它是鸟。它会飞。",
+      {
+        "id": 24,
+        "action": "flyBy"
+      }
+    ],
+    "what-is-it": ["What is it?", "它是什么？", "❓"],
+    "its-a-duck": ["It's a duck.", "是鸭子。", 25],
+    "is-it-a-duck": ["Is it a duck?", "是鸭子吗？", 25],
+    "i-have-a-duck": ["I have a duck.", "我有一只鸭子。", 25],
+    "it-is-yellow": ["It is yellow.", "它是黄色的。", "🟡"],
+    "it-can-swim": [
+      "It can swim.",
+      "它会游泳。",
+      {
+        "id": 25,
+        "action": "swimBy"
+      }
+    ],
+    "it-goes-quack": ["It goes quack.", "它嘎嘎叫。", 25],
+    "i-have-a-cat": ["I have a cat.", "我有一只猫。", 16],
+    "it-is-black": ["It is black.", "它是黑色的。", "⚫"],
+    "it-can-jump": [
+      "It can jump.",
+      "它会跳。",
+      {
+        "id": 16,
+        "action": "bounceOver"
+      }
+    ],
+    "it-goes-meow": ["It goes meow.", "它喵喵叫。", 16],
+    "quack": ["quack", "嘎嘎叫", 25],
+    "run": [
+      "run",
+      "跑",
+      {
+        "id": 18,
+        "action": "scamper"
+      }
+    ],
+    "swim": [
+      "swim",
+      "游泳",
+      {
+        "id": 23,
+        "action": "swimBy"
+      }
+    ],
+    "turtle": ["turtle", "乌龟", 28],
+    "up": ["up", "向上", "⬆️"],
+    "under": ["under", "在下面", "⬇️"],
+    "mum": ["mum", "妈妈", 67],
+    "duck": ["duck", "鸭子", 25],
+    "jump": [
+      "jump",
+      "跳",
+      {
+        "id": 20,
+        "action": "bounceOver"
+      }
+    ],
+    "do-you-want-one": ["Do you want one?", "你想要一只吗？", 28],
+    "is-it-a-frog": ["Is it a frog?", "是青蛙吗？", 27],
+    "no-i-dont": ["No, I don't.", "没有。", "❌"]
+  },
+  "stages": [
+    {
+      "id": "guess",
+      "title": "领养站猜谜",
+      "note": "你想养哪种宠物？先问它是不是，猜中了说是，猜错了说不是。说说你会怎么照顾它。",
+      "words": [
+        "duck",
+        "mouse",
+        "frog",
+        "turtle",
+        "spider"
+      ],
+      "lines": [
+        "i-want-a-pet",
+        "i-want-a-dog",
+        "is-it-a-bird",
+        "no-it-isnt",
+        "is-it-a-turtle",
+        "yes-it-is",
+        "it-is-a-turtle-it-is-green",
+        "i-can-feed-it",
+        "i-want-a-turtle",
+        "do-you-want-one",
+        "is-it-a-frog",
+        "no-i-dont"
+      ],
+      "games": [
+        {
+          "type": "mole"
+        },
+        {
+          "type": "read",
+          "words": [
+            "pet",
+            "bird",
+            "fish",
+            "rabbit",
+            "feed"
+          ]
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🐢　谜底是乌龟。",
+              "voice": "谜底是乌龟。",
+              "answer": "no-it-isnt",
+              "other": [
+                "yes-it-is",
+                "i-can-feed-it"
+              ],
+              "ask": "is-it-a-bird"
+            },
+            {
+              "clue": "🐢　这次猜对啦。",
+              "voice": "这次猜对啦。",
+              "answer": "yes-it-is",
+              "other": [
+                "no-it-isnt",
+                "i-want-a-dog"
+              ],
+              "ask": "is-it-a-turtle"
+            },
+            {
+              "clue": "领养后你能做什么？",
+              "voice": "领养后你能做什么？",
+              "answer": "i-can-feed-it",
+              "other": [
+                "i-want-a-dog",
+                "i-want-a-pet"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-want-a-pet",
+            "i-want-a-dog",
+            "is-it-a-bird",
+            [
+              "is-it-a-bird",
+              "no-it-isnt"
+            ],
+            "is-it-a-turtle",
+            [
+              "is-it-a-turtle",
+              "yes-it-is"
+            ],
+            "it-is-a-turtle-it-is-green",
+            "i-can-feed-it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colour",
+      "title": "宠物变色卡",
+      "note": "听动物的特点和颜色。猜它是什么，和猜它是不是鸭子，回答可不一样。",
+      "words": [
+        "furry",
+        "scary",
+        "fast",
+        "slow"
+      ],
+      "lines": [
+        "cats-are-furry",
+        "spiders-are-scary",
+        "rabbits-are-fast",
+        "turtles-are-slow",
+        "it-is-a-fish-it-is-yellow",
+        "it-is-a-rabbit-it-is-black",
+        "it-is-a-mouse-it-is-orange",
+        "it-is-a-bird-it-can-fly",
+        "what-is-it",
+        "its-a-duck",
+        "is-it-a-duck",
+        "yes-it-is"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "read",
+          "words": [
+            "yes",
+            "no",
+            "cat",
+            "dog",
+            "want"
+          ]
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🐭 🟠",
+              "voice": "找一找，橙色的小老鼠。",
+              "answer": "it-is-a-mouse-it-is-orange",
+              "other": [
+                "it-is-a-fish-it-is-yellow",
+                "it-is-a-rabbit-it-is-black"
+              ]
+            },
+            {
+              "clue": "嘎嘎！说出动物名称。",
+              "voice": "嘎嘎！说出动物名称。",
+              "answer": "its-a-duck",
+              "other": [
+                "yes-it-is",
+                "it-is-a-mouse-it-is-orange"
+              ],
+              "ask": "what-is-it"
+            },
+            {
+              "clue": "嘎嘎！猜对了。",
+              "voice": "嘎嘎！猜对了。",
+              "answer": "yes-it-is",
+              "other": [
+                "its-a-duck",
+                "it-is-a-fish-it-is-yellow"
+              ],
+              "ask": "is-it-a-duck"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "it-is-a-fish-it-is-yellow",
+            "it-is-a-rabbit-it-is-black",
+            "it-is-a-mouse-it-is-orange",
+            "it-is-a-bird-it-can-fly",
+            [
+              "what-is-it",
+              "its-a-duck"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "title": "叫声小剧场",
+      "note": "用四句话介绍宠物。先说养了什么，再说颜色、本领，最后模仿它的叫声。鸭子嘎嘎叫，小猫怎么叫呢？",
+      "words": [
+        "duck",
+        "quack",
+        "cat",
+        "meow"
+      ],
+      "lines": [
+        "i-have-a-duck",
+        "it-is-yellow",
+        "it-can-swim",
+        "it-goes-quack",
+        "i-have-a-cat",
+        "it-is-black",
+        "it-can-jump",
+        "it-goes-meow"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🐱　它怎样叫？",
+              "voice": "小猫怎样叫？",
+              "answer": "it-goes-meow",
+              "other": [
+                "it-goes-quack",
+                "it-can-jump"
+              ],
+              "ask": "i-have-a-cat"
+            },
+            {
+              "clue": "🦆　它在水里有什么本领？",
+              "voice": "鸭子在水里有什么本领？",
+              "answer": "it-can-swim",
+              "other": [
+                "it-is-yellow",
+                "it-goes-quack"
+              ],
+              "ask": "i-have-a-duck"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-have-a-duck",
+            "it-is-yellow",
+            "it-can-swim",
+            "it-goes-quack"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-have-a-cat",
+            "it-is-black",
+            "it-can-jump",
+            "it-goes-meow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pond",
+      "title": "小鸭听音池",
+      "note": "读读字母名。再听向上和下面开头短短的声音。妈妈、鸭子和跳的中间也有这个声音。嘴巴放松，轻轻读。",
+      "words": [
+        "q-r-s-t-u",
+        "up",
+        "under",
+        "mum",
+        "duck",
+        "jump"
+      ],
+      "lines": [
+        "quack",
+        "run",
+        "swim",
+        "turtle",
+        "up",
+        "under",
+        "mum",
+        "duck",
+        "jump"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "q 和 u 在一起，哪一个是鸭子的叫声？",
+              "voice": "q 和 u 在一起，哪一个是鸭子的叫声？",
+              "answer": "quack",
+              "other": [
+                "swim",
+                "turtle"
+              ]
+            },
+            {
+              "clue": "r　哪个动作是跑？",
+              "voice": "r　哪个动作是跑？",
+              "answer": "run",
+              "other": [
+                "turtle",
+                "swim"
+              ]
+            },
+            {
+              "clue": "s　哪个动作是游？",
+              "voice": "s　哪个动作是游？",
+              "answer": "swim",
+              "other": [
+                "quack",
+                "turtle"
+              ]
+            },
+            {
+              "clue": "t　哪种动物走得慢？",
+              "voice": "t　哪种动物走得慢？",
+              "answer": "turtle",
+              "other": [
+                "quack",
+                "swim"
+              ]
+            },
+            {
+              "clue": "u　和 up 开头相同。",
+              "voice": "u　和 up 开头相同。",
+              "answer": "under",
+              "other": [
+                "quack",
+                "turtle"
+              ],
+              "ask": "up"
+            },
+            {
+              "clue": "听一听，哪种动物名字中间也有这个短短的声音？",
+              "voice": "听一听，哪种动物名字中间也有这个短短的声音？",
+              "answer": "duck",
+              "other": [
+                "turtle",
+                "swim"
+              ],
+              "ask": "mum"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "up",
+            "under",
+            "mum",
+            "duck",
+            "jump"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "🐢　告诉朋友你想养乌龟。",
+              "voice": "告诉朋友你想养乌龟。",
+              "answer": "i-want-a-turtle",
+              "other": [
+                "i-want-a-dog",
+                "i-can-feed-it"
+              ],
+              "ask": "do-you-want-one"
+            },
+            {
+              "clue": "🐸　试着猜它是不是青蛙。",
+              "voice": "试着猜它是不是青蛙。",
+              "answer": "is-it-a-frog",
+              "other": [
+                "is-it-a-turtle",
+                "is-it-a-duck"
+              ]
+            },
+            {
+              "clue": "🐸　它是青蛙。",
+              "voice": "它是青蛙。",
+              "answer": "no-it-isnt",
+              "other": [
+                "no-i-dont",
+                "yes-it-is"
+              ],
+              "ask": "is-it-a-bird"
+            },
+            {
+              "clue": "🐦　先介绍小鸟，再说本领。",
+              "voice": "先介绍小鸟，再说本领。",
+              "answer": "it-is-a-bird-it-can-fly",
+              "other": [
+                "it-is-a-fish-it-is-yellow",
+                "it-can-swim"
+              ]
+            },
+            {
+              "clue": "🐈　接着模仿叫声。",
+              "voice": "接着模仿叫声。",
+              "answer": "it-goes-meow",
+              "other": [
+                "it-goes-quack",
+                "it-can-jump"
+              ],
+              "ask": "i-have-a-cat"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What pet do you want?",
+      "想养什么宠物？",
+      "I want a dog.",
+      "I want a turtle."
+    ],
+    "first": [
+      "Can a dog run?",
+      "小狗会跑吗？",
+      "Yes, it can.",
+      "A dog can run."
+    ],
+    "second": [
+      "Can a turtle swim?",
+      "乌龟会游泳吗？",
+      "Yes, it can.",
+      "A turtle can swim."
+    ]
+  },
+  "extra": [
+    [
+      "It goes quack, quack.",
+      "它嘎嘎叫。"
+    ],
+    [
+      "Do you have a pet?",
+      "你有宠物吗？"
+    ]
+  ]
+}

@@ -11,7 +11,7 @@
     "build": "node scripts/build.cjs",
     "dev": "node scripts/dev.cjs",
     "start": "node scripts/dev.cjs",
-    "test": "node scripts/build.cjs && node tests/game.cjs && node tests/bailian.cjs && node tests/resources.cjs",
+    "test": "node scripts/build.cjs && node tests/game.cjs && node tests/bailian.cjs && node tests/knowledge.cjs && node tests/resources.cjs",
     "verify:baseline": "node scripts/build.cjs && node tests/baseline.cjs",
     "assets:art": "node scripts/art.cjs",
     "assets:audio": "node scripts/audio.cjs",

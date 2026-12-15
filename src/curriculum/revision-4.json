@@ -1,0 +1,137 @@
+{
+  "id": "revision-4",
+  "place": "复习四 · 野餐会",
+  "title": "复习四 · 野餐会",
+  "words": {
+    "picture": ["picture", "图画", "🖼️"],
+    "duck": ["duck", "鸭子", "🦆"],
+    "water": ["water", "水", "💧"],
+    "cookie": ["cookie", "曲奇饼", "🍪"]
+  },
+  "lines": {
+    "i-see-a-picture-of-a-duck": ["I see a picture of a duck.", "我看见一幅鸭子的画。", "🖼️🦆"],
+    "yes-it-is-it-can-swim": [
+      "Yes, it is. It can swim.",
+      "是的。它会游泳。",
+      {
+        "id": 25,
+        "action": "swimBy"
+      }
+    ],
+    "i-want-water-and-a-cookie-please": [
+      "I want water and a cookie, please.",
+      "请给我水和一块饼干。",
+      [
+        78,
+        40
+      ]
+    ],
+    "what-do-you-see": ["What do you see?", "你看到了什么？", "👀"],
+    "im-hungry": ["I'm hungry.", "我饿了。", "😋"],
+    "is-it-a-duck": ["Is it a duck?", "它是鸭子吗？", 25],
+    "what-do-you-want": ["What do you want?", "你想要什么？", 37],
+    "lets-eat": [
+      "Let's eat!",
+      "我们吃吧！",
+      [
+        78,
+        40
+      ]
+    ]
+  },
+  "stages": [
+    {
+      "id": "festival",
+      "title": "复习四 · 野餐会",
+      "note": "和朋友一起野餐。先说看见了什么，猜一猜谁来做客，再说自己饿了，礼貌点餐。注意听清，问的是看见还是想要。",
+      "words": [
+        "picture",
+        "duck",
+        "water",
+        "cookie"
+      ],
+      "lines": [
+        "i-see-a-picture-of-a-duck",
+        "yes-it-is-it-can-swim",
+        "i-want-water-and-a-cookie-please",
+        "what-do-you-see",
+        "im-hungry",
+        "is-it-a-duck",
+        "what-do-you-want",
+        "lets-eat"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🖼️ 🦆　描述你看到的画。",
+              "voice": "你看到一幅鸭子的画。",
+              "answer": "i-see-a-picture-of-a-duck",
+              "other": [
+                "yes-it-is-it-can-swim",
+                "i-want-water-and-a-cookie-please"
+              ],
+              "ask": "what-do-you-see"
+            },
+            {
+              "clue": "嘎嘎！来的是小鸭。",
+              "voice": "嘎嘎！来的是小鸭。",
+              "answer": "yes-it-is-it-can-swim",
+              "other": [
+                "i-see-a-picture-of-a-duck",
+                "im-hungry"
+              ],
+              "ask": "is-it-a-duck"
+            },
+            {
+              "clue": "当服务员，问客人想要什么。",
+              "voice": "当服务员，问客人想要什么。",
+              "answer": "what-do-you-want",
+              "other": [
+                "what-do-you-see",
+                "is-it-a-duck"
+              ],
+              "ask": "im-hungry"
+            },
+            {
+              "clue": "💧 🍪　礼貌点餐。",
+              "voice": "请点水和饼干。",
+              "answer": "i-want-water-and-a-cookie-please",
+              "other": [
+                "i-see-a-picture-of-a-duck",
+                "im-hungry"
+              ],
+              "ask": "what-do-you-want"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "what-do-you-see",
+            [
+              "what-do-you-see",
+              "i-see-a-picture-of-a-duck"
+            ],
+            "is-it-a-duck",
+            [
+              "is-it-a-duck",
+              "yes-it-is-it-can-swim"
+            ],
+            "im-hungry",
+            "what-do-you-want",
+            [
+              "what-do-you-want",
+              "i-want-water-and-a-cookie-please"
+            ],
+            "lets-eat"
+          ]
+        }
+      ]
+    }
+  ]
+}

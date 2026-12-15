@@ -8,12 +8,12 @@ const read = f => fs.readFileSync(path.join(root, f));
 // Keep the grade-one vocabulary and sentence targets independent from the game definitions.
 // Each requirement must appear in the corresponding unit's two-pass teacher material.
 const syllabus = [
-  ["Good morning.|Here, Mr Leo.|Here, Miss Gao.|Super!|Good!|OK!|Great!", "What's your name?|My name is Sunny.|I'm Sunny.|How are you?|Introduce yourself."],
-  ['bag|book|pencil|pencil-case|ruler|rubber|new|tooth','I have a book.|I have a new bag.|Show me your ruler.|Open your book.|Close your book.|Me too!'],
+  ["Good morning.|Here, Mr Leo.|Here, Miss Gao.|Super!|Good!|OK!|Great!", "What's your name?|My name is Sunny.|I'm Sunny.|How are you?|I'm fine, thank you. And you?"],
+  ['bag|book|pencil|pencil-case|ruler|eraser|new|have','I have a book.|I have a new bag.|Show me your ruler.|Open your book.|Close your book.|Me too!'],
   ['one|two|three|four|five|six|seven|eight|nine|ten|dog|teddy bear|cat|doll','How many cats?|I have six new pencils.'],
   ['purple|blue|green|yellow|orange|red|pink|black',"What colour is it?|It's green.|I like pink.|Are you OK?|I'm OK.|Sorry, Bobby."],
   ['plane|car|puzzle|train|scooter|skip rope|cap|watch',"Do you have a scooter?|Yes, I do.|No, I don't.|Here's my plane.|I have a train.|It's red and green.|It's new.|I like my train."],
-  ['lion|monkey|rabbit|elephant|kangaroo|fish|bird|run|jump|walk|swim|fly|swing',"Andy is a monkey.|I'm a fish. I can swim.|Jump like a kangaroo.|Let me help you.|Thank you."],
+  ['lion|monkey|rabbit|elephant|kangaroo|fish|bird|run|jump|walk|swim|fly|swing',"Andy is a monkey.|A fish can swim.|Jump like a kangaroo.|Let me help you.|Thank you."],
   ['grandpa|grandma|father|mother|sister|brother|baby|short|tall|big|small',"Who's this?|My mother.|Amy's mother.|Andy's bag"],
   ['house|living-room|bedroom|kitchen|washroom|sleep|eat|cook|play|wash|watch TV',"Where's Sammy?|In the bedroom.|Let's play.|This is the kitchen."],
   ['room|bed|desk|chair|door|floor|in|on|under|behind',"What is it?|It's a chair.|It's the bag.|It's on the floor.|It's under the desk.|It's behind the door.|It's in the bag.|Put your book in your bag.|Put your book on your bag.|Put your book under your bag.|Put your book behind your bag."],
@@ -54,7 +54,9 @@ for (const key of art) {
   assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', key);
 }
 assert.equal(new Set(prompts).size, prompts.length);
-for (const line of collectLines()) assert.ok(prompts.includes(line), 'Missing English clip for ' + line);
+const speech=collectLines();
+for (const line of ['Three.', 'Eight.', 'Green.', "He's in the bedroom."]) assert.ok(speech.includes(line), line);
+for (const line of speech) assert.ok(prompts.includes(line), 'Missing speech clip for ' + line);
 for (const [i, line] of prompts.entries()) {
   const data = read('assets/audio/' + i + '.mp3');
   assert.ok(data.length > 256 && (data.toString('ascii', 0, 3) === 'ID3' || (data[0] === 255 && (data[1] & 224) === 224)), line);

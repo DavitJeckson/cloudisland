@@ -1,0 +1,422 @@
+{
+  "id": "2-1",
+  "place": "我的家人",
+  "title": "I love my family",
+  "words": {
+    "father": ["father", "爸爸", "👨"],
+    "mother": ["mother", "妈妈", "👩"],
+    "brother": ["brother", "兄弟", "👦"],
+    "sister": ["sister", "姐妹", "👧"],
+    "baby": ["baby", "宝宝", "👶"],
+    "grandpa": ["grandpa", "爷爷或外公", "👴"],
+    "grandma": ["grandma", "奶奶或外婆", "👵"],
+    "amys-mother": ["Amy's mother", "艾米的妈妈", "👩"],
+    "andys-bag": ["Andy's bag", "安迪的书包", "🎒"],
+    "this": ["this", "这，近处", "👇"],
+    "that": ["that", "那，远处", "👉"],
+    "he": ["he", "他", "👦"],
+    "she": ["she", "她", "👧"],
+    "short": ["short", "矮的", "↧"],
+    "tall": ["tall", "高的", "↥"],
+    "big": ["big", "大的", "🐘"],
+    "small": ["small", "小的", "🐭"],
+    "finger": ["finger", "手指", "☝️"],
+    "here": ["here", "这里", "👇"],
+    "family": ["family", "家庭", "🏠"],
+    "for": ["for", "给", "🎁"],
+    "me": ["me", "我，给我", "🙋"],
+    "unfair": ["unfair", "不公平", "⚖️"],
+    "sorry": ["sorry", "对不起", "🙏"]
+  },
+  "lines": {
+    "whos-this": ["Who's this?", "这是谁？", 67],
+    "my-mother": ["My mother.", "我妈妈。", 67],
+    "my-father": ["My father.", "我爸爸。", 66],
+    "my-baby-sister": ["My baby sister.", "我的小妹妹。", 70],
+    "he-is-my-brother": ["He is my brother.", "他是我哥哥。", 68],
+    "she-is-my-sister": ["She is my sister.", "她是我妹妹。", 69],
+    "my-grandpa": ["My grandpa.", "我的爷爷。", 64],
+    "whos-that": [
+      "Who's that?",
+      "那是谁？",
+      {
+        "id": 67,
+        "action": "little"
+      }
+    ],
+    "amys-mother": ["Amy's mother.", "艾米的妈妈。", 67],
+    "its-andys-bag": ["It's Andy's bag.", "那是安迪的书包。", 0],
+    "mother-short-father-tall": [
+      "Mother short, father tall.",
+      "妈妈矮，爸爸高。",
+      [
+        67,
+        66
+      ]
+    ],
+    "brother-big-sister-small": [
+      "Brother big, sister small.",
+      "哥哥大，妹妹小。",
+      [
+        68,
+        69
+      ]
+    ],
+    "short-or-tall-big-or-small": [
+      "Short or tall, big or small,",
+      "不管高矮，不管大小，",
+      [
+        66,
+        69
+      ]
+    ],
+    "i-love-them-all": [
+      "I love them all.",
+      "我都爱他们。",
+      [
+        66,
+        67,
+        68,
+        69
+      ]
+    ],
+    "where-are-you": ["Where are you?", "你在哪里？", "🙈"],
+    "here-i-am": ["Here I am.", "我在这里。", "☝️"],
+    "how-do-you-do": ["How do you do?", "初次见面，你好！", "🤝"],
+    "its-unfair": [
+      "It's unfair.",
+      "这不公平。",
+      [
+        40,
+        40,
+        40
+      ]
+    ],
+    "sorry": ["Sorry!", "对不起！", "🙏"],
+    "one-for-grandma-one-for-me": [
+      "One for grandma, one for me.",
+      "一个给奶奶，一个给我。",
+      [
+        65,
+        40,
+        40
+      ]
+    ],
+    "one-for-grandpa-one-for-grandma": [
+      "One for grandpa, one for grandma.",
+      "一个给爷爷，一个给奶奶。",
+      [
+        64,
+        40,
+        65
+      ]
+    ],
+    "you-are-a-good-girl": ["You are a good girl.", "你是个好女孩。", 69],
+    "you-are-a-good-boy": ["You are a good boy.", "你是个好男孩。", 68],
+    "i-love-my-family": ["I love my family.", "我爱我家。", "💗"]
+  },
+  "stages": [
+    {
+      "id": "family",
+      "title": "谁在相册里",
+      "note": "看看全家福。问这是谁，回答时说我的，再接上家人的称呼。",
+      "words": [
+        "father",
+        "mother",
+        "brother",
+        "sister",
+        "baby"
+      ],
+      "lines": [
+        "whos-this",
+        "my-mother",
+        "my-father",
+        "my-baby-sister",
+        "he-is-my-brother",
+        "she-is-my-sister"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "build",
+          "line": "my-baby-sister"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "whos-this",
+            [
+              "whos-this",
+              "my-mother"
+            ],
+            [
+              "whos-this",
+              "my-father"
+            ],
+            [
+              "whos-this",
+              "my-baby-sister"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "title": "近处和远处",
+      "note": "指着身边的人问这是谁，指向远处问那是谁。听艾米的妈妈、安迪的书包，名字后面有一个轻轻的声音。",
+      "words": [
+        "grandpa",
+        "grandma",
+        "amys-mother",
+        "andys-bag"
+      ],
+      "lines": [
+        "whos-this",
+        "my-grandpa",
+        "whos-that",
+        "amys-mother",
+        "its-andys-bag"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "read",
+          "words": [
+            "this",
+            "that",
+            "he",
+            "she"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "whos-this",
+            [
+              "whos-this",
+              "my-grandpa"
+            ],
+            "whos-that",
+            [
+              "whos-that",
+              "amys-mother"
+            ],
+            "its-andys-bag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finger",
+      "title": "手指一家人",
+      "note": "藏起一根手指，问它在哪里。再伸出来打招呼，一边比高矮、大小，一边拍手唱。",
+      "words": [
+        "short",
+        "tall",
+        "big",
+        "small"
+      ],
+      "lines": [
+        "mother-short-father-tall",
+        "brother-big-sister-small",
+        "short-or-tall-big-or-small",
+        "i-love-them-all",
+        "where-are-you",
+        "here-i-am",
+        "how-do-you-do"
+      ],
+      "games": [
+        {
+          "type": "trail",
+          "ask": "short-or-tall-big-or-small",
+          "order": [
+            "short",
+            "tall",
+            "big",
+            "small"
+          ]
+        },
+        {
+          "type": "read",
+          "words": [
+            "finger",
+            "here",
+            "family",
+            "baby"
+          ]
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "where-are-you",
+            "here-i-am",
+            "how-do-you-do",
+            "mother-short-father-tall",
+            "brother-big-sister-small",
+            "i-love-them-all"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "where-are-you",
+            [
+              "where-are-you",
+              "here-i-am"
+            ],
+            "how-do-you-do",
+            "i-love-them-all"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "title": "分享点心",
+      "note": "分点心时，先说一个，再说给谁。发现分得不公平时可以说出来。听听小太阳重新分好后，奶奶怎么夸他。",
+      "words": [
+        "for",
+        "me",
+        "unfair",
+        "sorry"
+      ],
+      "lines": [
+        "its-unfair",
+        "sorry",
+        "one-for-grandma-one-for-me",
+        "one-for-grandpa-one-for-grandma",
+        "you-are-a-good-girl",
+        "you-are-a-good-boy",
+        "i-love-my-family"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "只有一个人拿了全部点心。",
+              "voice": "只有一个人拿了全部点心。",
+              "answer": "its-unfair",
+              "other": [
+                "one-for-grandma-one-for-me",
+                "one-for-grandpa-one-for-grandma"
+              ]
+            },
+            {
+              "clue": "现在奶奶和你各一个。",
+              "voice": "现在奶奶和你各一个。",
+              "answer": "one-for-grandma-one-for-me",
+              "other": [
+                "one-for-grandpa-one-for-grandma",
+                "i-love-my-family"
+              ]
+            },
+            {
+              "clue": "夸一夸分享点心的男孩。",
+              "voice": "夸一夸分享点心的男孩。",
+              "answer": "you-are-a-good-boy",
+              "other": [
+                "you-are-a-good-girl",
+                "its-unfair"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "its-unfair",
+              "sorry"
+            ],
+            "one-for-grandma-one-for-me",
+            "one-for-grandpa-one-for-grandma",
+            "i-love-my-family"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "向朋友打听远处的那个人。",
+              "voice": "向朋友打听远处的那个人。",
+              "answer": "whos-that",
+              "other": [
+                "whos-this",
+                "where-are-you"
+              ]
+            },
+            {
+              "clue": "照片里是自己的小妹妹。",
+              "voice": "照片里是自己的小妹妹。",
+              "answer": "my-baby-sister",
+              "other": [
+                "my-mother",
+                "amys-mother"
+              ],
+              "ask": "whos-this"
+            },
+            {
+              "clue": "这位是艾米的妈妈。",
+              "voice": "这位是艾米的妈妈。",
+              "answer": "amys-mother",
+              "other": [
+                "my-mother",
+                "its-andys-bag"
+              ],
+              "ask": "whos-that"
+            },
+            {
+              "clue": "分给爷爷和奶奶各一个。",
+              "voice": "分给爷爷和奶奶各一个。",
+              "answer": "one-for-grandpa-one-for-grandma",
+              "other": [
+                "one-for-grandma-one-for-me",
+                "its-unfair"
+              ]
+            },
+            {
+              "clue": "用一句话告诉家人你爱这个家。",
+              "voice": "用一句话告诉家人你爱这个家。",
+              "answer": "i-love-my-family",
+              "other": [
+                "here-i-am",
+                "how-do-you-do"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "Who's this?",
+      "这是谁？",
+      "My mother.",
+      "My grandpa."
+    ],
+    "first": [
+      "Is your mother tall?",
+      "妈妈高吗？",
+      "Yes, she is.",
+      "No, she isn't."
+    ],
+    "second": [
+      "Is your grandpa tall?",
+      "爷爷高吗？",
+      "Yes, he is.",
+      "No, he isn't."
+    ]
+  },
+  "extra": []
+}

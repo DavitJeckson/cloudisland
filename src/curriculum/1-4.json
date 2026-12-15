@@ -1,0 +1,419 @@
+{
+  "id": "1-4",
+  "place": "彩虹气球",
+  "title": "I like green",
+  "words": {
+    "purple": ["purple", "紫色", "🟣"],
+    "blue": ["blue", "蓝色", "🔵"],
+    "green": ["green", "绿色", "🟢"],
+    "yellow": ["yellow", "黄色", "🟡"],
+    "orange": ["orange", "橙色", "🟠"],
+    "red": ["red", "红色", "🔴"],
+    "pink": ["pink", "粉色", "💗"],
+    "black": ["black", "黑色", "⚫"],
+    "like": ["like", "喜欢", "❤️"],
+    "too": ["too", "也", "🙋"],
+    "and": ["and", "和", "➕"],
+    "one": ["one", "一", "1"],
+    "rainbow": ["rainbow", "彩虹", "🌈"],
+    "a-yellow-cat": ["a yellow cat", "黄色的猫", "🟡🐱"],
+    "a-red-dog": ["a red dog", "红色的狗", "🔴🐶"],
+    "a-blue-eraser": ["a blue eraser", "蓝色的橡皮", "🔵🧽"],
+    "a-green-book": ["a green book", "绿色的书", "🟢📗"],
+    "up": ["up", "向上", "⬆️"],
+    "down": ["down", "向下", "⬇️"],
+    "stand-up": ["stand up", "站起来", "🧍"],
+    "sit-down": ["sit down", "坐下", "椅"],
+    "the": ["the", "说过的那个", "👉"],
+    "i": ["I", "我", "🙋"],
+    "new": ["new", "新的", "✨"],
+    "my": ["my", "我的", "🎒"],
+    "is": ["is", "是", "🟰"],
+    "balloon": ["balloon", "气球", "🎈"],
+    "help": ["help", "帮忙", "🆘"],
+    "sorry": ["sorry", "对不起", "🙏"]
+  },
+  "lines": {
+    "what-colour-is-it": ["What colour is it?", "它是什么颜色？", "🎨"],
+    "its-green": ["It's green.", "它是绿色的。", "🟢"],
+    "purple-blue-green-and-yellow": ["Purple, blue, green and yellow.", "紫、蓝、绿和黄。", "🟣🔵🟢🟡"],
+    "i-like-pink": ["I like pink.", "我喜欢粉色。", "💗"],
+    "i-like-black-its-cool": ["I like black. It's cool.", "我喜欢黑色。它很酷。", "⚫"],
+    "i-like-orange": ["I like orange.", "我喜欢橙色。", "🟠"],
+    "show-me-something-new": ["Show me something new.", "给我看看新的东西。", "✨"],
+    "i-have-a-new-pencil-it-is-yellow": ["I have a new pencil. It is yellow.", "我有一支新铅笔。它是黄色的。", "🟡✏️"],
+    "i-have-a-new-pencil-too": [
+      "I have a new pencil too.",
+      "我也有一支新铅笔。",
+      [
+        2,
+        2
+      ]
+    ],
+    "it-is-red": ["It is red.", "它是红色的。", "🔴✏️"],
+    "it-is-blue": ["It is blue.", "它是蓝色的。", "🔵✏️"],
+    "i-like-green": ["I like green.", "我喜欢绿色。", "💚"],
+    "show-me-something-yellow": ["Show me something yellow.", "给我看看黄色的东西。", "🟡"],
+    "rainbow-smiling-overhead": ["Rainbow smiling overhead.", "彩虹在头顶微笑。", "🌈"],
+    "rainbow-red-rainbow-orange": ["Rainbow red, rainbow orange.", "彩虹红，彩虹橙。", "🔴🟠"],
+    "rainbow-yellow-and-green-too": ["Rainbow yellow and green too.", "还有黄色和绿色。", "🟡🟢"],
+    "rainbow-blue-purple-and-pink-too": ["Rainbow blue, purple and pink too.", "还有蓝色、紫色和粉色。", "🔵🟣💗"],
+    "a-purple-rainbow": ["A purple rainbow.", "一道紫色的彩虹。", "🟣🌈"],
+    "a-blue-rainbow": ["A blue rainbow.", "一道蓝色的彩虹。", "🔵🌈"],
+    "a-smiling-rainbow": ["A smiling rainbow.", "一道微笑的彩虹。", "🌈"],
+    "up-up-stand-up": ["Up, up. Stand up.", "上，上，起立。", "🧍⬆️"],
+    "down-down-sit-down": ["Down, down. Sit down.", "下，下，坐下。", "椅子⬇️"],
+    "book-up": [
+      "Book up.",
+      "把书举高。",
+      {
+        "id": 1,
+        "action": "liftUp"
+      }
+    ],
+    "pencil-down": [
+      "Pencil down.",
+      "把铅笔放低。",
+      {
+        "id": 2,
+        "action": "setDown"
+      }
+    ],
+    "ruler-up": [
+      "Ruler up.",
+      "把尺子举高。",
+      {
+        "id": 4,
+        "action": "liftUp"
+      }
+    ],
+    "eraser-down": [
+      "Eraser down.",
+      "把橡皮放低。",
+      {
+        "id": 5,
+        "action": "setDown"
+      }
+    ],
+    "help": ["Help!", "帮帮忙！", "🆘"],
+    "are-you-ok": ["Are you OK?", "你还好吗？", 21],
+    "im-ok": ["I'm OK.", "我没事。", "👌"],
+    "sorry-bobby": ["Sorry, Bobby.", "对不起，博比。", 21]
+  },
+  "stages": [
+    {
+      "id": "colours",
+      "title": "颜色变变变",
+      "note": "听颜色，按顺序找到四只气球。问伙伴是什么颜色，听完再说出答案。",
+      "words": [
+        "purple",
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "lines": ["what-colour-is-it", "its-green", "purple-blue-green-and-yellow"],
+      "games": [
+        {
+          "type": "trail",
+          "ask": "purple-blue-green-and-yellow",
+          "order": [
+            "purple",
+            "blue",
+            "green",
+            "yellow"
+          ]
+        },
+        {
+          "type": "build",
+          "line": "what-colour-is-it"
+        },
+        {
+          "type": "speak",
+          "line": "its-green",
+          "ask": "what-colour-is-it",
+          "alts": [
+            "Green."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "title": "新铅笔的颜色",
+      "note": "说它是什么颜色和说喜欢什么颜色，开头不一样。你也有新铅笔，就加上“也”。",
+      "words": [
+        "orange",
+        "red",
+        "pink",
+        "black"
+      ],
+      "lines": [
+        "i-like-pink",
+        "i-like-black-its-cool",
+        "i-like-orange",
+        "show-me-something-new",
+        "i-have-a-new-pencil-it-is-yellow",
+        "i-have-a-new-pencil-too",
+        "it-is-red",
+        "it-is-blue",
+        "i-like-green",
+        "show-me-something-yellow"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "read",
+          "words": [
+            "like",
+            "too",
+            "and",
+            "black",
+            "one"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "show-me-something-new",
+              "i-have-a-new-pencil-it-is-yellow"
+            ],
+            "i-have-a-new-pencil-too",
+            "it-is-red",
+            "i-like-green"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rainbow",
+      "title": "彩虹拍手歌",
+      "note": "跟着彩虹拍手唱。听到颜色和物品，先找颜色，再找它说的那件东西。",
+      "words": [
+        "rainbow",
+        "a-yellow-cat",
+        "a-red-dog",
+        "a-blue-eraser",
+        "a-green-book"
+      ],
+      "lines": [
+        "rainbow-smiling-overhead",
+        "rainbow-red-rainbow-orange",
+        "rainbow-yellow-and-green-too",
+        "rainbow-blue-purple-and-pink-too",
+        "a-purple-rainbow",
+        "a-blue-rainbow",
+        "a-smiling-rainbow",
+        "show-me-something-yellow",
+        "i-have-a-new-pencil-it-is-yellow"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🔵 🌈",
+              "voice": "找一找，蓝色的彩虹。",
+              "answer": "a-blue-rainbow",
+              "other": [
+                "a-smiling-rainbow",
+                "a-purple-rainbow"
+              ]
+            },
+            {
+              "clue": "🟡 🟢",
+              "voice": "找一找，黄色和绿色。",
+              "answer": "rainbow-yellow-and-green-too",
+              "other": [
+                "rainbow-red-rainbow-orange",
+                "rainbow-blue-purple-and-pink-too"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "rainbow-smiling-overhead",
+            "rainbow-red-rainbow-orange",
+            "rainbow-yellow-and-green-too",
+            "rainbow-blue-purple-and-pink-too"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "rainbow-smiling-overhead",
+            "show-me-something-yellow",
+            [
+              "show-me-something-yellow",
+              "i-have-a-new-pencil-it-is-yellow"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "title": "气球救援队",
+      "note": "听口令举高、放下。博比捡气球时摔倒了，赶快问他有没有事。碰到了别人，记得道歉。",
+      "words": [
+        "up",
+        "down",
+        "stand-up",
+        "sit-down"
+      ],
+      "lines": [
+        "up-up-stand-up",
+        "down-down-sit-down",
+        "book-up",
+        "pencil-down",
+        "ruler-up",
+        "eraser-down",
+        "help",
+        "are-you-ok",
+        "im-ok",
+        "sorry-bobby"
+      ],
+      "games": [
+        {
+          "type": "hunt",
+          "words": ["balloon", "help", "sorry"]
+        },
+        {
+          "type": "match"
+        },
+        {
+          "type": "read",
+          "words": [
+            "the",
+            "i",
+            "new",
+            "my",
+            "is"
+          ]
+        },
+        {
+          "type": "reply",
+          "clue": "朋友来关心你，告诉他你没事。",
+          "ask": "are-you-ok",
+          "line": "im-ok",
+          "wrong": [
+            "its-green",
+            "i-like-pink"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "book-up",
+            "pencil-down",
+            "ruler-up",
+            "eraser-down",
+            [
+              "help",
+              "are-you-ok"
+            ],
+            [
+              "are-you-ok",
+              "im-ok"
+            ],
+            "sorry-bobby"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "🟠　说你喜欢这种颜色。",
+              "voice": "橙色，说你喜欢这种颜色。",
+              "answer": "i-like-orange",
+              "other": [
+                "i-like-green",
+                "i-like-pink"
+              ]
+            },
+            {
+              "clue": "🟢　先说颜色。",
+              "voice": "绿色，先说颜色。",
+              "answer": "its-green",
+              "other": [
+                "i-like-green",
+                "it-is-red"
+              ],
+              "ask": "what-colour-is-it"
+            },
+            {
+              "clue": "请同桌找一件黄色的东西。",
+              "voice": "请同桌找一件黄色的东西。",
+              "answer": "show-me-something-yellow",
+              "other": [
+                "show-me-something-new",
+                "what-colour-is-it"
+              ]
+            },
+            {
+              "clue": "同桌放低了铅笔，听到的是什么？",
+              "voice": "同桌放低了铅笔，听到的是什么？",
+              "answer": "pencil-down",
+              "other": [
+                "eraser-down",
+                "book-up"
+              ]
+            },
+            {
+              "clue": "同桌摔倒了，先关心他。",
+              "voice": "同桌摔倒了，先关心他。",
+              "answer": "are-you-ok",
+              "other": [
+                "im-ok",
+                "sorry-bobby"
+              ],
+              "ask": "help"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What colour do you like?",
+      "你喜欢什么颜色？",
+      "I like green.",
+      "I like pink."
+    ],
+    "first": [
+      "A green book or a green balloon?",
+      "绿色的书还是绿色的气球？",
+      "A green book.",
+      "A green balloon."
+    ],
+    "second": [
+      "A pink pencil or a pink bag?",
+      "粉色的铅笔还是粉色的包？",
+      "A pink pencil.",
+      "A pink bag."
+    ]
+  },
+  "extra": [
+    [
+      "Red up! Red down!",
+      "红色举高！红色放下！"
+    ],
+    [
+      "My balloon is black.",
+      "我的气球是黑色的。"
+    ],
+    [
+      "I like the black one.",
+      "我喜欢那个黑色的。"
+    ]
+  ]
+}

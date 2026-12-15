@@ -16,6 +16,15 @@ def click(page, action):
     page.locator(f'[data-a="{action}"]').first.click()
 
 
+def toggle_map_sound(page):
+    assert not page.locator(".tophud [data-a=sound]").count()
+    before = page.evaluate("data.sound")
+    click(page, "setup")
+    page.locator('input[name="sound"]').click()
+    click(page, "save")
+    assert page.evaluate("data.sound") != before
+
+
 def mobile_screen(browser):
     for width, height in [(320, 640), (390, 844)]:
         page = browser.new_page(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True)
@@ -32,9 +41,18 @@ def mobile_screen(browser):
         }""")
         click(page, "setup")
         click(page, "tab:0")
+        assert not page.locator("#aliSecret").is_visible()
+        assert page.locator("#parentGate").is_visible()
+        page.locator("#gateAnswer").fill(str(page.evaluate("parentProduct")))
+        click(page, "unlock")
         assert page.locator("#aliSecret").is_visible()
-        click(page, "fullscreen")
+        assert page.evaluate("document.querySelector('.savebar').getBoundingClientRect().bottom <= innerHeight")
+        assert page.evaluate("['setup','mapScreen','sample'].every(k=>{const r=document.querySelector('[data-a='+k+']').getBoundingClientRect();return r.width>=44&&r.height>=44})")
+        click(page, "close")
+        click(page, "mapScreen")
         page.wait_for_selector("html.turn", state="attached", timeout=4000)
+        assert page.locator(".mapScreen").get_attribute("aria-label") == "退出全屏"
+        click(page, "setup")
         assert page.locator("[data-a=fullscreen]").inner_text().strip() == "退出全屏"
         click(page, "close")
         click(page, "begin")
@@ -43,6 +61,7 @@ def mobile_screen(browser):
         click(page, "setup")
         click(page, "fullscreen")
         page.wait_for_function("!screenActive() && !document.documentElement.classList.contains('turn')")
+        assert page.locator(".mapScreen").get_attribute("aria-label") == "全屏"
         page.close()
     print("PASS portrait toolbar, settings and fullscreen round trip", flush=True)
 
@@ -172,9 +191,9 @@ def map_music(page):
     assert page.evaluate("pop.open && radio.paused")
     click(page, "close")
     assert page.evaluate("!radio.paused")
-    click(page, "sound")
+    toggle_map_sound(page)
     assert page.evaluate("radio.paused")
-    click(page, "sound")
+    toggle_map_sound(page)
     assert page.evaluate("!radio.paused")
     print("PASS autoplay, four offline songs, loop and speech priority", flush=True)
 
@@ -187,12 +206,12 @@ def restricted_playback(browser):
     assert page.evaluate("radio && radio.paused && !document.querySelector('.musicBox')")
     page.mouse.click(12, 350)
     page.wait_for_function("!radio.paused && radio.currentTime > 0")
-    click(page, "sound")
+    toggle_map_sound(page)
     page.reload()
     page.wait_for_selector("#atlas")
     page.keyboard.press("ArrowRight")
     assert page.evaluate("!data.sound && !radio")
-    click(page, "sound")
+    toggle_map_sound(page)
     page.wait_for_function("radio && !radio.paused && radio.currentTime > 0")
     page.close()
     print("PASS blocked autoplay retry and persisted mute", flush=True)
@@ -240,11 +259,11 @@ def map_and_review(page, already_taught):
         rect = page.locator(".spot .label").nth(i).bounding_box()
         page.mouse.click(rect["x"] + rect["width"] / 2, rect["y"] - rect["height"])
         assert page.evaluate("sel") == i
-    click(page, "sound")
+    toggle_map_sound(page)
     click(page, "begin")
     if already_taught:
         # The earlier full playback unlocked this exercise. It should resume here.
-        assert page.evaluate("!lecture && scene === 'school' && yearProgress().taught === 1")
+        assert page.evaluate("!lecture && scene === 'school' && yearProgress().seen === 1")
         click(page, "review")
     assert page.evaluate("!islandFrame && !clockTimer && lecture.phase === 0")
     click(page, "teachMove")
@@ -263,6 +282,8 @@ def map_and_review(page, already_taught):
         click(page, f"left:{i}")
         click(page, f"right:{i}")
     click(page, "schoolNext")
+    click(page, "previewAnswer:0")
+    assert page.evaluate("!correct && yearProgress().pos === 1")
     click(page, "pick:" + str(page.evaluate("board.options.indexOf(board.model)")))
     click(page, "schoolNext")
     click(page, "self")
@@ -276,6 +297,132 @@ def map_and_review(page, already_taught):
     assert page.evaluate("sel === 11 && data.year['1-1'].pos === 3")
 
 
+def unit_challenge(page):
+    # A returning pupil starts in the new material. Check a long example,
+    # complete a spoken exchange without a microphone, then retry a mixed question.
+    click(page, "album")
+    page.locator(".lessonNotes summary").last.click()
+    page.locator(".lessonNotes[open] .scriptRow").last.click()
+    click(page, "close")
+    page.evaluate("""() => {
+        data.auto=data.sound=false;
+        const r=yearProgress();
+        Object.assign(r, {stars:2});
+        beginSchool(3);
+    }""")
+    assert page.evaluate("lecture.p === 3 && yearProgress().stars === 2")
+    click(page, "teachExit")
+    page.evaluate("""() => {
+        const u=unitAt();
+        const counts=u.parts.map(p=>p.games.length);
+        counts[3]-=2;
+        Object.assign(yearProgress(), {pos:u.steps.length-2,counts,seen:15});
+        beginSchool();
+    }""")
+    while page.evaluate("!correct"):
+        click(page, "self")
+    click(page, "schoolNext")
+    assert page.evaluate("board.game.check && board.turn === 0")
+    click(page, "pick:" + str(page.evaluate("board.options.findIndex(x=>x!==board.model)")))
+    click(page, "review")
+    assert page.evaluate("lecture.part === board.reviewPart")
+    click(page, "teachExit")
+    assert page.evaluate("board.rounds.length === board.total+1")
+    for _ in range(page.evaluate("board.rounds.length")):
+        assert page.evaluate("$('.schoolCard').scrollHeight <= $('.schoolCard').offsetHeight + 2")
+        click(page, "pick:" + str(page.evaluate("board.options.indexOf(board.model)")))
+    assert page.evaluate("correct && yearProgress().pos===unitAt().steps.length")
+    assert "已重练" in page.locator(".schoolWon").inner_text()
+    click(page, "schoolNext")
+    assert page.evaluate("scene==='schoolResult'")
+
+
+def feedback_and_audio(browser):
+    """Listen before choosing, jump sections and stop a simulated recorder."""
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.context.set_offline(True)
+    page.goto(GAME)
+    page.wait_for_selector("[data-a=begin]")
+    page.set_default_timeout(6000)
+    page.evaluate("""() => {
+        data.rate=.7;
+        data.auto=false;
+    }""")
+    click(page, "album:0")
+    click(page, "schoolStudy:0:1")
+    click(page, "phase:2")
+    click(page, "teachMove")
+    click(page, "teachExit")
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    click(page, "begin")
+    assert page.evaluate("lecture.p===1 && lecture.phase===2 && lecture.index===1")
+    click(page, "teachSkip")
+    assert page.evaluate("board.game.type==='read'")
+    click(page, "showClue")
+    assert page.evaluate("audioObj.playbackRate < .7")
+    page.evaluate("while(!correct)act('pick:'+board.options.indexOf(board.model))")
+    click(page, "schoolNext")
+    click(page, "hearScene")
+    assert page.evaluate("audioObj.getAttribute('src')===speechFiles[board.voice]")
+    click(page, "previewAnswer:1")
+    assert page.evaluate("audioObj.getAttribute('src')===speechFiles[board.options[1]] && !correct && !board.turn")
+    click(page, "map")
+    page.evaluate("""() => {
+        data.auto=true;
+        for(const type of ['hunt','mole','trail','read']){
+            const u=schoolUnits.find(u=>u.steps.some(s=>s.game.type===type));
+            data.unit=schoolUnits.indexOf(u);
+            const {p,g}=u.steps.find(s=>s.game.type===type);
+            run={p,g}; yearProgress().seen=15; schoolView();
+            if(!$('#activity').textContent.includes('听听看'))throw Error(type);
+            act('sound');
+            if($('#activity').textContent.includes('听听看'))throw Error('muted '+type);
+            act('sound');
+        }
+        data.unit=0; data.auto=false; micAllowed=true;run={p:0,g:2};schoolView();
+        window.MediaRecorder=class{
+            start(){this.state='recording'}
+            stop(){this.state='inactive';this.onstop()}
+        };
+        Object.defineProperty(navigator,'mediaDevices',{value:{
+            getUserMedia:async()=>({getTracks:()=>[{stop(){window.mockStopped=true}}]})
+        }});
+    }""")
+    click(page, "record")
+    page.wait_for_function("recording")
+    assert page.evaluate("""['self','schoolSlow','schoolModel'].every(k=>
+        document.querySelector('[data-a='+k+']').disabled) && $('#heard').textContent.includes('说完了')""")
+    click(page, "record")
+    assert page.evaluate("!recording && !decoding && window.mockStopped && !$('.self').disabled")
+    page.evaluate("handleVoice(['wrong']);handleVoice(['wrong'])")
+    assert page.locator(".encourage").is_visible()
+    click(page, "self")
+    click(page, "map")
+    click(page, "setup")
+    click(page, "save")
+    assert page.evaluate("micAllowed")
+    click(page, "festivals")
+    click(page, "revision:1")
+    click(page, "teachSkip")
+    assert page.evaluate("revision===1 && unitAt().id==='revision-2'")
+    click(page, "map")
+    page.evaluate("data.unit=0;run={p:2,g:2};schoolView()")
+    click(page, "sing")
+    page.wait_for_selector(".lyrics .lit")
+    click(page, "clap")
+    assert page.evaluate("board.claps===1 && !!songTimer")
+    click(page, "review")
+    assert page.evaluate("!songTimer")
+    click(page, "teachExit")
+    click(page, "map")
+    assert not errors, errors
+    page.close()
+    print("PASS bookmarks, scene and choice audio, mute, simulated mic, song cleanup and revision", flush=True)
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True,
@@ -285,6 +432,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="chrome", headless=True,
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
+        feedback_and_audio(browser)
         tower_time(browser)
         local_preview(browser)
         for w, h in [(1366, 768), (1920, 1080)]:
@@ -298,6 +446,7 @@ if __name__ == "__main__":
                 map_music(tab)
                 playback(tab)
             map_and_review(tab, already_taught=w == 1366)
+            unit_challenge(tab)
             assert not errors, errors
             tab.close()
             print(f"PASS offline classroom at {w}x{h}", flush=True)

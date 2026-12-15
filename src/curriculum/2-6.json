@@ -1,0 +1,439 @@
+{
+  "id": "2-6",
+  "place": "点心餐厅",
+  "title": "I want ice-cream!",
+  "words": {
+    "grape": ["grape", "葡萄", "🍇"],
+    "banana": ["banana", "香蕉", "🍌"],
+    "apple": ["apple", "苹果", "🍎"],
+    "orange": ["orange", "橙子", "🍊"],
+    "cake": ["cake", "蛋糕", "🍰"],
+    "hungry": ["hungry", "饿的", "😋"],
+    "juice": ["juice", "果汁", "🧃"],
+    "tea": ["tea", "茶", "🍵"],
+    "milk": ["milk", "牛奶", "🥛"],
+    "orange-juice": ["orange juice", "橙汁", "🧃"],
+    "water": ["water", "水", "💧"],
+    "cookie": ["cookie", "曲奇饼", "🍪"],
+    "noodles": ["noodles", "面条", "🍜"],
+    "hamburger": ["hamburger", "汉堡包", "🍔"],
+    "ice-cream": ["ice-cream", "冰淇淋", "🍦"],
+    "chicken": ["chicken", "鸡肉", "🍗"],
+    "french-fries": ["French fries", "薯条", "🍟"],
+    "please": ["please", "请", "🙏"],
+    "what": ["what", "什么", "❓"],
+    "want": ["want", "想要", "💭"]
+  },
+  "lines": {
+    "a-little-caterpillar-is-hungry": ["A little caterpillar is hungry.", "一只小毛毛虫饿了。", 30],
+    "a-grape-a-banana-an-apple-an-orange-and-a-cake": [
+      "A grape, a banana, an apple, an orange and a cake.",
+      "一颗葡萄、一根香蕉、一个苹果、一个橙子和一个蛋糕。",
+      [
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    ],
+    "he-falls-asleep": ["He falls asleep.", "它睡着了。", 30],
+    "he-becomes-a-butterfly": ["He becomes a butterfly!", "它变成了蝴蝶！", 31],
+    "im-hungry": ["I'm hungry.", "我饿了。", "😋"],
+    "i-want-the-apple-and-the-banana": [
+      "I want the apple and the banana.",
+      "我想要这个苹果和这根香蕉。",
+      [
+        34,
+        33
+      ]
+    ],
+    "what-do-you-want": ["What do you want?", "你想要什么？", 37],
+    "i-want-orange-juice": ["I want orange juice.", "我想要橙汁。", 37],
+    "milk-and-a-cookie-please": [
+      "Milk and a cookie, please.",
+      "请给我牛奶和一块曲奇饼。",
+      [
+        38,
+        40
+      ]
+    ],
+    "water-please": ["Water, please.", "请给我水。", 78],
+    "i-want-the-orange-juice": ["I want the orange juice.", "我想要这杯橙汁。", 37],
+    "i-want-the-cake-and-the-milk": [
+      "I want the cake and the milk.",
+      "我想要这块蛋糕和这杯牛奶。",
+      [
+        36,
+        38
+      ]
+    ],
+    "i-want-a-hamburger": ["I want a hamburger.", "我想要一个汉堡包。", 41],
+    "i-want-an-ice-cream": ["I want an ice-cream.", "我想要一个冰淇淋。", 42],
+    "milk-a-hamburger-and-an-ice-cream-please": [
+      "Milk, a hamburger and an ice-cream, please.",
+      "请给我牛奶、一个汉堡和一个冰淇淋。",
+      [
+        38,
+        41,
+        42
+      ]
+    ],
+    "i-want-the-ice-cream": ["I want the ice cream.", "我想要这个冰淇淋。", 42],
+    "i-want-juice-please": ["I want juice, please.", "请给我果汁。", 37],
+    "a-hamburger-please": ["A hamburger, please.", "请给我一个汉堡包。", 41],
+    "i-want-chicken-please": ["I want chicken, please.", "请给我鸡肉。", 76],
+    "french-fries-please": ["French fries, please.", "请给我薯条。", 77],
+    "i-want-chicken-and-french-fries-please": [
+      "I want chicken and French fries, please.",
+      "请给我鸡肉和薯条。",
+      [
+        76,
+        77
+      ]
+    ],
+    "lets-eat-lets-have-fun": [
+      "Let's eat. Let's have fun!",
+      "我们吃吧。开心玩吧！",
+      [
+        41,
+        76,
+        77
+      ]
+    ]
+  },
+  "stages": [
+    {
+      "id": "hungry",
+      "title": "毛毛虫的午餐",
+      "note": "毛毛虫从水果吃到蛋糕。听清顺序，帮它找到午餐。睡一觉，它会变成蝴蝶！",
+      "words": [
+        "grape",
+        "banana",
+        "apple",
+        "orange",
+        "cake"
+      ],
+      "lines": [
+        "a-little-caterpillar-is-hungry",
+        "a-grape-a-banana-an-apple-an-orange-and-a-cake",
+        "he-falls-asleep",
+        "he-becomes-a-butterfly",
+        "im-hungry",
+        "i-want-the-apple-and-the-banana"
+      ],
+      "games": [
+        {
+          "type": "trail",
+          "ask": "a-grape-a-banana-an-apple-an-orange-and-a-cake",
+          "order": [
+            "grape",
+            "banana",
+            "apple",
+            "orange",
+            "cake"
+          ]
+        },
+        {
+          "type": "read",
+          "words": [
+            "hungry",
+            "juice",
+            "apple",
+            "orange",
+            "banana"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "im-hungry",
+            "i-want-the-apple-and-the-banana"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": "饮品柜台",
+      "note": "问客人想要什么，用“你想要什么”。说出你想喝的饮料，最后加上“请”，更有礼貌。",
+      "words": [
+        "tea",
+        "milk",
+        "orange-juice",
+        "water",
+        "cookie"
+      ],
+      "lines": [
+        "what-do-you-want",
+        "i-want-orange-juice",
+        "milk-and-a-cookie-please",
+        "water-please",
+        "i-want-the-orange-juice",
+        "i-want-the-cake-and-the-milk"
+      ],
+      "games": [
+        {
+          "type": "mole"
+        },
+        {
+          "type": "build",
+          "line": "what-do-you-want"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "what-do-you-want",
+            [
+              "what-do-you-want",
+              "i-want-orange-juice"
+            ],
+            [
+              "what-do-you-want",
+              "milk-and-a-cookie-please"
+            ],
+            [
+              "what-do-you-want",
+              "water-please"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "title": "饿了选套餐",
+      "note": "饿了先说出感受。指着餐台上选好的食物，就说想要那一样。一次要两样，在它们中间加上“和”。",
+      "words": [
+        "noodles",
+        "hamburger",
+        "ice-cream",
+        "chicken",
+        "french-fries"
+      ],
+      "lines": [
+        "i-want-a-hamburger",
+        "i-want-an-ice-cream",
+        "milk-a-hamburger-and-an-ice-cream-please",
+        "im-hungry",
+        "i-want-the-apple-and-the-banana",
+        "i-want-the-orange-juice",
+        "i-want-the-ice-cream",
+        "i-want-the-cake-and-the-milk",
+        "what-do-you-want"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🍰 🥛",
+              "voice": "找一找，蛋糕和牛奶。",
+              "answer": "i-want-the-cake-and-the-milk",
+              "other": [
+                "i-want-the-apple-and-the-banana",
+                "i-want-the-orange-juice"
+              ],
+              "ask": "what-do-you-want"
+            },
+            {
+              "clue": "🍎 🍌",
+              "voice": "找一找，苹果和香蕉。",
+              "answer": "i-want-the-apple-and-the-banana",
+              "other": [
+                "i-want-the-cake-and-the-milk",
+                "i-want-the-ice-cream"
+              ],
+              "ask": "what-do-you-want"
+            },
+            {
+              "clue": "🍦",
+              "voice": "找一找，冰淇淋。",
+              "answer": "i-want-the-ice-cream",
+              "other": [
+                "i-want-the-orange-juice",
+                "i-want-the-cake-and-the-milk"
+              ],
+              "ask": "what-do-you-want"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "im-hungry",
+            [
+              "what-do-you-want",
+              "i-want-the-apple-and-the-banana"
+            ],
+            [
+              "what-do-you-want",
+              "i-want-the-orange-juice"
+            ],
+            [
+              "what-do-you-want",
+              "i-want-the-ice-cream"
+            ],
+            [
+              "what-do-you-want",
+              "i-want-the-cake-and-the-milk"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "title": "点餐小能手",
+      "note": "轮流当服务员和客人。先问需要什么，点餐可以说完整句，也可以直接说食物，最后记得说请。鸡肉和薯条放慢读一遍。",
+      "words": [
+        "please",
+        "what",
+        "want",
+        "chicken",
+        "french-fries"
+      ],
+      "lines": [
+        "what-do-you-want",
+        "i-want-juice-please",
+        "a-hamburger-please",
+        "i-want-chicken-please",
+        "french-fries-please",
+        "i-want-chicken-and-french-fries-please",
+        "lets-eat-lets-have-fun"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🍔",
+              "voice": "找一找，汉堡包。",
+              "answer": "a-hamburger-please",
+              "other": [
+                "french-fries-please",
+                "i-want-juice-please"
+              ],
+              "ask": "what-do-you-want"
+            },
+            {
+              "clue": "🍗 🍟　两样都要。",
+              "voice": "鸡肉和薯条，两样都要。",
+              "answer": "i-want-chicken-and-french-fries-please",
+              "other": [
+                "i-want-chicken-please",
+                "french-fries-please"
+              ],
+              "ask": "what-do-you-want"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "what-do-you-want",
+            [
+              "what-do-you-want",
+              "i-want-juice-please"
+            ],
+            [
+              "what-do-you-want",
+              "a-hamburger-please"
+            ],
+            [
+              "what-do-you-want",
+              "i-want-chicken-please"
+            ],
+            [
+              "what-do-you-want",
+              "french-fries-please"
+            ],
+            "i-want-chicken-and-french-fries-please",
+            "lets-eat-lets-have-fun"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "肚子咕咕叫，先说自己的感受。",
+              "voice": "肚子咕咕叫，先说自己的感受。",
+              "answer": "im-hungry",
+              "other": [
+                "what-do-you-want",
+                "a-little-caterpillar-is-hungry"
+              ]
+            },
+            {
+              "clue": "轮到你当服务员，问客人要什么。",
+              "voice": "轮到你当服务员，问客人要什么。",
+              "answer": "what-do-you-want",
+              "other": [
+                "im-hungry",
+                "lets-eat-lets-have-fun"
+              ]
+            },
+            {
+              "clue": "🥛 🍪　礼貌点餐。",
+              "voice": "请点牛奶和饼干。",
+              "answer": "milk-and-a-cookie-please",
+              "other": [
+                "water-please",
+                "i-want-the-cake-and-the-milk"
+              ],
+              "ask": "what-do-you-want"
+            },
+            {
+              "clue": "🍗 🍟　点两样热食。",
+              "voice": "鸡肉和薯条，两样都要。",
+              "answer": "i-want-chicken-and-french-fries-please",
+              "other": [
+                "i-want-chicken-please",
+                "french-fries-please"
+              ],
+              "ask": "what-do-you-want"
+            },
+            {
+              "clue": "🍎 🍌　点两样水果。",
+              "voice": "点苹果和香蕉。",
+              "answer": "i-want-the-apple-and-the-banana",
+              "other": [
+                "i-want-the-orange-juice",
+                "i-want-the-ice-cream"
+              ],
+              "ask": "what-do-you-want"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "What do you want?",
+      "你想要什么？",
+      "A hamburger, please.",
+      "I want juice, please."
+    ],
+    "first": [
+      "And a drink?",
+      "还想喝点什么吗？",
+      "Water, please.",
+      "Milk, please."
+    ],
+    "second": [
+      "And something to eat?",
+      "还要吃点什么吗？",
+      "A cookie, please.",
+      "French fries, please."
+    ]
+  },
+  "extra": []
+}

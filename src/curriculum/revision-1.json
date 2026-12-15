@@ -1,0 +1,151 @@
+{
+  "id": "revision-1",
+  "place": "复习一 · 开学日",
+  "title": "复习一 · 开学日",
+  "words": {
+    "im": ["I'm", "我是", "🙋"],
+    "my": ["my", "我的", "🏷️"],
+    "is": ["is", "是", "🟰"],
+    "name": ["name", "名字", "📛"],
+    "look": ["look", "看", "👀"]
+  },
+  "lines": {
+    "my-name-is-sunny": ["My name is Sunny.", "我叫小太阳。", "🏷️"],
+    "its-my-pencil-its-new": [
+      "It's my pencil. It's new.",
+      "这是我的铅笔。它是新的。",
+      {
+        "id": 2,
+        "action": "brandNew"
+      }
+    ],
+    "i-have-three-new-pencils": [
+      "I have three new pencils.",
+      "我有三支新铅笔。",
+      {
+        "n": 3,
+        "id": 2
+      }
+    ],
+    "good-morning-whats-your-name": ["Good morning! What's your name?", "早上好！你叫什么名字？", "🌅"],
+    "our-pencils": [
+      "Our pencils!",
+      "我们的铅笔！",
+      [
+        2,
+        2
+      ]
+    ],
+    "look-a-pencil": ["Look, a pencil!", "看，一支铅笔！", 2],
+    "how-many-pencils-do-you-have": [
+      "How many pencils do you have?",
+      "你有几支铅笔？",
+      {
+        "n": 3,
+        "id": 2
+      }
+    ],
+    "one-two-tie-your-shoe": ["One, two. Tie your shoe.", "一、二，系鞋带。", "👟"],
+    "three-four-close-the-door": ["Three, four. Close the door.", "三、四，关上门。", 55],
+    "five-six-pick-up-sticks": ["Five, six. Pick up sticks.", "五、六，捡小棍。", "🥢"],
+    "seven-eight-dont-be-late": ["Seven, eight. Don't be late.", "七、八，别迟到。", "⏰"],
+    "nine-ten-start-again": ["Nine, ten. Start again.", "九、十，再来一次。", "🔁"]
+  },
+  "stages": [
+    {
+      "id": "festival",
+      "title": "复习一 · 开学日",
+      "note": "新同桌来了。先打招呼，介绍名字，再介绍自己的新铅笔。听到问数量，别忘了数清楚再回答。",
+      "words": [
+        "im",
+        "my",
+        "is",
+        "name",
+        "look"
+      ],
+      "lines": [
+        "my-name-is-sunny",
+        "its-my-pencil-its-new",
+        "i-have-three-new-pencils",
+        "good-morning-whats-your-name",
+        "our-pencils",
+        "look-a-pencil",
+        "how-many-pencils-do-you-have",
+        "one-two-tie-your-shoe",
+        "three-four-close-the-door",
+        "five-six-pick-up-sticks",
+        "seven-eight-dont-be-late",
+        "nine-ten-start-again"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "和新同桌认识。",
+              "voice": "和新同桌认识。",
+              "answer": "my-name-is-sunny",
+              "other": [
+                "its-my-pencil-its-new",
+                "i-have-three-new-pencils"
+              ],
+              "ask": "good-morning-whats-your-name"
+            },
+            {
+              "clue": "告诉他铅笔是你的。",
+              "voice": "告诉他铅笔是你的。",
+              "answer": "its-my-pencil-its-new",
+              "other": [
+                "my-name-is-sunny",
+                "our-pencils"
+              ],
+              "ask": "look-a-pencil"
+            },
+            {
+              "clue": "✏️ ✏️ ✏️",
+              "voice": "找一找，三支铅笔。",
+              "answer": "i-have-three-new-pencils",
+              "other": [
+                "my-name-is-sunny",
+                "its-my-pencil-its-new"
+              ],
+              "ask": "how-many-pencils-do-you-have"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "good-morning-whats-your-name",
+              "my-name-is-sunny"
+            ],
+            [
+              "look-a-pencil",
+              "its-my-pencil-its-new"
+            ],
+            "how-many-pencils-do-you-have",
+            [
+              "how-many-pencils-do-you-have",
+              "i-have-three-new-pencils"
+            ],
+            "our-pencils"
+          ]
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "one-two-tie-your-shoe",
+            "three-four-close-the-door",
+            "five-six-pick-up-sticks",
+            "seven-eight-dont-be-late",
+            "nine-ten-start-again"
+          ]
+        }
+      ]
+    }
+  ]
+}

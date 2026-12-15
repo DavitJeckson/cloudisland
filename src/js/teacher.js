@@ -3,6 +3,8 @@ let lecture=null,lectureTimer=0;
 function teach(part,caption,onReady=null){
   const rows=[...part.words,...part.lines];
   lecture={part,rows,onReady,phase:0,index:0,playing:false,p:unitAt().parts.indexOf(part)};
+  const mark=onReady&&yearProgress().marks[lecture.p];
+  if(mark)[lecture.phase,lecture.index]=mark;
   modal(`<div class="film set${sel}">
     <div class="setPainting" style="background-image:url(${img['site'+sel]})"></div>
     <div class="setAir" aria-hidden="true">${airForSet(sel)}</div>
@@ -16,7 +18,7 @@ function teach(part,caption,onReady=null){
     </div>
     <div id="filmCaption" aria-live="polite"></div>
     <footer class="paper">
-      <div class="actBar">${['老师讲解','第一遍 · 仔细听','第二遍 · 跟着读','去闯关'].map((s,i)=>`<span id="phase${i}">${s}</span>`).join('')}</div>
+      <div class="actBar">${['老师讲解','第一遍 · 仔细听','第二遍 · 跟着读','去闯关'].map((s,i)=>`<button type="button" data-a="phase:${i}" id="phase${i}">${s}</button>`).join('')}</div>
       <div class="filmTools">
         <div id="reel"></div>
         <div id="teacherBtns"></div>
@@ -28,7 +30,7 @@ function teach(part,caption,onReady=null){
       ${rows.map(([en,zh],i)=>button('teachHear:'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
     </section>
   </div>`,'cinema');
-  if(data.auto&&data.sound)playLecture();
+  if(data.auto&&data.sound&&lecture.phase!==3)playLecture();
   else drawLecture();
 }
 function drawLecture(){
@@ -40,9 +42,13 @@ function drawLecture(){
     el.classList.toggle('now',j===phase);
   }
   const [en,zh]=rows[index];
-  const [speaker,pose,art]=playMoment(sel,t.p,phase,index-wordCount,rows[index]);
+  const [speaker,pose,art]=playMoment(part,phase,index-wordCount,rows[index]);
   const key=phase+'-'+index;
   if(key!==t.shot){
+    if(t.onReady){
+      yearProgress().marks[t.p]=[phase,index];
+      if(!index)save();
+    }
     $('.film').classList.remove('paused');
     t.shot=key;
     $('#filmCast').className=speaker;
@@ -50,13 +56,13 @@ function drawLecture(){
     $('#actionArt').innerHTML=art;
     const caption=$('#filmCaption');
     caption.className=speaker+(phase===0?' explanation':en.length>30?' longLine':'');
-    caption.innerHTML=`<div>${phase===0?esc(part.note):done?'两遍都读完了！':`<b>${esc(en)}</b><small>${esc(zh)}</small>`}</div>
+    caption.innerHTML=`<div>${phase===0?esc(part.note):done?'准备好了吗？':`<b>${esc(en)}</b><small>${esc(zh)}</small>`}</div>
       ${data.sound&&!done?round('teachReplay','sound','重听这句','mini'):''}`;
   }
   $('#reel').innerHTML=done?'<b>准备好啦！</b>':phase===0?'<b>先听老师讲一讲</b>':
     `<b>${index<wordCount?'认词':'读句子'}　${index+1} / ${rows.length}</b><div>${rows.map((_,i)=>'<i class="'+(i<=index?'filled':'')+'"></i>').join('')}</div>`;
   const label=done?(t.onReady?'开始闯关':'返回练习'):phase===0?'读第一遍':index<rows.length-1?'下一句':phase===1?'读第二遍':'读完了';
-  const controls=(phase&&!done?button('teachBack','上一句','backCue'):'')+
+  const controls=(!done&&t.onReady?button('teachSkip','跳过讲解','skipCue'):'')+(phase&&!done?button('teachBack','上一句','backCue'):'')+
     (data.sound?button('teachPlay',ic(playing?'stop':'play')+(playing?'暂停':done?'再听一遍':'自动播放'),'sky'):'')+
     (playing?'':button('teachMove',label,'primary'));
   if(t.controls!==controls){$('#teacherBtns').innerHTML=controls;t.controls=controls}
@@ -108,6 +114,14 @@ function playLecture(single=false){
 }
 function lectureAction(k,i){
   const t=lecture;
+  if(k==='teachSkip'||(k==='phase'&&i===3)){
+    stopLecture();lecture=null;closePop();t.onReady?.();return;
+  }
+  if(k==='phase'){
+    stopLecture();t.phase=i;t.index=0;t.shot='';
+    if(data.sound&&data.auto)playLecture();else drawLecture();
+    return;
+  }
   if(k==='teachExit')return closePop();
   if(k==='script'){
     const page=$('.scriptPage');

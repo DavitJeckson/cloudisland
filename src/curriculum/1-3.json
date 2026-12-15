@@ -1,0 +1,546 @@
+{
+  "id": "1-3",
+  "place": "数到十",
+  "title": "Count from one to ten",
+  "words": {
+    "one": ["one", "一", "1"],
+    "two": ["two", "二", "2"],
+    "three": ["three", "三", "3"],
+    "four": ["four", "四", "4"],
+    "five": ["five", "五", "5"],
+    "six": ["six", "六", "6"],
+    "seven": ["seven", "七", "7"],
+    "eight": ["eight", "八", "8"],
+    "nine": ["nine", "九", "9"],
+    "ten": ["ten", "十", "10"],
+    "dog": ["dog", "狗", "🐶"],
+    "teddy-bear": ["teddy bear", "泰迪熊", "🧸"],
+    "cat": ["cat", "猫", "🐱"],
+    "doll": ["doll", "玩偶", "🎎"],
+    "little": ["little", "小小的", "🐾"],
+    "pencil-case": ["pencil-case", "笔袋", "👝"],
+    "ruler": ["ruler", "尺子", "📏"],
+    "erasers": ["erasers", "好几块橡皮", "🧽"],
+    "pencils": ["pencils", "好几支铅笔", "✏️"],
+    "books": ["books", "好几本书", "📚"],
+    "im": ["I'm", "我是", "🙋"],
+    "my": ["my", "我的", "🏷️"],
+    "is": ["is", "是", "🟰"],
+    "name": ["name", "名字", "📛"],
+    "look": ["look", "看", "👀"]
+  },
+  "lines": {
+    "one-two-three-four-five": [
+      "One, two, three, four, five.",
+      "一、二、三、四、五。",
+      {
+        "n": 5,
+        "id": 16
+      }
+    ],
+    "how-many-cats": [
+      "How many cats?",
+      "有几只猫？",
+      {
+        "n": 3,
+        "id": 16
+      }
+    ],
+    "three-cats": [
+      "Three cats.",
+      "三只猫。",
+      {
+        "n": 3,
+        "id": 16
+      }
+    ],
+    "six-seven-eight-nine-ten": [
+      "Six, seven, eight, nine, ten.",
+      "六、七、八、九、十。",
+      {
+        "n": 10,
+        "id": 17
+      }
+    ],
+    "how-many-dogs": [
+      "How many dogs?",
+      "有几只狗？",
+      {
+        "n": 8,
+        "id": 17
+      }
+    ],
+    "eight-dogs": [
+      "Eight dogs.",
+      "八只狗。",
+      {
+        "n": 8,
+        "id": 17
+      }
+    ],
+    "ten-little-cats": [
+      "Ten little cats.",
+      "十只小猫。",
+      {
+        "n": 10,
+        "id": 16
+      }
+    ],
+    "one-two-three-little-cats": [
+      "One, two, three little cats.",
+      "一、二、三只小猫。",
+      {
+        "n": 3,
+        "id": 16
+      }
+    ],
+    "four-five-six-little-cats": [
+      "Four, five, six little cats.",
+      "四、五、六只小猫。",
+      {
+        "n": 6,
+        "id": 16
+      }
+    ],
+    "seven-eight-nine-little-cats": [
+      "Seven, eight, nine little cats.",
+      "七、八、九只小猫。",
+      {
+        "n": 9,
+        "id": 16
+      }
+    ],
+    "how-many-teddy-bears": [
+      "How many teddy bears?",
+      "有几只泰迪熊？",
+      {
+        "n": 2,
+        "id": 7
+      }
+    ],
+    "i-have-two-teddy-bears": [
+      "I have two teddy bears.",
+      "我有两只泰迪熊。",
+      {
+        "n": 2,
+        "id": 7
+      }
+    ],
+    "how-many-dolls": [
+      "How many dolls?",
+      "有几个玩偶？",
+      {
+        "n": 4,
+        "id": 62
+      }
+    ],
+    "i-have-four-dolls": [
+      "I have four dolls.",
+      "我有四个玩偶。",
+      {
+        "n": 4,
+        "id": 62
+      }
+    ],
+    "how-many-dogs-do-you-have": [
+      "How many dogs do you have?",
+      "你有几只小狗？",
+      {
+        "n": 3,
+        "id": 17
+      }
+    ],
+    "i-have-three-dogs": [
+      "I have three dogs.",
+      "我有三只小狗。",
+      {
+        "n": 3,
+        "id": 17
+      }
+    ],
+    "how-many-cats-do-you-have": ["How many cats do you have?", "你有几只小猫？", 16],
+    "i-have-one-cat": ["I have one cat.", "我有一只小猫。", 16],
+    "how-many-books": [
+      "How many books?",
+      "有几本书？",
+      {
+        "n": 6,
+        "id": 1
+      }
+    ],
+    "six": [
+      "Six.",
+      "六本。",
+      {
+        "n": 6,
+        "id": 1
+      }
+    ],
+    "i-have-one-pencil-case-and-one-ruler": [
+      "I have one pencil-case and one ruler.",
+      "我有一只笔袋和一把尺子。",
+      {
+        "items": [
+          3,
+          4
+        ],
+        "counts": [
+          1,
+          1
+        ]
+      }
+    ],
+    "i-have-two-erasers-five-pencils-and-six-books": [
+      "I have two erasers, five pencils and six books.",
+      "我有两块橡皮、五支铅笔和六本书。",
+      {
+        "items": [
+          5,
+          2,
+          1
+        ],
+        "counts": [
+          2,
+          5,
+          6
+        ]
+      }
+    ],
+    "i-have-one-pencil-case-one-ruler-two-erasers-five-pencils-and-six-books": [
+      "I have one pencil-case, one ruler, two erasers, five pencils and six books.",
+      "我有一只笔袋、一把尺子、两块橡皮、五支铅笔和六本书。",
+      {
+        "items": [
+          3,
+          4,
+          5,
+          2,
+          1
+        ],
+        "counts": [
+          1,
+          1,
+          2,
+          5,
+          6
+        ]
+      }
+    ],
+    "i-have-two-new-pencils": [
+      "I have two new pencils.",
+      "我有两支新铅笔。",
+      {
+        "n": 2,
+        "id": 2
+      }
+    ],
+    "i-have-three-new-pencils": [
+      "I have three new pencils.",
+      "我有三支新铅笔。",
+      {
+        "n": 3,
+        "id": 2
+      }
+    ],
+    "i-have-six-new-pencils": [
+      "I have six new pencils.",
+      "我有六支新铅笔。",
+      {
+        "n": 6,
+        "id": 2
+      }
+    ],
+    "how-many-pencils-do-you-have": [
+      "How many pencils do you have?",
+      "你有几支铅笔？",
+      {
+        "n": 3,
+        "id": 2
+      }
+    ],
+    "six-books": [
+      "Six books.",
+      "六本书。",
+      {
+        "n": 6,
+        "id": 1
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "cats",
+      "title": "数到五",
+      "note": "一只只数，数过的小猫点一下。朋友问有几只，可以答数字，也可以加上小猫。",
+      "words": [
+        "one",
+        "two",
+        "three",
+        "four",
+        "five"
+      ],
+      "lines": ["one-two-three-four-five", "how-many-cats", "three-cats"],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "count",
+          "ask": "how-many-cats",
+          "total": 3,
+          "piece": 16
+        },
+        {
+          "type": "speak",
+          "line": "three-cats",
+          "ask": "how-many-cats",
+          "alts": [
+            "Three."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ten",
+      "title": "十只小猫",
+      "note": "接着从六数到十。听歌时用手指跟着数，再来数一数小狗。",
+      "words": [
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten"
+      ],
+      "lines": [
+        "six-seven-eight-nine-ten",
+        "how-many-dogs",
+        "eight-dogs",
+        "ten-little-cats",
+        "one-two-three-little-cats",
+        "four-five-six-little-cats",
+        "seven-eight-nine-little-cats"
+      ],
+      "games": [
+        {
+          "type": "mole"
+        },
+        {
+          "type": "count",
+          "ask": "how-many-dogs",
+          "total": 8,
+          "piece": 17
+        },
+        {
+          "type": "song",
+          "lyrics": [
+            "one-two-three-little-cats",
+            "four-five-six-little-cats",
+            "seven-eight-nine-little-cats",
+            "ten-little-cats"
+          ]
+        },
+        {
+          "type": "speak",
+          "line": "eight-dogs",
+          "ask": "how-many-dogs",
+          "alts": [
+            "Eight."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pets",
+      "title": "宠物小调查",
+      "note": "问问伙伴有几只小动物。一只猫，三只狗，听听好几只小狗的尾音有什么变化。",
+      "words": [
+        "dog",
+        "teddy-bear",
+        "cat",
+        "doll"
+      ],
+      "lines": [
+        "how-many-teddy-bears",
+        "i-have-two-teddy-bears",
+        "how-many-dolls",
+        "i-have-four-dolls",
+        "how-many-dogs-do-you-have",
+        "i-have-three-dogs",
+        "how-many-cats-do-you-have",
+        "i-have-one-cat",
+        "six-books"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "read",
+          "words": [
+            "one",
+            "two",
+            "three",
+            "little"
+          ]
+        },
+        {
+          "type": "count",
+          "ask": "how-many-teddy-bears",
+          "total": 2,
+          "piece": 7
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "how-many-dogs-do-you-have",
+            [
+              "how-many-dogs-do-you-have",
+              "i-have-three-dogs"
+            ],
+            [
+              "how-many-cats-do-you-have",
+              "i-have-one-cat"
+            ],
+            [
+              "how-many-dolls",
+              "i-have-four-dolls"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory",
+      "title": "文具统计站",
+      "note": "做个小小统计员，先数清每样文具有几件。介绍新铅笔时先说几支，再说是新的。",
+      "words": [
+        "pencil-case",
+        "ruler",
+        "erasers",
+        "pencils",
+        "books"
+      ],
+      "lines": [
+        "how-many-books",
+        "six",
+        "i-have-one-pencil-case-and-one-ruler",
+        "i-have-two-erasers-five-pencils-and-six-books",
+        "i-have-one-pencil-case-one-ruler-two-erasers-five-pencils-and-six-books",
+        "i-have-two-new-pencils",
+        "i-have-three-new-pencils",
+        "i-have-six-new-pencils",
+        "how-many-pencils-do-you-have"
+      ],
+      "games": [
+        {
+          "type": "trail",
+          "ask": "i-have-one-pencil-case-one-ruler-two-erasers-five-pencils-and-six-books",
+          "order": [
+            "pencil-case",
+            "ruler",
+            "erasers",
+            "pencils",
+            "books"
+          ]
+        },
+        {
+          "type": "read",
+          "words": [
+            "im",
+            "my",
+            "is",
+            "name",
+            "look"
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "how-many-books",
+              "six"
+            ],
+            "i-have-one-pencil-case-and-one-ruler",
+            "i-have-two-erasers-five-pencils-and-six-books",
+            "i-have-two-new-pencils",
+            [
+              "how-many-pencils-do-you-have",
+              "i-have-three-new-pencils"
+            ]
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "想知道同桌养了几只猫。",
+              "voice": "想知道同桌养了几只猫。",
+              "answer": "how-many-cats-do-you-have",
+              "other": [
+                "how-many-dogs-do-you-have",
+                "how-many-books"
+              ]
+            },
+            {
+              "clue": "🐈",
+              "voice": "找一找，一只猫。",
+              "answer": "i-have-one-cat",
+              "other": [
+                "three-cats",
+                "i-have-three-dogs"
+              ],
+              "ask": "how-many-cats-do-you-have"
+            },
+            {
+              "clue": "🧸 🧸",
+              "voice": "找一找，两只泰迪熊。",
+              "answer": "i-have-two-teddy-bears",
+              "other": [
+                "i-have-four-dolls",
+                "six-books"
+              ],
+              "ask": "how-many-teddy-bears"
+            },
+            {
+              "clue": "✏️ ✏️　都是新的。",
+              "voice": "两支铅笔，都是新的。",
+              "answer": "i-have-two-new-pencils",
+              "other": [
+                "i-have-three-new-pencils",
+                "i-have-six-new-pencils"
+              ],
+              "ask": "how-many-pencils-do-you-have"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "Do you have any cats?",
+      "你有小猫吗？",
+      "Yes, I do.",
+      "No, I don't."
+    ],
+    "first": [
+      "How many cats do you have?",
+      "有几只小猫？",
+      "I have one cat.",
+      "Three cats."
+    ],
+    "second": [
+      "How many books do you have?",
+      "那你有几本书呢？",
+      "Six books.",
+      "Two books."
+    ]
+  },
+  "extra": [
+    [
+      "One, two, three, go!",
+      "一、二、三，跑！"
+    ]
+  ]
+}

@@ -14,38 +14,51 @@ const seen=new Set();
 let games=0,lectures=0;
 for(let cycle=0;cycle<2;cycle++){
   selectUnit(0);act('begin');
-  for(const [id,unit] of schoolUnits.entries()){
+  for(const [id,unit] of allCourses.entries()){
+    if(id>=12)act('revision:'+(id-12));
     assert.equal(unitAt(),unit);
-    assert.equal(unit.parts.length,3);
+    assert.equal(unit.parts.length,id>=12?1:4);
     const record=yearProgress();
-    assert.equal(record.pos,0);
+    assert.equal(record.pos,cycle?unit.steps.length:0);
     for(let n=0;n<unit.steps.length;n++){
       const {game,part,p,g}=board;
       const goal=game.type;
       seen.add(goal);
       assert.equal(scene,'school');
-      assert.equal(record.pos,n);
-      if(!g){
+      assert.equal(record.pos,cycle?unit.steps.length:n);
+      if(!g&&!cycle){
         assert.ok(lecture?.onReady);
         assert.ok(speechFiles[lecture.part.note]);
         for(const row of lecture.rows)assert.ok(speechFiles[row[0]],row[0]);
-        if(!id&&!n){act('teachMove');act('teachExit');assert.equal(scene,'map');act('begin');assert.equal(lecture.phase,0)}
+        if(!id&&!n){act('teachMove');act('teachExit');assert.equal(scene,'map');act('begin');assert.equal(lecture.phase,1);act('phase:0')}
         learnFirst();lectures++;
       }else assert.ok(!lecture);
-      assert.equal(record.taught,p+1);
-      if(!cycle&&n===1){act('map');act('begin');assert.ok(!lecture);assert.equal(record.pos,n)}
+      assert.ok(record.seen&(1<<p));
+      if(!cycle&&id<12&&n===1){act('map');act('begin');assert.ok(!lecture);assert.equal(record.pos,n)}
       assert.ok(!app.innerHTML.includes('undefined')&&!$('#activity').innerHTML.includes('undefined'));
       board.lines.forEach(en=>assert.ok(speechFiles[en],en));
       function checkReview(){
         const before=JSON.stringify(board);
         act('review');assert.ok(pop.open);assert.ok(!lecture.onReady);
+        if(game.check)assert.ok(lecture.part.lines.some(row=>row[0]===board.model));
         closePop();
-        assert.equal(JSON.stringify(board),before);assert.equal(record.pos,n);
+        assert.equal(JSON.stringify(board),before);assert.equal(record.pos,cycle?unit.steps.length:n);
       }
-      if(goal==='match'){
-        act('left:0');act('right:1');assert.equal(board.picked.length,0);
+      if(board.options){
+        const html=$('#activity').innerHTML;
+        for(const [i,v] of board.options.entries()){
+          assert.ok(speechFiles[v],v);
+          assert.ok(html.includes('data-a="previewAnswer:'+i+'"'),goal+' preview '+i);
+        }
+      }
+      if(goal==='song'){
+        act('sing');act('clap');assert.equal(board.claps,1);
+        act('sing');checkReview();
+        for(const _ of game.lyrics)act('verse');
+      }else if(goal==='match'){
+        act(cycle?'right:0':'left:0');act(cycle?'left:1':'right:1');assert.equal(board.picked.length,0);
         for(const i of board.cards){
-          act('left:'+i);act('right:'+i);
+          if(cycle){act('right:'+i);act('left:'+i)}else{act('left:'+i);act('right:'+i)}
           if(board.picked.length===1)checkReview();
         }
       }else if(goal==='build'){
@@ -59,10 +72,38 @@ for(let cycle=0;cycle<2;cycle++){
         }
         if(!cycle&&goal==='reply')handleVoice([board.model]);
         else act('pick:'+board.options.indexOf(board.model));
+      }else if(goal==='quiz'||goal==='read'){
+        const length=board.total;
+        assert.ok(length>=2);
+        const first=board.model;
+        const wrong=board.options.findIndex(x=>x!==first);
+        act('pick:'+wrong);act('pick:'+wrong);
+        assert.equal(board.rounds.length,length+1);
+        if(goal==='quiz')assert.ok(speechFiles[board.voice]);
+        assert.equal(board.turn,0);assert.ok(!correct);
+        checkReview();
+        for(let j=0;j<=length;j++){
+          assert.equal(new Set(board.options).size,3);
+          assert.ok(!correct);assert.equal(record.pos,cycle?unit.steps.length:n);
+          if(j===length)assert.equal(board.model,first);
+          board.options.forEach(s=>assert.ok(speechFiles[s],s));
+          if(board.prompt)assert.ok(speechFiles[board.prompt],board.prompt);
+          if(game.check&&!cycle)handleVoice([board.model]);
+          else act('pick:'+board.options.indexOf(board.model));
+        }
       }else if(goal==='speak'){
         handleVoice(['wrong answer']);assert.ok(!correct);
         checkReview();
-        if(game.choices){
+        if(game.turns){
+          for(const [j,turn] of game.turns.entries()){
+            const [ask,line]=Array.isArray(turn)?turn:[undefined,turn];
+            assert.equal(board.model,part.lines[line][0]);
+            assert.equal(board.prompt,part.lines[ask]?.[0]);
+            assert.ok(!correct);assert.equal(record.pos,cycle?unit.steps.length:n);
+            if(j===1)checkReview();
+            if(cycle)act('self');else handleVoice([board.model]);
+          }
+        }else if(game.choices){
           const [id,icon]=game.choices.at(-1);
           if(cycle){act('pickLine:'+id);act('self')}else handleVoice([part.lines[id][0]]);
           assert.equal($('#trophy').textContent,icon);
@@ -72,19 +113,23 @@ for(let cycle=0;cycle<2;cycle++){
         act('showClue');
         for(const i of board.order){
           assert.ok(speechFiles[board.prompt],board.prompt);
+          assert.equal(board.lines.at(-1),board.prompt,goal+' current audio after unmuting');
+          if(goal==='trail')assert.equal(board.reveal,true);
           act('pick:'+i);
         }
       }
       assert.equal(correct,true,[unit.id,n,goal].join(' '));
-      assert.equal(record.pos,n+1);
+      if(!cycle&&n+1<unit.steps.length)assert.ok(record.stars<3);
+      assert.equal(record.pos,cycle?unit.steps.length:n+1);
       act('schoolNext');games++;
     }
-    assert.equal(record.stars,3);assert.equal(record.finished,cycle+1);
+    assert.equal(record.stars,id<12?3:0);assert.equal(record.finished,cycle+1);
     assert.equal(scene,'schoolResult');
     if(id<11)act('advanceUnit');else act('map');
   }
 }
-assert.equal(seen.size,9);assert.equal(lectures,72);
+assert.equal(seen.size,12);
+assert.equal(lectures,allCourses.reduce((n,u)=>n+u.parts.length,0));
 assert.equal(stars(),36);
 const full=JSON.parse(JSON.stringify({...backup,year:data.year}));
 assert.deepEqual(readProgress(full),data.year);
@@ -92,7 +137,32 @@ full.year['1-1'].pos=999;
 assert.throws(()=>readProgress(full));
 assert.equal(matches("I have 6 new pencils","I have six new pencils."),true);
 assert.equal(matches("No, I do not","No, I don't."),true);
-
+assert.equal(matches("No I cannot","No, I can't."),true);
+assert.equal(matches("I can","I can't."),false);
+// Both legacy layouts preserve all twelve records, including earned stars.
+const previous=JSON.parse(JSON.stringify(data.year));
+const lastPositions=[8,9,10,8,8,9,8,8,9,7,8,8];
+for(const [i,u] of schoolUnits.entries())previous[u.id]={pos:lastPositions[i],taught:3,stars:3,finished:1};
+data.year=readProgress({...backup,year:previous});
+assert.equal(stars(),36);assert.equal(yearProgress().finished,1);
+selectUnit(0);act('begin');assert.ok(!lecture);act('map');
+assert.ok(matches("Here, Mister Leon","Here, Mr Leo."));
+assert.ok(matches("Here, Miss Gow","Here, Miss Gao."));
+assert.ok(matches("She's in the bedroom.","She is in the bedroom."));
+assert.ok(matches("I have a bag, book, an eraser and a ruler.","I have a bag, a book, an eraser and a ruler."));
+assert.ok(!matches("I have a bag, a book, a pencil and a ruler.","I have a bag, a book, an eraser and a ruler."));
+assert.ok(!matches("I like the blue one.","I like the black one."));
+for(const [i,u] of schoolUnits.entries()){
+  selectUnit(i);openChat();
+  const start=chatLine(i),a=localLine(start[2]),b=localLine(start[3]);
+  assert.notEqual(a[0],b[0],u.id);map();
+}
+data.year=newYear();selectUnit(0);
+act('schoolStudy:0:2');assert.equal(lecture.p,2);
+act('phase:2');act('teachMove');act('teachExit');act('begin');
+assert.equal(lecture.phase,2);assert.equal(lecture.index,1);
+act('teachSkip');assert.ok(!lecture);assert.equal(board.p,2);act('map');
+data.year=newYear();
 // Verify the order and length of the automatic introduction independently of native speech.
 let originalQueue=speakQueue,said=[];
 speakQueue=(lines,slow,hooks)=>{said.push(lines);lines.forEach((_,i)=>hooks?.start(i));hooks?.end()};

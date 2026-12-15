@@ -1,0 +1,447 @@
+{
+  "id": "2-2",
+  "place": "来我家玩",
+  "title": "Come to my house",
+  "words": {
+    "house": ["house", "房子", "🏠"],
+    "living-room": ["living-room", "客厅", "🛋️"],
+    "bedroom": ["bedroom", "卧室", "🛏️"],
+    "kitchen": ["kitchen", "厨房", "🍳"],
+    "washroom": ["washroom", "洗手间", "🚿"],
+    "come": ["come", "来", "👋"],
+    "to": ["to", "到", "➡️"],
+    "in": ["in", "在里面", "📥"],
+    "go": ["go", "去", "👣"],
+    "sleep": ["sleep", "睡觉", "💤"],
+    "eat": ["eat", "吃", "🍽️"],
+    "cook": ["cook", "做饭", "🥘"],
+    "play": ["play", "玩", "🧸"],
+    "wash": ["wash", "洗", "💦"],
+    "watch-tv": ["watch TV", "看电视", "📺"],
+    "still": ["still", "仍然", "⏳"],
+    "bored": ["bored", "无聊的", "😴"],
+    "have-fun": ["have fun", "玩得开心", "🎉"],
+    "very": ["very", "非常", "⭐"]
+  },
+  "lines": {
+    "come-to-my-house": ["Come to my house.", "来我家吧。", 48],
+    "this-is-my-house": ["This is my house.", "这是我的房子。", 48],
+    "this-is-the-bedroom": ["This is the bedroom.", "这是卧室。", 50],
+    "this-is-the-kitchen": ["This is the kitchen.", "这是厨房。", 51],
+    "this-is-the-living-room": ["This is the living-room.", "这是客厅。", 49],
+    "this-is-the-washroom": ["This is the washroom.", "这是洗手间。", 52],
+    "wheres-sammy": ["Where's Sammy?", "山米在哪里？", 68],
+    "in-the-bedroom": ["In the bedroom.", "在卧室。", 50],
+    "where-is-amy": ["Where is Amy?", "艾米在哪里？", 20],
+    "she-is-in-the-bedroom": [
+      "She is in the bedroom.",
+      "她在卧室里。",
+      [
+        20,
+        50
+      ]
+    ],
+    "he-is-in-the-kitchen": [
+      "He is in the kitchen.",
+      "他在厨房里。",
+      [
+        68,
+        51
+      ]
+    ],
+    "i-sleep-in-the-bedroom": ["I sleep in the bedroom.", "我在卧室睡觉。", 50],
+    "i-cook-in-the-kitchen": ["I cook in the kitchen.", "我在厨房做饭。", 51],
+    "i-eat-in-the-kitchen": [
+      "I eat in the kitchen.",
+      "我在厨房吃饭。",
+      [
+        51,
+        43
+      ]
+    ],
+    "i-play-in-the-living-room": [
+      "I play in the living-room.",
+      "我在客厅玩。",
+      [
+        49,
+        7
+      ]
+    ],
+    "i-watch-tv-in-the-living-room": [
+      "I watch TV in the living-room.",
+      "我在客厅看电视。",
+      [
+        49,
+        61
+      ]
+    ],
+    "i-wash-my-hands-in-the-washroom": [
+      "I wash my hands in the washroom.",
+      "我在洗手间洗手。",
+      [
+        52,
+        57
+      ]
+    ],
+    "im-bored": ["I'm bored.", "我好无聊。", "😴"],
+    "lets-play": ["Let's play.", "一起玩吧。", 7],
+    "im-still-bored": ["I'm still bored.", "我还是无聊。", "😴"],
+    "come-on": ["Come on.", "来吧。", "👋"],
+    "lets-wash-the-dog": [
+      "Let's wash the dog.",
+      "一起给狗洗澡吧。",
+      {
+        "items": [
+          52,
+          71
+        ],
+        "action": "washPup"
+      }
+    ],
+    "this-is-fun": ["This is fun.", "真好玩。", "😄"],
+    "lets-eat": ["Let's eat.", "一起吃吧。", 43],
+    "lets-have-fun": ["Let's have fun.", "我们一起开心玩吧。", "🎉"],
+    "lets-watch-tv": ["Let's watch TV.", "一起看电视吧。", 61],
+    "lets-cook": ["Let's cook.", "一起做饭吧。", 51],
+    "im-bored-sentence": ["I'm bored!", "我好无聊！", "😴"]
+  },
+  "stages": [
+    {
+      "id": "home",
+      "title": "参观我的家",
+      "note": "来做小导游，先介绍自己的房子。每打开一扇门，就告诉客人这是什么房间。",
+      "words": [
+        "house",
+        "living-room",
+        "bedroom",
+        "kitchen",
+        "washroom"
+      ],
+      "lines": [
+        "come-to-my-house",
+        "this-is-my-house",
+        "this-is-the-bedroom",
+        "this-is-the-kitchen",
+        "this-is-the-living-room",
+        "this-is-the-washroom"
+      ],
+      "games": [
+        {
+          "type": "match"
+        },
+        {
+          "type": "build",
+          "line": "this-is-my-house"
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "come-to-my-house",
+            "this-is-my-house",
+            "this-is-the-bedroom",
+            "this-is-the-kitchen",
+            "this-is-the-living-room",
+            "this-is-the-washroom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "title": "找找小伙伴",
+      "note": "问艾米和山米在哪里。听清问的是谁，再告诉大家在哪间房。",
+      "words": [
+        "come",
+        "to",
+        "in",
+        "go"
+      ],
+      "lines": [
+        "wheres-sammy",
+        "in-the-bedroom",
+        "where-is-amy",
+        "she-is-in-the-bedroom",
+        "he-is-in-the-kitchen",
+        "this-is-my-house",
+        "this-is-the-washroom"
+      ],
+      "games": [
+        {
+          "type": "read"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🐇 🛏️　帮忙找到艾米。",
+              "voice": "帮忙找到艾米。",
+              "answer": "she-is-in-the-bedroom",
+              "other": [
+                "he-is-in-the-kitchen",
+                "this-is-my-house"
+              ],
+              "ask": "where-is-amy"
+            },
+            {
+              "clue": "👦 🍳　山米在做饭。",
+              "voice": "山米在做饭。",
+              "answer": "he-is-in-the-kitchen",
+              "other": [
+                "she-is-in-the-bedroom",
+                "this-is-the-washroom"
+              ],
+              "ask": "wheres-sammy"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "line": "in-the-bedroom",
+          "ask": "wheres-sammy",
+          "alts": [
+            "He's in the bedroom."
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "where-is-amy",
+            [
+              "where-is-amy",
+              "she-is-in-the-bedroom"
+            ],
+            [
+              "wheres-sammy",
+              "he-is-in-the-kitchen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rooms",
+      "title": "房间配动作",
+      "note": "睡觉去卧室，做饭吃饭去厨房。去客厅看电视，到洗手间洗手。你还想在哪儿玩呢？",
+      "words": [
+        "sleep",
+        "eat",
+        "cook",
+        "play",
+        "wash",
+        "watch-tv"
+      ],
+      "lines": [
+        "i-sleep-in-the-bedroom",
+        "i-cook-in-the-kitchen",
+        "i-eat-in-the-kitchen",
+        "i-play-in-the-living-room",
+        "i-watch-tv-in-the-living-room",
+        "i-wash-my-hands-in-the-washroom"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "🛏️ 💤",
+              "voice": "找一找，在卧室睡觉。",
+              "answer": "i-sleep-in-the-bedroom",
+              "other": [
+                "i-cook-in-the-kitchen",
+                "i-watch-tv-in-the-living-room"
+              ]
+            },
+            {
+              "clue": "🥘　正在做饭。",
+              "voice": "正在做饭。",
+              "answer": "i-cook-in-the-kitchen",
+              "other": [
+                "i-eat-in-the-kitchen",
+                "i-wash-my-hands-in-the-washroom"
+              ]
+            },
+            {
+              "clue": "📺　坐在沙发上。",
+              "voice": "坐在沙发上看电视。",
+              "answer": "i-watch-tv-in-the-living-room",
+              "other": [
+                "i-play-in-the-living-room",
+                "i-eat-in-the-kitchen"
+              ]
+            },
+            {
+              "clue": "💦　洗手准备吃饭。",
+              "voice": "洗手准备吃饭。",
+              "answer": "i-wash-my-hands-in-the-washroom",
+              "other": [
+                "i-eat-in-the-kitchen",
+                "i-play-in-the-living-room"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "i-sleep-in-the-bedroom",
+            "i-cook-in-the-kitchen",
+            "i-eat-in-the-kitchen",
+            "i-play-in-the-living-room",
+            "i-watch-tv-in-the-living-room",
+            "i-wash-my-hands-in-the-washroom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play",
+      "title": "小狗也来玩",
+      "note": "朋友还觉得无聊吗？邀请他一起做点事。说“让我们”后面直接跟动作。听懂“还是无聊”和“真好玩”的区别就好。",
+      "words": [
+        "still",
+        "bored",
+        "have-fun",
+        "very"
+      ],
+      "lines": [
+        "im-bored",
+        "lets-play",
+        "im-still-bored",
+        "come-on",
+        "lets-wash-the-dog",
+        "this-is-fun",
+        "lets-eat",
+        "lets-have-fun",
+        "lets-watch-tv",
+        "lets-cook",
+        "im-bored-sentence"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "先邀请朋友玩。",
+              "voice": "先邀请朋友玩。",
+              "answer": "lets-play",
+              "other": [
+                "im-bored",
+                "this-is-fun"
+              ],
+              "ask": "im-bored"
+            },
+            {
+              "clue": "小狗身上都是泥，换个主意吧。",
+              "voice": "小狗身上都是泥，换个主意吧。",
+              "answer": "lets-wash-the-dog",
+              "other": [
+                "lets-play",
+                "lets-eat"
+              ],
+              "ask": "im-still-bored"
+            },
+            {
+              "clue": "玩得真开心！",
+              "voice": "玩得真开心！",
+              "answer": "this-is-fun",
+              "other": [
+                "im-still-bored",
+                "im-bored"
+              ],
+              "ask": "lets-wash-the-dog"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            "come-on",
+            [
+              "im-bored",
+              "lets-play"
+            ],
+            [
+              "im-still-bored",
+              "lets-wash-the-dog"
+            ],
+            "lets-watch-tv",
+            "lets-cook",
+            "lets-eat",
+            "lets-have-fun"
+          ]
+        },
+        {
+          "type": "quiz",
+          "check": true,
+          "rounds": [
+            {
+              "clue": "刚打开家门，先介绍整座房子。",
+              "voice": "刚打开家门，先介绍整座房子。",
+              "answer": "this-is-my-house",
+              "other": [
+                "come-to-my-house",
+                "this-is-the-living-room"
+              ]
+            },
+            {
+              "clue": "请大家一起看电视。",
+              "voice": "请大家一起看电视。",
+              "answer": "lets-watch-tv",
+              "other": [
+                "i-watch-tv-in-the-living-room",
+                "lets-cook"
+              ],
+              "ask": "im-bored-sentence"
+            },
+            {
+              "clue": "🐇 🛏️　艾米在卧室。",
+              "voice": "艾米在卧室。",
+              "answer": "she-is-in-the-bedroom",
+              "other": [
+                "he-is-in-the-kitchen",
+                "this-is-the-bedroom"
+              ],
+              "ask": "where-is-amy"
+            },
+            {
+              "clue": "邀请客人开饭。",
+              "voice": "邀请客人开饭。",
+              "answer": "lets-eat",
+              "other": [
+                "i-eat-in-the-kitchen",
+                "lets-cook"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chat": {
+    "start": [
+      "Where's Sammy?",
+      "山米在哪里？",
+      "In the bedroom.",
+      "In the kitchen."
+    ],
+    "first": [
+      "Is he asleep?",
+      "他睡着了吗？",
+      "Yes, he is.",
+      "No, he isn't."
+    ],
+    "second": [
+      "Is he cooking?",
+      "他在做饭吗？",
+      "Yes, he is.",
+      "No, he isn't."
+    ]
+  },
+  "extra": []
+}

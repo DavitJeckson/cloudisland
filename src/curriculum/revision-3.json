@@ -1,0 +1,112 @@
+{
+  "id": "revision-3",
+  "place": "复习三 · 朋友来访",
+  "title": "复习三 · 朋友来访",
+  "words": {
+    "mother": ["mother", "妈妈", "👩"],
+    "living-room": ["living-room", "客厅", "🛋️"],
+    "bedroom": ["bedroom", "卧室", "🛏️"],
+    "chair": ["chair", "椅子", "椅"]
+  },
+  "lines": {
+    "my-mother": ["My mother.", "我妈妈。", 67],
+    "this-is-the-living-room": ["This is the living-room.", "这是客厅。", 49],
+    "its-behind-the-chair": [
+      "It's behind the chair.",
+      "它在椅子后面。",
+      {
+        "ref": 54,
+        "moving": 7,
+        "pos": "behind"
+      }
+    ],
+    "whos-this": ["Who's this?", "这是谁？", 67],
+    "lets-play": ["Let's play.", "一起玩吧。", 7],
+    "where-is-the-teddy-bear": ["Where is the teddy bear?", "泰迪熊在哪里？", 7]
+  },
+  "stages": [
+    {
+      "id": "festival",
+      "title": "复习三 · 朋友来访",
+      "note": "客人先认识家人，再参观房间。请他一起玩，帮他找到玩具。听清是在问谁，还是问在哪里。",
+      "words": [
+        "mother",
+        "living-room",
+        "bedroom",
+        "chair"
+      ],
+      "lines": [
+        "my-mother",
+        "this-is-the-living-room",
+        "its-behind-the-chair",
+        "whos-this",
+        "lets-play",
+        "where-is-the-teddy-bear"
+      ],
+      "games": [
+        {
+          "type": "hunt"
+        },
+        {
+          "type": "quiz",
+          "rounds": [
+            {
+              "clue": "👩　介绍妈妈。",
+              "voice": "介绍妈妈。",
+              "answer": "my-mother",
+              "other": [
+                "this-is-the-living-room",
+                "its-behind-the-chair"
+              ],
+              "ask": "whos-this"
+            },
+            {
+              "clue": "🛋️　带朋友参观客厅。",
+              "voice": "带朋友参观客厅。",
+              "answer": "this-is-the-living-room",
+              "other": [
+                "my-mother",
+                "lets-play"
+              ]
+            },
+            {
+              "clue": "🧸　邀请他一起玩。",
+              "voice": "邀请他一起玩。",
+              "answer": "lets-play",
+              "other": [
+                "my-mother",
+                "where-is-the-teddy-bear"
+              ]
+            },
+            {
+              "clue": "小熊在椅子后。",
+              "voice": "小熊在椅子后。",
+              "answer": "its-behind-the-chair",
+              "other": [
+                "my-mother",
+                "this-is-the-living-room"
+              ],
+              "ask": "where-is-the-teddy-bear"
+            }
+          ]
+        },
+        {
+          "type": "speak",
+          "turns": [
+            [
+              "whos-this",
+              "my-mother"
+            ],
+            "this-is-the-living-room",
+            "lets-play",
+            "where-is-the-teddy-bear",
+            [
+              "where-is-the-teddy-bear",
+              "its-behind-the-chair"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
