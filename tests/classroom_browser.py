@@ -16,6 +16,37 @@ def click(page, action):
     page.locator(f'[data-a="{action}"]').first.click()
 
 
+def mobile_screen(browser):
+    for width, height in [(320, 640), (390, 844)]:
+        page = browser.new_page(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True)
+        page.context.set_offline(True)
+        page.goto(GAME)
+        page.wait_for_selector(".gear")
+        assert page.locator("[data-a=setup]").count() == 1
+        assert page.evaluate("""() => {
+            const map = $('.islandYear').getBoundingClientRect();
+            return $$('.tophud nav button').every(btn=>{
+                const r=btn.getBoundingClientRect();
+                return r.top>=map.top && r.left>=0 && r.right<=map.right;
+            });
+        }""")
+        click(page, "setup")
+        click(page, "tab:0")
+        assert page.locator("#aliSecret").is_visible()
+        click(page, "fullscreen")
+        page.wait_for_selector("html.turn", state="attached", timeout=4000)
+        assert page.locator("[data-a=fullscreen]").inner_text().strip() == "退出全屏"
+        click(page, "close")
+        click(page, "begin")
+        page.wait_for_selector(".cinema")
+        click(page, "teachExit")
+        click(page, "setup")
+        click(page, "fullscreen")
+        page.wait_for_function("!screenActive() && !document.documentElement.classList.contains('turn')")
+        page.close()
+    print("PASS portrait toolbar, settings and fullscreen round trip", flush=True)
+
+
 def tower_time(browser):
     # Browser-local time is eight hours ahead of these UTC timestamps.
     tab = browser.new_page(timezone_id="Asia/Singapore", reduced_motion="reduce")
@@ -253,6 +284,7 @@ if __name__ == "__main__":
         browser.close()
         browser = pw.chromium.launch(channel="chrome", headless=True,
                                      args=["--autoplay-policy=no-user-gesture-required"])
+        mobile_screen(browser)
         tower_time(browser)
         local_preview(browser)
         for w, h in [(1366, 768), (1920, 1080)]:

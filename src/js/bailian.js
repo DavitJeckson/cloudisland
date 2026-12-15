@@ -83,5 +83,5 @@ clearTimeout(timer);if(probeCtl!==c)return;btn.disabled=false;probeCtl=null;$('#
 const validAliKey=s=>/^sk-[A-Za-z0-9_~.=-]{6,220}$/.test(s);
 function clearAli(){
 stopProbe();aliKey='';readings.clear();$('#aliSecret').value='';micAllowed=false;$('#probeHint').textContent='本页 Key 已清除，百炼已停用。';
-$$('.modelList small').forEach(el=>el.textContent='未启用');$('.keyPanel .row small').textContent='未启用';$$('[data-a="testAli"]').forEach(el=>el.disabled=false);updateBadge()
+$$('.modelList small').forEach(el=>el.textContent='未启用');$('.keyPanel .row small').textContent='未启用';$$('[data-a="testAli"]').forEach(el=>el.disabled=false)
 }

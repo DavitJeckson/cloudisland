@@ -50,9 +50,6 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
 @media(min-aspect-ratio: 2/1){.world{width:min(100vw,206vh);box-shadow:0 0 60px #07547580}.stage{width:min(90vw,180vh)}#app{background:linear-gradient(#86d8f1,#38c9d9)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-
-.aiBadge.hud{background:linear-gradient(#8a85ff,#675be7);border-color:#f4f3ff;color:white;box-shadow:inset 0 -3px #574bd2,0 4px #463cae,0 6px 12px #3335653b}
-.aiBadge.hud.bOn{background:linear-gradient(#51cfad,#129a87);box-shadow:inset 0 -3px #078875,0 4px #106755}
 .prefs{width:min(42em,94vw)}.keyPanel{display:grid;gap:.8em}.keyPanel .row:first-child{justify-content:space-between}.keyPanel .row b{font-size:1.12em;color:#5044ba}.keyPanel label{font-size:.9em;justify-content:space-between}.keyPanel input{max-width:77%}.keyPanel p{margin:0}.modelList{background:white;border-radius:1em;border:2px solid #deedf0;overflow:hidden}
 .modelList div{display:grid;align-items:center;grid-template-columns:23% 40% 37%;padding:.71em 1em;border-bottom:1px solid #e4eff1;font-size:.89em}.modelList div:last-child{border:none}.modelList span{color:#50667f;font-family:monospace}.modelList small{text-align:right;font-size:.9em}.fine{color:#159b70}.issue{color:#b1401e}#probeHint{text-align:center}.keyPanel .link{border:1px solid #9dcad6;padding:.45em 1em;background:#fff}
 
@@ -104,7 +101,7 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
 @media(max-aspect-ratio:4/3){
  .world.islandYear{width:100vw;height:73vw;--u:1.15vw}
  .islandYear .spot{font-size:1.65vw}
- .islandYear .tophud{top:-6%}.islandYear .tophud nav .btn{font-size:1.58vw}
+ .islandYear .tophud{top:1.5%}.islandYear .tophud nav .btn{font-size:1.92vw}
  .islandYear .dock{bottom:1.8%}
 }
 @media(max-width:740px){.unitTabs{grid-template-columns:repeat(4,1fr)}.modelList div{grid-template-columns:27% 42% 31%;font-size:.79em;padding:.6em .3em}.prefs .tabs .btn{font-size:.8em;padding:.45em .3em}.prefs .fields,.prefs .toggles{grid-template-columns:1fr;flex-wrap:wrap}}
@@ -129,6 +126,29 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
 .chatWorld #sendline{flex:1;font-size:1em}
 .chatWorld .micbar{position:absolute;top:-2.8em;left:50%;translate:-50% 0;background:white;border-radius:2em}
 .chatWorld #heard:not(:empty){padding:.4em .85em}
+
+.screenToggle{margin-left:auto;margin-right:.9em;color:#087698;background:#e6faff;border-color:#b6edf7;box-shadow:0 3px #86cada;min-height:2.4em;padding:.4em .85em;font-size:.94em}
+@media(max-width:600px){
+  .prefs{padding:1em;border-radius:1.25em}
+  .prefs .modalTitle h2{font-size:1.15em}
+  .prefs .screenToggle{font-size:.85em;margin-right:.5em;padding:.45em .58em}
+  .prefs .tabs{display:grid;grid-template-columns:1fr 1fr}
+  .prefs .tabs .btn{font-size:.92em}
+  .prefs .keyPanel input{min-width:0;flex:1}
+  .prefs .keyPanel .row{flex-wrap:wrap}
+  .prefs .modelList span{overflow-wrap:anywhere}
+  .prefs .pane label{white-space:normal}
+  .prefs .pane select{min-width:0;max-width:68%}
+}
+@media(max-width:600px) and (orientation:portrait){
+  .islandYear .tophud nav{gap:1vw}
+  .islandYear .tophud nav .btn{font-size:2.55vw;border-radius:3em;border-width:1.5px;box-shadow:0 2px #5ab5d4;height:2.85em;min-height:2.85em;padding:.35em .6em}
+  .islandYear .spot .label{min-height:2.95em}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .islandYear .tophud nav .btn{font-size:1.34vw;border-width:2px}
+  .prefs{padding:1em 1.4em}
+}
 
 .schoolBook{width:min(54em,94vw)}
 .schoolBook h3{font-size:1em;margin:.9em 0 .45em;color:#207a90}
@@ -210,13 +230,13 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
   .wordShelf .btn{min-width:7em}
 }
 @media(max-aspect-ratio:1/1){
-  .schoolStage{font-size:min(2.1vw,2.35vh);padding:2vw}
-  .schoolStage header{flex-wrap:wrap}.schoolTrail{order:3;width:100%;margin-top:.8em}
-  .schoolPlay{display:flex;flex-direction:column;gap:1em}
-  .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
-  .schoolPlay .actor{width:7em}.schoolPlay .actor img{height:7em}.schoolPlay .actor span{display:none}
-  .schoolTip{flex:1}.schoolTip:after{display:none}
-  .schoolCard{width:95vw;height:62vh}
+  :where(html:not(.turn)) .schoolStage{font-size:min(2.1vw,2.35vh);padding:2vw}
+  :where(html:not(.turn)) .schoolStage header{flex-wrap:wrap}:where(html:not(.turn)) .schoolTrail{order:3;width:100%;margin-top:.8em}
+  :where(html:not(.turn)) .schoolPlay{display:flex;flex-direction:column;gap:1em}
+  :where(html:not(.turn)) .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
+  :where(html:not(.turn)) .schoolPlay .actor{width:7em}:where(html:not(.turn)) .schoolPlay .actor img{height:7em}:where(html:not(.turn)) .schoolPlay .actor span{display:none}
+  :where(html:not(.turn)) .schoolTip{flex:1}:where(html:not(.turn)) .schoolTip:after{display:none}
+  :where(html:not(.turn)) .schoolCard{width:95vw;height:62vh}
 }
 
 /* The mole peeks at different times. No timers or penalties for missing a turn. */
@@ -415,3 +435,21 @@ dialog.cinema:modal{animation:none}
   .film footer{left:6%;right:6%}
   #filmCaption{font-size:1.15em}
 }
+
+/* Portrait touch screens without native landscape lock. Dialogs live in the top layer. */
+.turn #app,.turn dialog[open]{position:fixed;inset:50% auto auto 50%;margin:0;translate:-50% -50%;rotate:90deg}
+.turn #app,.turn dialog.cinema{width:100dvh;height:100vw}
+.turn .world{height:100vw}
+.turn .world.islandYear{width:min(100dvh,206vw);--u:min(1dvh,1.85vw)}
+.turn .islandYear .spot{font-size:calc(1.2 * var(--u))}
+.turn .islandYear .tophud nav .btn{font-size:calc(1.45 * var(--u));border-width:2px}
+.turn dialog:not(.cinema){width:min(42em,92dvh);max-width:95dvh;max-height:89vw}
+.turn .prefs .tabs{display:flex}
+.turn dialog.cinema{font-size:min(1.48dvh,2.62vw)}
+.turn .film{inset:0;height:auto;translate:none}
+.turn #actionArt{font-size:min(1.55dvh,2.7vw)}
+.turn .schoolStage{font-size:min(1.51dvh,2.62vw)}
+.turn .schoolPlay{width:min(93dvh,153vw)}
+.turn .schoolCard{height:min(73vw,43dvh)}
+.turn .chatWorld{font-size:min(1.4dvh,2.5vw)}
+.turn .chatWorld aside img{height:38vw}

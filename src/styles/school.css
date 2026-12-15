@@ -78,13 +78,13 @@
   .wordShelf .btn{min-width:7em}
 }
 @media(max-aspect-ratio:1/1){
-  .schoolStage{font-size:min(2.1vw,2.35vh);padding:2vw}
-  .schoolStage header{flex-wrap:wrap}.schoolTrail{order:3;width:100%;margin-top:.8em}
-  .schoolPlay{display:flex;flex-direction:column;gap:1em}
-  .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
-  .schoolPlay .actor{width:7em}.schoolPlay .actor img{height:7em}.schoolPlay .actor span{display:none}
-  .schoolTip{flex:1}.schoolTip:after{display:none}
-  .schoolCard{width:95vw;height:62vh}
+  :where(html:not(.turn)) .schoolStage{font-size:min(2.1vw,2.35vh);padding:2vw}
+  :where(html:not(.turn)) .schoolStage header{flex-wrap:wrap}:where(html:not(.turn)) .schoolTrail{order:3;width:100%;margin-top:.8em}
+  :where(html:not(.turn)) .schoolPlay{display:flex;flex-direction:column;gap:1em}
+  :where(html:not(.turn)) .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
+  :where(html:not(.turn)) .schoolPlay .actor{width:7em}:where(html:not(.turn)) .schoolPlay .actor img{height:7em}:where(html:not(.turn)) .schoolPlay .actor span{display:none}
+  :where(html:not(.turn)) .schoolTip{flex:1}:where(html:not(.turn)) .schoolTip:after{display:none}
+  :where(html:not(.turn)) .schoolCard{width:95vw;height:62vh}
 }
 
 /* The mole peeks at different times. No timers or penalties for missing a turn. */

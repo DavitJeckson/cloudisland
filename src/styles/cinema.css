@@ -170,3 +170,21 @@ dialog.cinema:modal{animation:none}
   .film footer{left:6%;right:6%}
   #filmCaption{font-size:1.15em}
 }
+
+/* Portrait touch screens without native landscape lock. Dialogs live in the top layer. */
+.turn #app,.turn dialog[open]{position:fixed;inset:50% auto auto 50%;margin:0;translate:-50% -50%;rotate:90deg}
+.turn #app,.turn dialog.cinema{width:100dvh;height:100vw}
+.turn .world{height:100vw}
+.turn .world.islandYear{width:min(100dvh,206vw);--u:min(1dvh,1.85vw)}
+.turn .islandYear .spot{font-size:calc(1.2 * var(--u))}
+.turn .islandYear .tophud nav .btn{font-size:calc(1.45 * var(--u));border-width:2px}
+.turn dialog:not(.cinema){width:min(42em,92dvh);max-width:95dvh;max-height:89vw}
+.turn .prefs .tabs{display:flex}
+.turn dialog.cinema{font-size:min(1.48dvh,2.62vw)}
+.turn .film{inset:0;height:auto;translate:none}
+.turn #actionArt{font-size:min(1.55dvh,2.7vw)}
+.turn .schoolStage{font-size:min(1.51dvh,2.62vw)}
+.turn .schoolPlay{width:min(93dvh,153vw)}
+.turn .schoolCard{height:min(73vw,43dvh)}
+.turn .chatWorld{font-size:min(1.4dvh,2.5vw)}
+.turn .chatWorld aside img{height:38vw}

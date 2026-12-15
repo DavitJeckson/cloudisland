@@ -17,12 +17,52 @@ function readProgress(payload){
   }
   return year;
 }
-function settings(page=0){
+// Fullscreen belongs to the document so native dialogs remain available.
+let pageOnly=false,lockingScreen=false;
+function screenActive(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement||pageOnly);
+}
+function screenLabel(){
+  return screenActive()?ic('shrink')+'退出全屏':ic('expand')+'全屏';
+}
+function syncScreen(){
+  const active=screenActive();
+  const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+  document.documentElement.classList.toggle('turn',active&&mobile&&innerHeight>innerWidth);
+  const control=$('[data-a=fullscreen]');
+  if(control)control.innerHTML=screenLabel();
+  if(!active&&lockingScreen){
+    lockingScreen=false;
+    try{screen.orientation?.unlock?.()}catch{}
+  }
+}
+async function toggleScreen(){
+  const root=document.documentElement;
+  const request=root.requestFullscreen||root.webkitRequestFullscreen;
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(screenActive()){
+    try{if(!pageOnly)await exit.call(document)}
+    catch{toast('请使用系统返回键或 Esc 退出全屏。')}
+    pageOnly=false;
+  }else{
+    try{await request.call(root)}
+    catch{pageOnly=true;toast('浏览器未开放全屏，已切换到铺满页面模式。')}
+    if(screenActive()&&!pageOnly&&(navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches)&&screen.orientation?.lock){
+      lockingScreen=true;
+      screen.orientation.lock('landscape').catch(()=>{lockingScreen=false});
+    }
+  }
+  syncScreen();
+}
+document.addEventListener('fullscreenchange',syncScreen);
+document.addEventListener('webkitfullscreenchange',syncScreen);
+window.addEventListener('resize',syncScreen);
+function settings(page=1){
 if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
-modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${round('close','close','取消')}</div>
-<div class="tabs">${['阿里云百炼','声音与练习','其他接口','学习记录'].map((x,i)=>button('tab:'+i,x,i===0?'active':'')).join('')}</div>
+modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
+<div class="tabs">${[[1,'声音与练习'],[0,'阿里云百炼'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
 <form id="prefs" autocomplete="off">
 <section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
@@ -72,8 +112,8 @@ micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
 toast(aliActive()?'百炼已启用 · Key 仅在本页有效':'设置已保存')
 }
-function setupAction(k,i){if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
-if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',j===i))}
+function setupAction(k,i){if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
+if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 if(k==='restore')$('#import').click()

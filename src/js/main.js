@@ -1,6 +1,8 @@
 
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)),app=$('#app'),pop=$('#popup'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
+shrink:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
 sound:'<path d="M11 4 5.5 9H2v6h3.5l5.5 5z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
 mute:'<path d="M11 4 5.5 9H2v6h3.5l5.5 5z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/>',
 mic:'<rect x="8.3" y="2" width="7.4" height="13" rx="3.7" fill="currentColor"/><path d="M4.5 11a7.5 7.5 0 0015 0M12 19v3m-4 0h8"/>',
@@ -54,8 +56,7 @@ function enter(name){
 }
 const stars=()=>Object.values(data.year).reduce((s,x)=>s+x.stars,0);
 const starLine=n=>`<div class="starline">${[1,2,3].map(i=>`<span class="${n<i?'dim':''}">${ic('star')}</span>`).join('')}</div>`;
-function updateBadge(){$$('.aiBadge').forEach(el=>{el.textContent=aliActive()?'百炼已启用':'百炼 AI';el.classList.toggle('bOn',aliActive())})}
-function soundBtns(){return button('setup',aliActive()?'百炼已启用':'百炼 AI','hud aiBadge '+(aliActive()?'bOn':''),'阿里云百炼设置')+round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')+round('setup','gear','设置','gear')}
+function soundBtns(){return round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')+round('setup','gear','设置','gear')}
 function confetti(){let fx=$('#fx');fx.innerHTML=Array.from({length:45},(_,i)=>`<i style="left:${Math.random()*100}%;--d:${Math.random()*.7}s;--x:${Math.random()*180-90}px;background:${['#ffbc23','#ff597f','#47dcbd','#a490f5','#fff288'][i%5]}"></i>`).join('');setTimeout(()=>fx.replaceChildren(),3000)}
 function act(a){
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
