@@ -564,7 +564,7 @@ function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){stopTeacherTimers();stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){cancelTeacherInvite();stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();
@@ -605,14 +605,14 @@ case 'setup':return settings();
 case 'sound':
   stopSong();
   data.sound=!data.sound;save();
-  if(!data.sound){silence();stopMusic();if(scene==='chat')stopTeacherTimers()}else{music();chime('pick')}
+  if(!data.sound){silence();stopMusic();if(scene==='chat')cancelTeacherInvite()}else{music();chime('pick')}
   if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
     renderSchoolGame();playQuestion(board);
   }
   $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
-case 'listen':if(scene==='chat')stopTeacherTimers();return listen();
+case 'listen':if(scene==='chat')cancelTeacherInvite();return listen();
 case 'readback':return replayBlob();
 case 'record':return recordOnly();
 default:if(pop.open)return setupAction(k,i);if(scene==='chat')return chatAction(k,i);if(scene==='school')return schoolAction(k,i);
@@ -2251,13 +2251,10 @@ function leaveTeacher(){
     if(board.game.type!=='song')playQuestion(board);
   }
 }
-let idleTeacherTimer,bubbleTimer;
-function stopTeacherTimers(){
-  clearTimeout(idleTeacherTimer);clearTimeout(bubbleTimer);
-  if(scene==='chat'&&$('#teacherBubble'))$('#teacherBubble').hidden=true;
-}
+let idleTeacherTimer;
+function cancelTeacherInvite(){clearTimeout(idleTeacherTimer)}
 function resetTeacherThread(){
-  stopTeacherTimers();chat=[];chatTurn=0;chatMode='ask';chatLast=[];chatNotice='';
+  cancelTeacherInvite();chat=[];chatTurn=0;chatMode='ask';chatLast=[];chatNotice='';
   newTeacherSession();
 }
 function clearChat(){
@@ -2273,18 +2270,8 @@ function inviteQuestion(){
   if(scene!=='chat'||chat.length||pop.open||document.hidden||recording||decoding||thinking||$('#msg').value)return;
   showLine(['','有问题可以问我噢。'],true);
 }
-function revealAnswer(line,automatic=false){
+function playTeacherReply(line,automatic=false){
   if(!line||line.me||scene!=='chat')return;
-  const bubble=$('#teacherBubble');
-  if(!bubble)return;
-  bubble.hidden=false;
-  clearTimeout(bubbleTimer);
-  // Allow time to read muted replies and keep the text visible throughout playback.
-  const hideAfter=ms=>{
-    clearTimeout(bubbleTimer);
-    bubbleTimer=setTimeout(()=>{bubble.hidden=true},ms);
-  };
-  hideAfter(Math.max(6500,(line.text.length+line.zh.length)*270));
   if(!data.sound){if(!automatic)toast('请先打开右上角的声音。');return}
   if(automatic&&!data.auto)return;
   const lines=[line.text];
@@ -2293,38 +2280,36 @@ function revealAnswer(line,automatic=false){
     else lines.push(sentence);
   }
   if(!lines[0])lines.shift();
-  hideAfter(120000);
-  speakQueue(lines,false,{role:hosts[sel].role,localOnly:line.invitation,
-    end:()=>{if(bubble===$('#teacherBubble'))hideAfter(4000)}});
+  speakQueue(lines,false,{role:hosts[sel].role,localOnly:line.invitation});
 }
 function showLine(arr,invitation=false){
   chatLast=arr.slice(0,2);
   const line={me:false,text:arr[0],zh:arr[1],invitation};
   chat.push(line);chat=chat.slice(-16);recordTeacherLine(line);
-  renderChat();revealAnswer(line,true);
+  renderChat();playTeacherReply(line,true);
 }
 function renderChat(){
   board={};correct=false;
   const last=chat.at(-1),answered=last&&!last.me;
   const heading=classroom?askContext().part.title:unitAt().place;
-  const online=configOn('llm');
+  const status=thinking?'老师正在想…':chatNotice;
   app.innerHTML=backdrop()+`<section class="askWorld">
     <header>${button('returnTeacher',ic(classroom?'book':'home')+(classroom?'回课堂':'回地图'),'hud')}
     <div class="askTitle">问老师 <span>${esc(heading)}</span></div><nav>${soundBtns()}</nav></header>
     <div class="askStage">
       <aside>${character(sel,'bob')}<b>${hosts[sel].name}老师 · ${hosts[sel].role} ${answered?round('sayPal','sound','重听老师回答','demo'):''}</b></aside>
-      <article id="teacherBubble" class="teacherReply" aria-live="polite" hidden>
+      <article id="teacherBubble" class="teacherReply" aria-live="polite" ${answered?'':'hidden'}>
         ${answered?(last.text?'<b>'+esc(last.text)+'</b>':'')+'<p>'+esc(last.zh)+'</p>':''}
       </article>
     </div>
     <footer class="paper askDock">
       <form id="sendline"><input id="msg" placeholder="中文或英语都可以，问问老师吧" aria-label="问老师" maxlength="160" autocomplete="off" ${thinking?'disabled':''}>
-      ${button('send','发送','primary')}${presetActive()&&aiService==='deepseek'?'<span class="btn langBtn">自动识别</span>':button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
+      ${button('send','发送','primary')}${presetActive()&&aiService==='deepseek'?'':button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
       ${button('listen',ic('mic')+'说话','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form>
       <div class="micbar"><span id="heard" role="status"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>
-      <small role="status">${esc(thinking?'老师正在想…':chatNotice||((online?'AI 老师':'离线练习')+' · '+(db&&!historyUnavailable?'对话文字保存在本机':'本机无法保存对话')+'，请勿透露个人信息。'))}</small>
+      ${status?'<small role="status">'+esc(status)+'</small>':''}
     </footer></section>`;
-  $('#msg').oninput=()=>clearTimeout(idleTeacherTimer);
+  $('#msg').oninput=cancelTeacherInvite;
   $('#sendline').onsubmit=e=>{e.preventDefault();sendChat($('#msg').value)};
 }
 const islandRiddle='白天躲起来，夜里眨眼睛，黑布上面亮晶晶。猜猜是什么？';
@@ -2411,7 +2396,7 @@ async function sendChat(text){
   if(!text||!/[a-z一-龥0-9]/i.test(text))return toast('说一句话，或打字提问吧。');
   if(sensitive(text))return toast('请用游戏里的名字，别说个人信息哦。');
   chatMode=teacherMode(text);
-  stopTeacherTimers();silence();cancelMic();chatNotice='';
+  cancelTeacherInvite();silence();cancelMic();chatNotice='';
   const question={me:true,text};chat.push(question);recordTeacherLine(question);chatTurn++;
   if(!configOn('llm'))return showLine(localLine(text));
   thinking=true;renderChat();
@@ -2437,7 +2422,7 @@ function chatAction(k,i){
     $('[data-a=lang]').textContent=chatLang==='zh'?'中文 ⇄':'英语 ⇄';
     return;
   }
-  if(k==='sayPal')return revealAnswer(chat.at(-1));
+  if(k==='sayPal')return playTeacherReply(chat.at(-1));
   if(k==='send')return sendChat($('#msg').value);
 }
 

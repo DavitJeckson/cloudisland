@@ -52,7 +52,7 @@ function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){stopTeacherTimers();stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){cancelTeacherInvite();stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();
@@ -93,14 +93,14 @@ case 'setup':return settings();
 case 'sound':
   stopSong();
   data.sound=!data.sound;save();
-  if(!data.sound){silence();stopMusic();if(scene==='chat')stopTeacherTimers()}else{music();chime('pick')}
+  if(!data.sound){silence();stopMusic();if(scene==='chat')cancelTeacherInvite()}else{music();chime('pick')}
   if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
     renderSchoolGame();playQuestion(board);
   }
   $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
-case 'listen':if(scene==='chat')stopTeacherTimers();return listen();
+case 'listen':if(scene==='chat')cancelTeacherInvite();return listen();
 case 'readback':return replayBlob();
 case 'record':return recordOnly();
 default:if(pop.open)return setupAction(k,i);if(scene==='chat')return chatAction(k,i);if(scene==='school')return schoolAction(k,i);

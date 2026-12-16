@@ -621,6 +621,7 @@ dialog.cinema:modal{animation:none}
  html:not(.turn) .teacherReply b{font-size:1.22em}
  html:not(.turn) .askDock{width:98%;padding:.7em}
  html:not(.turn) .askDock #sendline{display:grid;grid-template-columns:1fr 1fr 1fr}
+ html:not(.turn) .askDock #sendline:not(:has(.langBtn)){grid-template-columns:1fr 1fr}
  html:not(.turn) .askDock input{grid-column:1/-1;width:100%;font-size:16px}
  html:not(.turn) .askDock .btn{padding:.35em}
 }

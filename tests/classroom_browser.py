@@ -138,7 +138,8 @@ def preset_settings(page):
         click(page, "save")
         assert page.evaluate("aiService==='deepseek' && presetActive() && !JSON.stringify(data).includes(aiKey)")
         click(page, "chat")
-        assert page.locator(".langBtn").inner_text() == "自动识别"
+        assert not page.locator(".langBtn, .askDock small").count()
+        assert page.locator("#listen").is_visible()
         click(page, "returnTeacher")
         open_services()
         select.select_option("sg")
@@ -425,6 +426,12 @@ def ask_teacher(browser):
     page.fill('#msg','')
     page.evaluate("inviteQuestion()")
     assert "有问题可以问我" in page.locator("#teacherBubble").inner_text()
+    click(page, "sound")
+    assert page.locator("#teacherBubble").is_visible()
+    click(page, "sound")
+    click(page, "setup")
+    click(page, "save")
+    assert page.locator("#teacherBubble").is_visible()
     click(page, "sayPal")
     page.fill("#msg","讲个故事")
     click(page, "send")
@@ -460,6 +467,13 @@ def ask_teacher(browser):
     click(page, "chat")
     page.evaluate("""() => {
         window.calls=[];
+        window.finishedReplies=0;
+        const play=HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play=function(){
+            if(this.src.startsWith('data:audio/wav'))
+                this.addEventListener('ended',()=>finishedReplies++,{once:true});
+            return play.call(this);
+        };
         aiKey='sk-mockonly'; data.auto=true;
         window.fetch=async (_,opt)=>{
             const body=JSON.parse(opt.body);
@@ -478,7 +492,15 @@ def ask_teacher(browser):
     }""")
     page.fill("#msg", "老师，这个怎么用？")
     click(page, "send")
-    page.wait_for_function("calls.length===3")
+    page.wait_for_function("calls.length===3 && finishedReplies===2")
+    # Wait past the old four-second timeout, then replay both halves of the answer.
+    page.wait_for_timeout(4600)
+    bubble = page.locator("#teacherBubble")
+    assert bubble.is_visible()
+    reply = bubble.inner_text()
+    click(page, "sayPal")
+    page.wait_for_function("finishedReplies===4")
+    assert bubble.is_visible() and bubble.inner_text() == reply
     assert page.evaluate("""() => {
         const [q,en,zh]=calls, prompt=q.messages[0].content;
         return q.model==='deepseek-v4.1-flash-1214' &&
