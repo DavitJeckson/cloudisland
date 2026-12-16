@@ -30,6 +30,7 @@ async function presetCall(t,payload,signal,key=aiKey,service=aiService){
     if(t==='llm'){
       if(deep){params.model=deepModels.llm;params.thinking={type:'disabled'}}
       else params.enable_thinking=false;
+      params.response_format={type:'json_object'};
       params.stream=false;params.max_tokens=500;
     }
     body=JSON.stringify(params);
@@ -137,7 +138,10 @@ const btn=$('[data-a="testPreset"]');btn.disabled=true;
 const results=await Promise.all(Object.keys(aliModels).map(async t=>{
 let el=$('#probe-'+t);el.textContent='检测中…';el.className='';
 try{
-if(t==='llm'){const p=await presetCall(t,{messages:[{role:'user',content:'Reply with the English word hello.'}]},c.signal,key,service);if(!(await p.json()).choices?.[0]?.message?.content)throw Error('format')}
+if(t==='llm'){
+  const p=await presetCall(t,{messages:[{role:'user',content:'用 JSON 对象问好，格式为 {"en":"Hello!","zh":"你好！"}'}]},c.signal,key,service);
+  await readTeacherReply(p);
+}
 if(t==='tts'){const url=await presetSpeech('Hello, friend!',false,c.signal,key,service,true);
 if(c.signal.aborted)return false;
 await new Promise((resolve,reject)=>{const a=new Audio();const end=(ok)=>{a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');ok?resolve():reject(Error('audio'))};c.signal.addEventListener('abort',()=>end(false),{once:true});a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.preload='metadata';a.src=url})}
@@ -149,7 +153,7 @@ if(t==='asr'){
   if(!sample.text)throw Error('format')
 }
 if(probeCtl===c){el.textContent='可用';el.className='fine'}return true
-}catch(e){if(probeCtl===c){el.className='issue';el.textContent=apiMessage(e)}return false}
+}catch(e){if(probeCtl===c){el.className='issue';el.textContent=t==='llm'?teacherError(e):apiMessage(e)}return false}
 }));
 clearTimeout(timer);if(probeCtl!==c)return;btn.disabled=false;probeCtl=null;$('#probeHint').textContent=results.every(Boolean)?'三项检测通过。点击下方「保存设置」即可启用。':'请检查服务、Key、权限或网络。受跨域限制时，可用电脑本地启动包。'
 }

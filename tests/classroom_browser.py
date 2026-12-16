@@ -123,7 +123,7 @@ def preset_settings(page):
             response = client.getresponse.return_value
             response.status = 200
             response.read.return_value = {
-                '/chat/completions': b'{"choices":[{"message":{"content":"Hello"}}]}',
+                '/chat/completions': '{"choices":[{"message":{"content":{"en":"Hello","zh":"你好"}}}]}'.encode(),
                 '/v1/tools/asr': b'{"text":"Good morning."}',
                 '/v1/tools/tts': wav
             }[dest]
@@ -569,6 +569,31 @@ def ask_teacher(browser):
     click(page, "send")
     page.wait_for_function("calls.length===5")
     assert page.evaluate("chatLast[0]==='' && calls[4].input.text===chatLast[1] && !chatNotice")
+    # Continue the story after an empty response, then check failure recovery in the UI.
+    page.evaluate("""() => {
+        window.followups=[];
+        data.auto=false;
+        window.fetch=async (_,opt)=>{
+            followups.push(JSON.parse(opt.body));
+            const content=followups.length===2 ? '{"zh":"小船停在了码头。"}' : '';
+            return {ok:true,json:()=>({choices:[{message:{content}}]})};
+        };
+    }""")
+    page.fill("#msg","它后来呢？")
+    click(page,"send")
+    page.wait_for_function("followups.length===2 && !thinking")
+    assert bubble.inner_text() == "小船停在了码头。"
+    assert page.evaluate("""() => followups.every(({messages,response_format}) =>
+        response_format.type==='json_object' &&
+        messages.at(-3).content==='讲个故事' &&
+        JSON.parse(messages.at(-2).content).zh==='小船跟着星光回到了港口。' &&
+        messages.at(-1).content==='它后来呢？')""")
+    page.fill("#msg","还有呢？")
+    click(page,"send")
+    page.wait_for_function("followups.length===4 && !thinking")
+    assert page.input_value("#msg") == "还有呢？"
+    assert "再试一次" in page.locator(".askDock small").inner_text()
+    assert bubble.inner_text() == "小船停在了码头。"
     page.evaluate("""() => {window.fetch=(_,opt)=>new Promise((resolve,reject)=>{
         opt.signal.addEventListener('abort',()=>{window.cancelled=true;reject(Error('aborted'))})
     })}""")

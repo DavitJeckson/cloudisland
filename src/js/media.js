@@ -10,7 +10,7 @@ if(presetActive())return presetCall(t,payload,signal);
 let opt=data[t],headers={},body=payload;if(keys[t])headers.Authorization='Bearer '+keys[t];
 if(t!=='asr'){headers['Content-Type']='application/json';body=JSON.stringify(payload)}
 const r=await fetch(opt.url,{method:'POST',headers,body,signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
-if(!r.ok)throw Error('HTTP '+r.status);return r}
+if(!r.ok)throw Object.assign(Error('service'),{status:r.status});return r}
 function silence(){mapReading=false;voiceSeq++;clearTimeout(guideTimer);if(utter&&window.speechSynthesis)try{speechSynthesis.cancel()}catch{}utter=null;controller?.abort();controller=null;
 if(audioObj){audioObj.pause();if(audioObj.src.startsWith("blob:")&&audioObj.src!==blobURL)URL.revokeObjectURL(audioObj.src);audioObj=null}
 app.classList.remove('talking')}

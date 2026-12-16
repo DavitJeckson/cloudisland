@@ -20,7 +20,7 @@ fetch:async(url,opt)=>{
  }
  const d=JSON.parse(opt.body);
  if(url==='https://api.deepseek.com/chat/completions'){
-  assert.equal(d.model,"deepseek-flash");assert.equal(d.stream,false);
+  assert.equal(d.response_format.type,'json_object');assert.equal(d.model,"deepseek-flash");assert.equal(d.stream,false);
   assert.equal(d.thinking.type,"disabled");assert.ok(!('enable_thinking' in d));
   return {ok:true,json:()=>({choices:[{message:{content:'["Hi, Sunny!","你好呀！","Hi!","早上怎么说？"]'}}]})};
  }
@@ -32,7 +32,7 @@ fetch:async(url,opt)=>{
  const host="https://dashscope.aliyuncs.com";
  const chatApi=host+"/compatible-mode/v1/chat/completions";
  if(d.model==="deepseek-v4.1-flash-1214"){
-  assert.equal(url,chatApi);assert.equal(d.enable_thinking,false);assert.equal(d.stream,false);assert.equal(d.messages[0].role,'system');
+  assert.equal(d.response_format.type,'json_object');assert.equal(url,chatApi);assert.equal(d.enable_thinking,false);assert.equal(d.stream,false);assert.equal(d.messages[0].role,'system');
   if(d.messages.at(-1).content==='能换个例子吗？'){
     assert.ok(d.messages[0].content.includes('"例句":["Hello!"]'));
   }
@@ -68,10 +68,18 @@ assert.equal(parseTeacherReply('["","这是一个故事。"]')[1],'这是一个�
 assert.throws(()=>parseTeacherReply('["Wrong!","你错了","A","B"]'));
 const followup="an eraser\\n\\n橡皮前面说 an，像说一块橡皮。\\n\\nan eraser\\n\\n橡皮前面加 an 怎么说？";
 assert.equal(parseTeacherReply(followup)[0],"an eraser");
-assert.throws(()=>parseTeacherReply(followup.replace("橡皮前面说","你错了")),/format/);
+assert.throws(()=>parseTeacherReply(followup.replace("橡皮前面说","你错了")),/blocked/);
 assert.throws(()=>parseTeacherReply(followup+"\\n多余内容"),/format/);
 assert.throws(()=>parseTeacherReply('[broken'),/format/);
-assert.throws(()=>parseTeacherReply('普通的一段文字'),/format/);
+assert.equal(parseTeacherReply('小兔去散步。\\n小熊也来了。')[1],'小兔去散步。小熊也来了。');
+assert.equal(parseTeacherReply('小兔沿着河岸回家了。')[1],'小兔沿着河岸回家了。');
+assert.equal(parseTeacherReply('Good morning!\\n早上好。')[0],'Good morning!');
+assert.equal(parseTeacherReply('~~~json\\n{"en":"Hello!","zh":"你好！"}\\n~~~'.replaceAll('~',String.fromCharCode(96)))[1],'你好！');
+assert.equal(parseTeacherReply([{type:'text',text:'{"zh":"夜里星星亮了。"}'}])[0],'');
+assert.equal(parseTeacherReply('["Hello!","你好！","Hi","Hi"]')[1],'你好！');
+assert.throws(()=>parseTeacherReply('  '),/empty/);
+assert.throws(()=>parseTeacherReply('{"en":"Hello!","zh":"微信是多少？"}'),/blocked/);
+assert.throws(()=>parseTeacherReply('{"unrelated":"没有回答"}'),/format/);
 assert.equal(parseTeacherReply('["","小兔把星星挂在了灯塔上。","然后呢？","再讲一个"]')[0],'');
 assert.equal(localTopic('3+4=?')[1].includes('7'),true);
 assert.ok(localTopic('讲个故事')[1].includes('小兔'));
@@ -106,6 +114,61 @@ assert.ok((await presetSpeech('你好',true,signal)).startsWith('data:audio/wav;
 await assert.rejects(presetSpeech('fail',false,signal),e=>e.status===401);
 await assert.rejects(presetCall('llm',{},signal,aiKey,'invalid'),/config/);
 assert.ok(!JSON.stringify(data).includes(aiKey));
+
+// Exercise actual send/parse paths using deterministic, in-memory responses.
+const sent=[],responses=[];
+request=async(type,payload,signal)=>{
+  sent.push(JSON.parse(JSON.stringify(payload)));
+  const next=responses.shift();
+  if(next instanceof Error)throw next;
+  return {json:async()=>({choices:[next]})};
+};
+const reply=(content,finish_reason='stop')=>({message:{content},finish_reason});
+resetTeacherThread();
+showLine(['','有问题可以问我噢。'],true);
+for(let i=1;i<=15;i++){
+  responses.push(reply(JSON.stringify({en:'',zh:'老师回答'+i})));
+  await sendChat('问题'+i);
+  assert.equal(chatNotice,'');
+}
+const history=sent.at(-1).messages.slice(1);
+assert.equal(history.length,25);
+for(let i=0;i<12;i++){
+  assert.equal(history[i*2].role,'user');
+  assert.equal(history[i*2].content,'问题'+(i+3));
+  assert.equal(history[i*2+1].role,'assistant');
+  assert.equal(JSON.parse(history[i*2+1].content).zh,'老师回答'+(i+3));
+}
+assert.equal(history.at(-1).content,'问题15');
+assert.ok(!JSON.stringify(history).includes('有问题可以问我'));
+for(const failure of [reply('  '),reply('{"zh":"半截'),reply('未说完','length'),Object.assign(Error('service'),{status:503})]){
+  const count=sent.length;
+  responses.push(failure,reply('{"en":"","zh":"小熊后来回家了。"}'));
+  await sendChat('后来呢？');
+  assert.equal(sent.length,count+2);
+  assert.equal(chatLast[1],'小熊后来回家了。');
+  assert.equal(chatNotice,'');
+  assert.equal(JSON.stringify(sent.at(-1).messages.slice(1)),JSON.stringify(sent.at(-2).messages.slice(1)));
+}
+const before=JSON.stringify(chat);
+responses.push(reply(''),reply(''));
+await sendChat('继续说吧');
+assert.ok(chatNotice.includes('没收到老师的回答'));
+assert.equal(JSON.stringify(chat),before);
+assert.equal($('#msg').value,'继续说吧');
+for(const failure of [reply('','content_filter'),reply('你错了。'),Object.assign(Error('service'),{status:401}),Object.assign(Error('service'),{status:429})]){
+  const count=sent.length;
+  responses.push(failure);
+  await sendChat('换个问题');
+  assert.equal(sent.length,count+1);
+  assert.ok(chatNotice);
+  assert.equal(JSON.stringify(chat),before);
+}
+resetTeacherThread();
+responses.push(reply('{"en":"Hi!","zh":"你好！"}'));
+await sendChat('新对话');
+assert.equal(sent.at(-1).messages.length,2);
+console.log('PASS 15 turns, 12 complete pairs, JSON and text variants, retries, failures, new session');
 console.log('PASS browser model requests, key exclusion from storage, audio headers, English + Chinese TTS, chat');
 })()
 `,ctx).catch(e=>{console.error(e.stack.slice(-850));process.exitCode=1})
