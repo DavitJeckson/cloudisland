@@ -136,20 +136,75 @@ def preset_settings(page):
         assert sorted(calls) == sorted(('api.deepseek.com', dest, 'Bearer sk-sampledeepseek')
                                        for dest in start_game.DEEPSEEK.values())
         click(page, "save")
+        page.wait_for_function("!pop.open")
         assert page.evaluate("aiService==='deepseek' && presetActive() && !JSON.stringify(data).includes(aiKey)")
         click(page, "chat")
         assert not page.locator(".langBtn, .askDock small").count()
         assert page.locator("#listen").is_visible()
         click(page, "returnTeacher")
         open_services()
-        select.select_option("sg")
+        assert select.locator("option").count() == 2
+        select.select_option("cn")
         assert not key.input_value()
         click(page, "close")
         assert page.evaluate("aiService==='deepseek' && presetActive()")
         page.reload()
         page.wait_for_selector("[data-a=begin]")
-        assert page.evaluate("aiService==='deepseek' && !presetActive()")
-    print("PASS DeepSeek preset, three-service probe, switching and key privacy", flush=True)
+        assert page.evaluate("aiService==='deepseek' && aiKey==='sk-sampledeepseek'")
+        assert page.evaluate("""async()=>{
+            const row=await new Promise(resolve=>{
+              const r=db.transaction('credentials').objectStore('credentials').get('deepseek');
+              r.onsuccess=()=>resolve(r.result)
+            });
+            return !row.key.extractable && row.cipher.byteLength>0 && !JSON.stringify(data).includes(aiKey);
+        }""")
+        open_services()
+        assert not key.input_value() and "已记住" in key.get_attribute("placeholder")
+        select.select_option("cn")
+        key.fill("sk-samplebeijing")
+        click(page, "save")
+        page.wait_for_function("!pop.open")
+        page.reload()
+        page.wait_for_selector("[data-a=begin]")
+        assert page.evaluate("aiKey==='sk-samplebeijing' && presetSecrets.deepseek==='sk-sampledeepseek'")
+        open_services()
+        click(page, "clearPreset")
+        page.wait_for_function("!presetActive() && !writingKeys")
+        page.reload()
+        page.wait_for_selector("[data-a=begin]")
+        assert page.evaluate("!presetActive() && !presetSecrets.cn && !!presetSecrets.deepseek")
+        open_services()
+        select.select_option("deepseek")
+        click(page, "save")
+        page.wait_for_function("!pop.open")
+        assert page.evaluate("aiKey==='sk-sampledeepseek'")
+        open_services()
+        click(page, "clearPreset")
+        page.wait_for_function("!presetActive() && !writingKeys")
+        click(page, "close")
+    # Exercise custom keys without enabling or contacting any network service.
+    open_services()
+    click(page, "tab:2")
+    page.fill('[name="llmUrl"]', 'https://example.invalid/first')
+    page.fill('[name="llmKey"]', 'sample-custom-key')
+    page.fill('[name="ttsUrl"]', 'https://example.invalid/voice')
+    page.fill('[name="ttsKey"]', 'sample-voice-key')
+    click(page, "save")
+    page.wait_for_function("!pop.open")
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    assert page.evaluate("!presetActive() && keys.llm==='sample-custom-key' && keys.tts==='sample-voice-key'")
+    open_services()
+    click(page, "tab:2")
+    click(page, "forgetCustom:1")
+    page.wait_for_function("!writingKeys && !keys.tts")
+    page.fill('[name="llmUrl"]', 'https://example.invalid/second')
+    click(page, "save")
+    page.wait_for_function("!pop.open")
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    assert page.evaluate("!keys.llm && !keys.tts && !presetActive()")
+    print("PASS preset probe, persistence, switching, clearing and custom key isolation", flush=True)
 
 
 def local_preview(browser):
@@ -447,9 +502,8 @@ def ask_teacher(browser):
     page.fill("#msg", "5")
     click(page, "send")
     assert "Five stars" in page.locator(".teacherReply").inner_text()
-    click(page, "lang")
-    assert page.evaluate("chatLang==='en'")
-    click(page, "lang")
+    assert not page.locator('[data-a=lang]').count()
+    assert page.locator('#sendline button').count() == 2
     page.fill("#msg", "早上好怎么说？")
     click(page, "send")
     assert page.evaluate("chatLast[0]==='Good morning.'")
@@ -529,6 +583,36 @@ def ask_teacher(browser):
     print("PASS ask teacher from map, cinema and puzzle, adaptive prompt, bilingual TTS and cancellation", flush=True)
 
 
+def upgrade_credentials(browser):
+    page = browser.new_page()
+    page.context.set_offline(True)
+    page.goto(GAME)
+    page.wait_for_selector("[data-a=begin]")
+    page.evaluate("""async () => {
+        db.close();
+        await new Promise(resolve=>indexedDB.deleteDatabase('CloudIslandClub').onsuccess=resolve);
+        await new Promise(resolve=>{
+          const req=indexedDB.open('CloudIslandClub',2);
+          req.onupgradeneeded=()=>{
+            req.result.createObjectStore('player').put({...defaults(),unit:5,aiService:'sg'},'v1');
+            const messages=req.result.createObjectStore('teacherMessages',{autoIncrement:true});
+            messages.createIndex('session','session');
+            messages.add({session:'old',text:'hello'});
+          };
+          req.onsuccess=()=>{req.result.close();resolve()};
+        });
+    }""")
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    assert page.evaluate("db.version===3 && data.unit===5 && aiService==='cn' && !aiKey")
+    assert page.evaluate("""new Promise(resolve=>{
+        db.transaction('teacherMessages').objectStore('teacherMessages').get(1).onsuccess=e=>
+          resolve(e.target.result.text==='hello');
+    })""")
+    page.close()
+    print("PASS existing progress and transcripts preserved during credentials upgrade", flush=True)
+
+
 def teacher_history(browser):
     page = browser.new_page(viewport={"width": 1366, "height": 768})
     page.context.set_offline(True)
@@ -547,7 +631,7 @@ def teacher_history(browser):
     }""")
     page.reload()
     page.wait_for_selector("[data-a=begin]")
-    assert page.evaluate("data.unit===2 && db.version===2")
+    assert page.evaluate("data.unit===2 && db.version===3")
     click(page, "chat")
     page.evaluate("async()=>{for(let i=1;i<=12;i++)await sendChat(i+'+1')}")
     click(page, "returnTeacher")
@@ -676,6 +760,7 @@ if __name__ == "__main__":
         mobile_screen(browser)
         ask_teacher(browser)
         teacher_history(browser)
+        upgrade_credentials(browser)
         feedback_and_audio(browser)
         tower_time(browser)
         local_preview(browser)

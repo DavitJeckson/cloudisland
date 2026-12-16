@@ -5,7 +5,7 @@ function chatLine(i,branch=0){
 let chat=[],chatCtr=null,chatTurn=0,chatLast=[],thinking=false;
 function abortChat(){chatCtr?.abort();chatCtr=null;thinking=false}
 // Keep the actual game and cinema nodes, including selections, while the child asks.
-let classroom=null,chatLang='zh',chatMode='ask',chatNotice='';
+let classroom=null,chatMode='ask',chatNotice='';
 function askContext(){
   const u=unitAt(),r=yearProgress(),b=classroom?.board,t=classroom?.lecture;
   const part=t?.part||b?.part||u.parts[Math.max(0,nextPart(u,r))];
@@ -148,7 +148,7 @@ function renderChat(){
     </div>
     <footer class="paper askDock">
       <form id="sendline"><input id="msg" placeholder="中文或英语都可以，问问老师吧" aria-label="问老师" maxlength="160" autocomplete="off" ${thinking?'disabled':''}>
-      ${button('send','发送','primary')}${presetActive()&&aiService==='deepseek'?'':button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
+      ${button('send','发送','primary')}
       ${button('listen',ic('mic')+'说话','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form>
       <div class="micbar"><span id="heard" role="status"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>
       ${status?'<small role="status">'+esc(status)+'</small>':''}
@@ -261,11 +261,6 @@ async function sendChat(text){
 function chatAction(k,i){
   if(k==='returnTeacher')return leaveTeacher();
   if(recording||decoding||thinking)return;
-  if(k==='lang'){
-    chatLang=chatLang==='zh'?'en':'zh';
-    $('[data-a=lang]').textContent=chatLang==='zh'?'中文 ⇄':'英语 ⇄';
-    return;
-  }
   if(k==='sayPal')return playTeacherReply(chat.at(-1));
   if(k==='send')return sendChat($('#msg').value);
 }

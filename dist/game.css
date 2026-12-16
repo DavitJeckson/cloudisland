@@ -597,7 +597,6 @@ dialog.cinema:modal{animation:none}
 .askDock input{flex:1;min-width:0;border:2px solid #9acfe1;border-radius:1em;padding:.65em .9em;background:#f5fbff}
 .askDock small{display:block;margin-top:.75em;color:#47647c;font-size:.82em}
 .askDock .micbar{min-height:0;margin:0}
-.askDock .langBtn{color:#13678f;background:#e0f6ff}
 .askDock #heard:not(:empty){padding-top:.7em}
 @media(orientation:portrait){
  html:not(.turn) .film header .hud{padding:.35em .6em;gap:.25em}
@@ -620,8 +619,7 @@ dialog.cinema:modal{animation:none}
  html:not(.turn) .askWorld .btn{min-width:44px;min-height:44px}
  html:not(.turn) .teacherReply b{font-size:1.22em}
  html:not(.turn) .askDock{width:98%;padding:.7em}
- html:not(.turn) .askDock #sendline{display:grid;grid-template-columns:1fr 1fr 1fr}
- html:not(.turn) .askDock #sendline:not(:has(.langBtn)){grid-template-columns:1fr 1fr}
+ html:not(.turn) .askDock #sendline{display:grid;grid-template-columns:1fr 1fr}
  html:not(.turn) .askDock input{grid-column:1/-1;width:100%;font-size:16px}
  html:not(.turn) .askDock .btn{padding:.35em}
 }

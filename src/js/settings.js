@@ -75,9 +75,9 @@ modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fulls
 <label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
 <p class="sub">优先使用课程角色配音。启用 AI 服务后，会用所选服务识别语音，朗读新生成的中英文回答。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
-<section class="pane" hidden><p class="sub">高级设置。「AI 服务」中填入的 Key 优先。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
+<section class="pane" hidden><p class="sub">高级设置。「AI 服务」中填入的 Key 优先。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥默认在本浏览器记住，修改地址后需重新填写。</p>
 ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><label><input name="${k}On" type="checkbox"${checked(data[k].enabled)}>${name}</label></legend>
-<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
+<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="${keys[k]?'已记住 · 输入可替换':'可选'}"></label></div>${button('forgetCustom:'+Object.keys(providers).indexOf(k),'清除此接口的 Key','link')}</fieldset>`).join('')}
 <p class="sub">启用后，对话文字、本课词句、练习进度摘要、朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
 <label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
 <section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
@@ -92,7 +92,13 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
 setupAction('tab',page);bindPreset();
-for(const k in providers)$('#prefs').elements[k+'Key'].value=keys[k];
+for(const k in providers){
+  const fields=$('#prefs').elements;
+  fields[k+'Url'].oninput=()=>{
+    fields[k+'Key'].value='';
+    fields[k+'Key'].placeholder=keys[k]&&fields[k+'Url'].value.trim()===data[k].url?'已记住 · 输入可替换':'可选';
+  };
+}
 $('#prefs').onsubmit=e=>{e.preventDefault();saveSettings()};
 $('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
 if(file.size>100000)throw Error();
@@ -101,9 +107,11 @@ if(!year)toast('这份旧文件没有一年级单元记录，现有进度已保�
 else if(confirm('导入会替换当前学习进度，确定继续吗？')){data.year=year;save();map();toast('进度已恢复。')}
 }catch{toast('文件不符合本游戏的进度格式。')}e.target.value=''}
 }
-function saveSettings(){
+async function saveSettings(){
+if(writingKeys)return;
 let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs={},any=false;
-const secret=val('aiKey');if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
+const service=val('aiService');
+const secret=val('aiKey')||presetSecrets[service]||'';if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
 
 for(const k in providers){
 let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id')||(k==='llm'?aliModels.llm:'');any||=enabled;
@@ -112,15 +120,30 @@ if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
-const micChanged=secret!==aiKey||(!!secret&&val('aiService')!==aiService)||val('rec')!==data.rec||
-  configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==val('asrKey'));
-if(secret!==aiKey||aiService!==val('aiService'))readings.clear();aiKey=secret;aiService=val('aiService');data.aiService=aiService;
+const changes=[],nextKeys={};
+if(secret!== (presetSecrets[service]||''))changes.push([service,'',secret]);
+for(const k in providers){
+  const url=configs[k].url;
+  nextKeys[k]=val(k+'Key')||(url===data[k].url?keys[k]:'');
+  if(nextKeys[k]!==keys[k]||(nextKeys[k]&&url!==data[k].url))changes.push([k,url,nextKeys[k]]);
+}
+let remembered=true;
+if(changes.length){
+  writingKeys=true;
+  try{remembered=await writeCredentials(changes)}
+  catch{remembered=false}
+  finally{writingKeys=false}
+}
+const micChanged=secret!==aiKey||(!!secret&&service!==aiService)||val('rec')!==data.rec||
+  configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==nextKeys.asr);
+if(secret!==aiKey||aiService!==service)readings.clear();
+presetSecrets[service]=secret;aiKey=secret;aiService=service;data.aiService=service;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
-for(const k in providers)keys[k]=val(k+'Key');
+Object.assign(keys,nextKeys);
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
 if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
-toast(presetActive()?aiServices[aiService]+' 已启用 · Key 仅在本页有效':'设置已保存')
+toast(!remembered?'未能记住本次 Key，仅本页有效。':presetActive()?aiServices[aiService]+' 已启用':'设置已保存')
 }
 function setupAction(k,i){
 if(k==='unlock'){
@@ -130,7 +153,8 @@ if(k==='unlock'){
 if(!parentOK&&k==='tab'&&i!==1)return parentGate(i);
 if(!parentOK&&['backup','restore','testPreset','clearPreset'].includes(k))return;
 if(k==='tab')$('#parentGate').hidden=true;
-if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return clearPreset();
+if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return forgetCredential($('#prefs').elements.aiService.value);
+if(k==='forgetCustom')return forgetCredential(Object.keys(providers)[i]);
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='tab'&&i===4)loadTeacherHistory();
 if(k==='clearHistory'||k==='deleteHistory')return deleteTeacherHistory(k==='clearHistory',i);

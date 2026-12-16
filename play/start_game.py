@@ -14,7 +14,7 @@ PAGE = (ROOT / "index.html").read_bytes().replace(
 STATIC = re.compile(r"/(?:game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+(?:-[A-Za-z]+)?\.mp3|music/[\w-]+\.mp3)", re.ASCII)
 MIME = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".webp": "image/webp", ".mp3": "audio/mpeg"}
-HOSTS = {"cn": "dashscope.aliyuncs.com", "sg": "dashscope-intl.aliyuncs.com"}
+HOSTS = {"cn": "dashscope.aliyuncs.com"}
 CHAT = "/compatible-mode/v1/chat/completions"
 TARGETS = {
     "llm": (CHAT, "deepseek-v4.1-flash-1214"),
@@ -26,7 +26,7 @@ DEEPSEEK = {"llm": "/chat/completions", "asr": "/v1/tools/asr", "tts": "/v1/tool
 
 
 def relay(path, raw, auth, content_type="application/json"):
-    ali = re.fullmatch(r"/bailian/(cn|sg)/(tts|asr|llm)", path)
+    ali = re.fullmatch(r"/bailian/(cn)/(tts|asr|llm)", path)
     deep = re.fullmatch(r"/deepseek/(tts|asr|llm)", path)
     if not (ali or deep) or not re.fullmatch(r"Bearer sk-[A-Za-z0-9_~.=-]{6,220}", auth):
         return 400, b"{}"

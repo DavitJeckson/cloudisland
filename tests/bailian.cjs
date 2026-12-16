@@ -1,9 +1,10 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const samples=new Float32Array(16000).fill(.2);
 const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/game.js'),"utf8").replace(/\ninit\(\);/,'\n');
+const languages=[];
 const auth='sk-dummysample';
 const node={addEventListener(){},setAttribute(){},close(){},classList:{remove(){},add(){},toggle(){}}};
-const ctx={window:{addEventListener(){}},Image:class{},matchMedia:()=>({matches:false}),location:{hostname:'test'},document:{querySelector:()=>node,querySelectorAll:()=>[],addEventListener(){},body:node},btoa,performance,console,URL,Blob,AbortController,setTimeout,clearTimeout,clearInterval,assert,Buffer,
+const ctx={languages,window:{addEventListener(){}},Image:class{},matchMedia:()=>({matches:false}),location:{hostname:'test'},document:{querySelector:()=>node,querySelectorAll:()=>[],addEventListener(){},body:node},btoa,performance,console,URL,Blob,AbortController,setTimeout,clearTimeout,clearInterval,assert,Buffer,
 OfflineAudioContext:class{constructor(ch,len,sr){assert.equal(sr,16000)} async decodeAudioData(){return {duration:1,numberOfChannels:2,getChannelData(){return samples}}}},
 FormData:class extends FormData{constructor(){super()}get(k){return ({aiKey:auth,aiService:"cn",rate:"0.85",rec:"auto"})[k]??super.get(k)}has(k){return k==="hints"}},
 fetch:async(url,opt)=>{
@@ -38,7 +39,7 @@ fetch:async(url,opt)=>{
   return {ok:true,json:()=>({choices:[{message:{content:'["Hello!","你好！","Hi!","Good morning."]'}}]})}
  }
  if(d.model==="qwen3-asr-flash"){
-  assert.equal(url,chatApi);assert.ok(["en","zh"].includes(d.asr_options.language));assert.equal(d.asr_options.enable_itn,false);
+  assert.equal(url,chatApi);languages.push(d.asr_options.language);assert.equal(d.asr_options.enable_itn,false);
   const r=d.messages[0].content[0].input_audio.data;assert.ok(r.startsWith("data:audio/wav;base64,"));
   const b=Buffer.from(r.split(",")[1],"base64");assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.readUInt32LE(24),16000);
   assert.equal(b.readUInt16LE(22),1);assert.equal(b.readUInt16LE(34),16);assert.equal(b.readUInt32LE(40),38400);assert.equal(b.readInt16LE(44+2*1600),6553);
@@ -51,10 +52,14 @@ fetch:async(url,opt)=>{
 vm.runInNewContext(source+`
 (async()=>{
 let saved=''; save=()=>{saved=JSON.stringify(data)};map=()=>{};closePop=()=>{};toast=()=>{};
-saveSettings();assert.ok(presetActive());assert.ok(!saved.includes(aiKey));assert.ok(!saved.includes('aiKey'));
-assert.equal(aiService,'cn');assert.ok(speechFiles['Good morning.']);assert.equal(configOn('asr'),true);
+await saveSettings();assert.ok(presetActive());assert.ok(!saved.includes(aiKey));assert.ok(!saved.includes('aiKey'));
+assert.equal(aiService,'cn');assert.equal(migrate({aiService:'sg'}).aiService,'cn');assert.ok(speechFiles['Good morning.']);assert.equal(configOn('asr'),true);
 const signal=new AbortController().signal;
-let r=await presetHear(new Blob(['fake']),signal);assert.equal(r.text,'Hello, friend!');
+scene='school';
+let r=await recognizeClip(new Blob(['fake']),signal);
+scene='chat';
+await recognizeClip(new Blob(['fake']),signal);
+assert.equal(languages.length,2);assert.equal(languages[0],'en');assert.equal(languages[1],undefined);assert.equal(r.text,'Hello, friend!');
 for(const cn of [false,true])assert.equal(await presetSpeech(cn?'你好':'Hello',cn,signal),'https://bucket.oss-cn-beijing.aliyuncs.com/demo.wav');
 renderChat=()=>{};showLine(chatLine(0,0));
 await sendChat('Good morning.');

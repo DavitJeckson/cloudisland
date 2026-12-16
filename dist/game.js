@@ -167,11 +167,11 @@ function revisionMenu(){
 
 
 const aliModels=Object.freeze({llm:'deepseek-v4.1-flash-1214',asr:'qwen3-asr-flash',tts:'qwen-audio-3.1-tts-plus'});
-const aliHost={cn:'dashscope.aliyuncs.com',sg:'dashscope-intl.aliyuncs.com'};
+const aliHost={cn:'dashscope.aliyuncs.com'};
 const aliPaths={llm:'/compatible-mode/v1/chat/completions',asr:'/compatible-mode/v1/chat/completions',tts:'/api/v1/services/audio/tts/SpeechSynthesizer'};
 const deepPaths={llm:'/chat/completions',asr:'/v1/tools/asr',tts:'/v1/tools/tts'};
 const deepModels={llm:'deepseek-flash',asr:'自动识别语种',tts:'海星 / 暗潮'};
-const aiServices={cn:'阿里云百炼（北京）',deepseek:'DeepSeek',sg:'阿里云百炼（新加坡）'};
+const aiServices={cn:'阿里云百炼（北京）',deepseek:'DeepSeek'};
 const localBridge=location.hostname==='127.0.0.1'&&document.querySelector('meta[name="cloud-bridge"]')?.content==='local-v2';
 let aiKey='',aiService='cn',probeCtl=null;
 const readings=new Map();
@@ -220,7 +220,7 @@ try{let ctx=new OfflineAudioContext(1,1,16000),decoded=await ctx.decodeAudioData
 const x=decoded.getChannelData(0),y=new Float32Array(x.length+3200);y.set(x,1600);
 if(decoded.numberOfChannels>1){let z=decoded.getChannelData(1);for(let i=0;i<z.length;i++)y[i+1600]=(x[i]+z[i])*.5}
 return monoWav(y)}catch{throw Error('audio')}}
-async function presetHear(blob,signal,key=aiKey,service=aiService,language='en'){
+async function presetHear(blob,signal,key=aiKey,service=aiService,language){
   const wav=await transcode(blob);
   const deep=service==='deepseek';
   const payload=deep?wav:{messages:[{role:'user',content:[{type:'input_audio',input_audio:{data:wavURI(wav)}}]}],stream:false,asr_options:{language,enable_itn:false}};
@@ -271,29 +271,33 @@ function presetForm(){return `<div class="keyPanel">
 <label>API Key<input id="aiSecret" name="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="粘贴所选服务的 API Key"></label>
 <small id="keyStatus">${presetActive()?aiServices[aiService]+' 已启用':'只需一个 Key，模型和声音已配好。'}</small>
 <div class="modelList">${presetModels(aiService)}</div>
-<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到所选服务，按账户计费。请使用短期、限额 Key。Key 仅在本页使用，刷新即清除。</p>
-<div class="row">${button('testPreset','检测三项服务','link')+button('clearPreset','清空并停用','link')}</div>
+<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到所选服务，按账户计费。请使用短期、限额 Key。保存后本浏览器默认记住 Key。共用设备请在使用后清除。</p>
+<div class="row">${button('testPreset','检测三项服务','link')+button('clearPreset','清除此服务的 Key','link')}</div>
 <small id="probeHint" role="status">${probeNote}</small></div>`}
 function bindPreset(){
   const input=$('#aiSecret'),select=$('#prefs').elements.aiService;
-  input.value=aiKey;
+  input.value='';
   function reset(){
     stopProbe();
     $('[data-a="testPreset"]').disabled=false;
     $('.modelList').innerHTML=presetModels(select.value);
     $('#probeHint').textContent=probeNote;
-    $('#keyStatus').textContent=input.value?'保存设置后启用。':'只需一个 Key，模型和声音已配好。';
+    const saved=!!presetSecrets[select.value];
+    input.placeholder=saved?'已记住 · 输入新 Key 可替换':'粘贴'+aiServices[select.value]+'的 API Key';
+    $('#keyStatus').textContent=input.value?'保存设置后启用。':saved?
+      (aiService===select.value?'已启用。':'已记住此服务的 Key，保存设置后切换。'):'只需一个 Key，模型和声音已配好。';
   }
   input.oninput=reset;
   select.onchange=()=>{
-    // Never carry a credential to another provider or region.
+    // Never carry a credential to another provider.
     input.value='';reset();
-    input.placeholder='粘贴'+aiServices[select.value]+'的 API Key';
   };
+  reset();
 }
 function stopProbe(){probeCtl?.abort();probeCtl=null}
 async function probePreset(){
-const key=$('#aiSecret').value.trim(),service=$('#prefs').elements.aiService.value;
+const service=$('#prefs').elements.aiService.value;
+const key=$('#aiSecret').value.trim()||presetSecrets[service]||'';
 if(!validPresetKey(key))return toast('请先粘贴所选服务的 API Key。');
 stopProbe();const c=probeCtl=new AbortController(),timer=setTimeout(()=>c.abort(),20000);
 const btn=$('[data-a="testPreset"]');btn.disabled=true;
@@ -308,7 +312,7 @@ if(t==='asr'){
   if(location.protocol==='file:'){el.className='issue';el.textContent='请用本机启动器检测';return false}
   const response=await fetch(speechFiles['Good morning.'],{signal:c.signal});
   if(!response.ok)throw Error('audio');
-  const sample=await presetHear(await response.blob(),c.signal,key,service);
+  const sample=await presetHear(await response.blob(),c.signal,key,service,'en');
   if(!sample.text)throw Error('format')
 }
 if(probeCtl===c){el.textContent='可用';el.className='fine'}return true
@@ -317,10 +321,6 @@ if(probeCtl===c){el.textContent='可用';el.className='fine'}return true
 clearTimeout(timer);if(probeCtl!==c)return;btn.disabled=false;probeCtl=null;$('#probeHint').textContent=results.every(Boolean)?'三项检测通过。点击下方「保存设置」即可启用。':'请检查服务、Key、权限或网络。受跨域限制时，可用电脑本地启动包。'
 }
 const validPresetKey=s=>/^sk-[A-Za-z0-9_~.=-]{6,220}$/.test(s);
-function clearPreset(){
-stopProbe();aiKey='';readings.clear();$('#aiSecret').value='';micAllowed=false;$('#probeHint').textContent='本页 Key 已清除，预设服务已停用。';
-$$('.modelList small').forEach(el=>el.textContent='未启用');$('#keyStatus').textContent='未启用';$$('[data-a="testPreset"]').forEach(el=>el.disabled=false)
-}
 
 
 let ac,utter=null,audioObj=null,controller=null,voiceSeq=0,mediaRec=null,stream=null,asrPending=null,recog=null,recTimer=0,micSession=0,blobURL='',recording=false,decoding=false;
@@ -397,7 +397,7 @@ if(micAllowed){fn();return}
 modal(`<div class="modalTitle"><h2>${ic('mic')}开启麦克风</h2>${round('close','close','关掉')}</div><p>请先让家长确认。只用游戏里的名字，不要说出真实姓名、学校或地址。</p><p>${configOn('asr')?'语音会发给已设置的识别服务。':data.rec==='record'?'跟读录音只在本页临时回放。':'浏览器可能会联网处理语音。'}${configOn('llm')?'“问老师”会将对话、本课词句和练习进度摘要发给设置的服务。':''} 问老师的对话文字保存在本机，家长可在设置中管理。录音不保存。</p><div class="row">${button('close','暂不开启')+button('allow','允许本页使用','sky')}</div>`,'tiny');pendingMic=fn}
 function micUI(msg=''){
   const busy=decoding||recording;
-  $$('#activity button:not(#listen):not(#recordAlt), .chatChoices button, .askPrompts button, #sendline [data-a=lang], #sendline [data-a=send], [data-a=sayPal], [data-a=sayMe]').forEach(btn=>{
+  $$('#activity button:not(#listen):not(#recordAlt), #sendline [data-a=send], [data-a=sayPal]').forEach(btn=>{
     if(busy&&!btn.disabled){btn.disabled=true;btn.dataset.micBusy='1'}
     else if(!busy&&btn.dataset?.micBusy){btn.disabled=false;delete btn.dataset.micBusy}
   });
@@ -416,15 +416,25 @@ function listen(){if(scene==='school'&&(correct||!board.targets?.length))return;
 function recordOnly(){if(recording)return endRec();if(decoding)return;micPrompt(()=>startRec(true))}
 function endRec(){clearTimeout(recTimer);recording=false;decoding=true;micUI('正在听你的回答…');try{if(recog)recog.stop();else if(mediaRec)mediaRec.stop();else {cancelMic();return}}catch{micFail('请重新试一次。');return}
 let id=micSession;recTimer=setTimeout(()=>{if(micSession===id&&decoding){cancelMic();micFail('等待时间太长了，试试录音回听吧。')}},16000)}
+async function recognizeClip(blob,signal){
+  // Let the service detect the question language. Classroom practice targets English.
+  const language=scene==='chat'?undefined:'en';
+  if(presetActive())return presetHear(blob,signal,aiKey,aiService,language);
+  const fd=new FormData();
+  fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));
+  fd.append('model',data.asr.model);
+  if(language)fd.append('language',language);
+  return (await request('asr',fd,signal)).json();
+}
 function startRec(only){
 silence();cancelMic();let id=micSession;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let upload=!only&&configOn('asr');
 if(!only&&!upload&&SR&&data.rec!=='record'){
-try{const r=recog=new SR();r.lang=scene==='chat'&&chatLang==='zh'?'zh-CN':'en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=4;let returned=false;
+try{const r=recog=new SR();if(scene!=='chat')r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=4;let returned=false;
 r.onresult=e=>{if(id!==micSession||returned)return;returned=true;let arr=Array.from(e.results[0],v=>v.transcript.trim()).filter(Boolean);release();handleVoice(arr)};
 r.onerror=e=>{if(id!==micSession||returned)return;returned=true;micFail(({'not-allowed':'请检查麦克风权限。','no-speech':'没听清，再说一遍吧。','audio-capture':'没有找到可用的麦克风。','network':'识别服务未连接，请录音回听或自主跟读。'})[e.error]||'暂时无法识别，可以录音回听。')};
 r.onend=()=>{if(id===micSession&&!returned){returned=true;micFail('没听清，再说一遍吧。')}};
-r.start();recording=true;micUI(scene==='chat'&&chatLang==='zh'?'正在听，请用中文说…':'正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
+r.start();recording=true;micUI(scene==='chat'?'正在听，请说…':'正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
 }catch{recog=null}}
 if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail(scene==='chat'?'这里不能录音，可以打字提问。':'这里不能录音。可以自己读完点「我读完了」，或直接点选答案。');return}
 decoding=true;micUI('请允许使用麦克风…');
@@ -434,9 +444,9 @@ m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 m.onstop=async()=>{if(id!==micSession)return;clearTimeout(recTimer);s.getTracks().forEach(t=>t.stop());let blob=new Blob(chunks,{type:m.mimeType||'audio/webm'});release();if(!blob.size){micFail('没有录到声音，再试一次吧。');return}
 blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
 if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
-decoding=true;micUI('正在识别…');let fd=new FormData();fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',data.asr.model);fd.append('language',scene==='chat'?chatLang:'en');
+decoding=true;micUI('正在识别…');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
-try{let result=presetActive()?await presetHear(blob,c.signal,aiKey,aiService,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
+try{const result=await recognizeClip(blob,c.signal);if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
 catch(e){if(id===micSession)micFail(presetActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
 };
 m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点「说完了」。':'录音回听模式，说完请点「说完了」。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)
@@ -540,11 +550,12 @@ const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.f
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
 const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
-function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',2);
+function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',3);
 r.onupgradeneeded=()=>{
   const database=r.result;
   if(!database.objectStoreNames.contains('player'))database.createObjectStore('player');
-  database.createObjectStore('teacherMessages',{autoIncrement:true}).createIndex('session','session');
+  if(!database.objectStoreNames.contains('teacherMessages'))database.createObjectStore('teacherMessages',{autoIncrement:true}).createIndex('session','session');
+  database.createObjectStore('credentials',{keyPath:'slot'});
 };
 r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
 function save(){
@@ -634,7 +645,8 @@ function migrate(saved){
   if(old)state.unit=saved.book===2?0:saved.book*6+saved.unit;
   if(!schoolUnits[state.unit])state.unit=0;
   // Legacy six-course records stay untouched in IndexedDB and never count toward the year.
-  delete state.book;delete state.selected;
+  delete state.book;delete state.selected;delete state.aliArea;
+  if(!Object.hasOwn(aiServices,state.aiService))state.aiService='cn';
   state.year=newYear();
   if(saved.year)for(const u of allCourses){
     if(!saved.year[u.id])continue;
@@ -646,7 +658,8 @@ function migrate(saved){
   return state;
 }
 async function init(){
-  try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:data.aliArea==='sg'?'sg':'cn'}catch(e){db=null}
+  try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:'cn'}catch(e){db=null}
+  await restoreCredentials();
   map();
 }
 
@@ -2154,6 +2167,83 @@ function deleteTeacherHistory(all,index){
   }catch{failed()}
 }
 
+// Separate from player progress, chat history and exported files. The browser
+// holds the non-extractable key too, so this is not a boundary against same-origin JS.
+const presetSecrets=Object.create(null);
+let writingKeys=false;
+
+async function sealCredential(slot,scope,value){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12)),encoder=new TextEncoder();
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(slot+'|'+scope)},key,encoder.encode(value));
+  return {slot,scope,key,iv,cipher};
+}
+async function restoreCredentials(){
+  if(!db)return;
+  try{
+    const rows=await new Promise((resolve,reject)=>{
+      const req=db.transaction('credentials').objectStore('credentials').getAll();
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    for(const {slot,scope,key,iv,cipher} of rows){
+      const preset=Object.hasOwn(aiServices,slot);
+      if(!preset&&(!Object.hasOwn(keys,slot)||scope!==data[slot]?.url))continue;
+      try{
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,
+          additionalData:new TextEncoder().encode(slot+'|'+scope)},key,cipher);
+        const value=new TextDecoder().decode(plain);
+        if(preset)presetSecrets[slot]=value;
+        else keys[slot]=value;
+      }catch{toast('有一项 API Key 无法读取，请在设置中重新填写。')}
+    }
+    aiKey=presetSecrets[aiService]||'';
+  }catch{toast('本机无法读取 API Key，请在设置中重新填写。')}
+}
+async function writeCredentials(changes){
+  if(!db)return false;
+  const rows=await Promise.all(changes.map(([slot,scope,value])=>value?sealCredential(slot,scope,value):{slot}));
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('credentials','readwrite');
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error);
+    const store=tx.objectStore('credentials');
+    try{
+      for(const row of rows){
+        if(row.cipher)store.put(row);
+        else store.delete(row.slot);
+      }
+    }catch(err){tx.abort();reject(err)}
+  });
+  return true;
+}
+async function forgetCredential(slot){
+  if(!parentOK||writingKeys)return;
+  const preset=Object.hasOwn(aiServices,slot);
+  if(!preset&&!Object.hasOwn(keys,slot))return;
+  const form=$('#prefs');
+  const input=form.elements[preset?'aiKey':slot+'Key'];
+  writingKeys=true;
+  stopProbe();
+  try{
+    await writeCredentials([[slot]]);
+    if(preset){
+      delete presetSecrets[slot];
+      if(slot===aiService){aiKey='';readings.clear();micAllowed=false}
+    }else{
+      keys[slot]='';
+      if(slot==='asr')micAllowed=false;
+    }
+    if(form===$('#prefs')&&(!preset||form.elements.aiService.value===slot)){
+      input.value='';
+      if(preset)form.elements.aiService.onchange();
+      else input.placeholder='可选';
+    }
+    toast('已清除该服务的 API Key。');
+  }catch{toast('未能清除已保存的 Key，请检查浏览器存储权限。')}
+  finally{writingKeys=false}
+}
+
 // Each first response leads to its own follow-up, then back to the topic.
 function chatLine(i,branch=0){
   return schoolUnits[i].chat[['start','first','second'][branch]||'start'];
@@ -2161,7 +2251,7 @@ function chatLine(i,branch=0){
 let chat=[],chatCtr=null,chatTurn=0,chatLast=[],thinking=false;
 function abortChat(){chatCtr?.abort();chatCtr=null;thinking=false}
 // Keep the actual game and cinema nodes, including selections, while the child asks.
-let classroom=null,chatLang='zh',chatMode='ask',chatNotice='';
+let classroom=null,chatMode='ask',chatNotice='';
 function askContext(){
   const u=unitAt(),r=yearProgress(),b=classroom?.board,t=classroom?.lecture;
   const part=t?.part||b?.part||u.parts[Math.max(0,nextPart(u,r))];
@@ -2304,7 +2394,7 @@ function renderChat(){
     </div>
     <footer class="paper askDock">
       <form id="sendline"><input id="msg" placeholder="中文或英语都可以，问问老师吧" aria-label="问老师" maxlength="160" autocomplete="off" ${thinking?'disabled':''}>
-      ${button('send','发送','primary')}${presetActive()&&aiService==='deepseek'?'':button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
+      ${button('send','发送','primary')}
       ${button('listen',ic('mic')+'说话','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form>
       <div class="micbar"><span id="heard" role="status"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>
       ${status?'<small role="status">'+esc(status)+'</small>':''}
@@ -2417,11 +2507,6 @@ async function sendChat(text){
 function chatAction(k,i){
   if(k==='returnTeacher')return leaveTeacher();
   if(recording||decoding||thinking)return;
-  if(k==='lang'){
-    chatLang=chatLang==='zh'?'en':'zh';
-    $('[data-a=lang]').textContent=chatLang==='zh'?'中文 ⇄':'英语 ⇄';
-    return;
-  }
   if(k==='sayPal')return playTeacherReply(chat.at(-1));
   if(k==='send')return sendChat($('#msg').value);
 }
@@ -2503,9 +2588,9 @@ modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fulls
 <label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
 <p class="sub">优先使用课程角色配音。启用 AI 服务后，会用所选服务识别语音，朗读新生成的中英文回答。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
-<section class="pane" hidden><p class="sub">高级设置。「AI 服务」中填入的 Key 优先。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
+<section class="pane" hidden><p class="sub">高级设置。「AI 服务」中填入的 Key 优先。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥默认在本浏览器记住，修改地址后需重新填写。</p>
 ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><label><input name="${k}On" type="checkbox"${checked(data[k].enabled)}>${name}</label></legend>
-<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
+<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="${keys[k]?'已记住 · 输入可替换':'可选'}"></label></div>${button('forgetCustom:'+Object.keys(providers).indexOf(k),'清除此接口的 Key','link')}</fieldset>`).join('')}
 <p class="sub">启用后，对话文字、本课词句、练习进度摘要、朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
 <label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
 <section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
@@ -2520,7 +2605,13 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
 setupAction('tab',page);bindPreset();
-for(const k in providers)$('#prefs').elements[k+'Key'].value=keys[k];
+for(const k in providers){
+  const fields=$('#prefs').elements;
+  fields[k+'Url'].oninput=()=>{
+    fields[k+'Key'].value='';
+    fields[k+'Key'].placeholder=keys[k]&&fields[k+'Url'].value.trim()===data[k].url?'已记住 · 输入可替换':'可选';
+  };
+}
 $('#prefs').onsubmit=e=>{e.preventDefault();saveSettings()};
 $('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
 if(file.size>100000)throw Error();
@@ -2529,9 +2620,11 @@ if(!year)toast('这份旧文件没有一年级单元记录，现有进度已保�
 else if(confirm('导入会替换当前学习进度，确定继续吗？')){data.year=year;save();map();toast('进度已恢复。')}
 }catch{toast('文件不符合本游戏的进度格式。')}e.target.value=''}
 }
-function saveSettings(){
+async function saveSettings(){
+if(writingKeys)return;
 let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs={},any=false;
-const secret=val('aiKey');if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
+const service=val('aiService');
+const secret=val('aiKey')||presetSecrets[service]||'';if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
 
 for(const k in providers){
 let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id')||(k==='llm'?aliModels.llm:'');any||=enabled;
@@ -2540,15 +2633,30 @@ if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
-const micChanged=secret!==aiKey||(!!secret&&val('aiService')!==aiService)||val('rec')!==data.rec||
-  configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==val('asrKey'));
-if(secret!==aiKey||aiService!==val('aiService'))readings.clear();aiKey=secret;aiService=val('aiService');data.aiService=aiService;
+const changes=[],nextKeys={};
+if(secret!== (presetSecrets[service]||''))changes.push([service,'',secret]);
+for(const k in providers){
+  const url=configs[k].url;
+  nextKeys[k]=val(k+'Key')||(url===data[k].url?keys[k]:'');
+  if(nextKeys[k]!==keys[k]||(nextKeys[k]&&url!==data[k].url))changes.push([k,url,nextKeys[k]]);
+}
+let remembered=true;
+if(changes.length){
+  writingKeys=true;
+  try{remembered=await writeCredentials(changes)}
+  catch{remembered=false}
+  finally{writingKeys=false}
+}
+const micChanged=secret!==aiKey||(!!secret&&service!==aiService)||val('rec')!==data.rec||
+  configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==nextKeys.asr);
+if(secret!==aiKey||aiService!==service)readings.clear();
+presetSecrets[service]=secret;aiKey=secret;aiService=service;data.aiService=service;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
-for(const k in providers)keys[k]=val(k+'Key');
+Object.assign(keys,nextKeys);
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
 if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
-toast(presetActive()?aiServices[aiService]+' 已启用 · Key 仅在本页有效':'设置已保存')
+toast(!remembered?'未能记住本次 Key，仅本页有效。':presetActive()?aiServices[aiService]+' 已启用':'设置已保存')
 }
 function setupAction(k,i){
 if(k==='unlock'){
@@ -2558,7 +2666,8 @@ if(k==='unlock'){
 if(!parentOK&&k==='tab'&&i!==1)return parentGate(i);
 if(!parentOK&&['backup','restore','testPreset','clearPreset'].includes(k))return;
 if(k==='tab')$('#parentGate').hidden=true;
-if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return clearPreset();
+if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return forgetCredential($('#prefs').elements.aiService.value);
+if(k==='forgetCustom')return forgetCredential(Object.keys(providers)[i]);
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='tab'&&i===4)loadTeacherHistory();
 if(k==='clearHistory'||k==='deleteHistory')return deleteTeacherHistory(k==='clearHistory',i);

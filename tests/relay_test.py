@@ -54,7 +54,7 @@ class LauncherTests(unittest.TestCase):
                     client.return_value.request.assert_called_with(
                         'POST', target, raw, {'Content-Type': 'application/json', 'Authorization': auth}
                     )
-        self.assertEqual(client.call_count, 6)
+        self.assertEqual(client.call_count, 3)
 
     @patch.object(game, "HTTPSConnection")
     def test_rejects_invalid_input(self, client):
@@ -64,7 +64,7 @@ class LauncherTests(unittest.TestCase):
             ('/deepseek/llm', data, auth), ('/deepseek/asr', data, auth),
             ('/deepseek/tts', b'{"text":"Hello","voice_id":"unknown","format":"wav"}', auth),
             ('/deepseek/test', data, auth), ('/deepseek/llm', b'{"model":"deepseek-flash"}', ''),
-            ('/other', data, auth), ('/bailian/xx/llm', data, auth),
+            ('/other', data, auth), ('/bailian/xx/llm', data, auth), ('/bailian/sg/llm', data, auth),
             ('/bailian/cn/llm', data, ''), ('/bailian/cn/llm', b'{}', auth),
             ('/bailian/cn/tts', data, auth)
         ]:

@@ -73,7 +73,7 @@ if(micAllowed){fn();return}
 modal(`<div class="modalTitle"><h2>${ic('mic')}开启麦克风</h2>${round('close','close','关掉')}</div><p>请先让家长确认。只用游戏里的名字，不要说出真实姓名、学校或地址。</p><p>${configOn('asr')?'语音会发给已设置的识别服务。':data.rec==='record'?'跟读录音只在本页临时回放。':'浏览器可能会联网处理语音。'}${configOn('llm')?'“问老师”会将对话、本课词句和练习进度摘要发给设置的服务。':''} 问老师的对话文字保存在本机，家长可在设置中管理。录音不保存。</p><div class="row">${button('close','暂不开启')+button('allow','允许本页使用','sky')}</div>`,'tiny');pendingMic=fn}
 function micUI(msg=''){
   const busy=decoding||recording;
-  $$('#activity button:not(#listen):not(#recordAlt), .chatChoices button, .askPrompts button, #sendline [data-a=lang], #sendline [data-a=send], [data-a=sayPal], [data-a=sayMe]').forEach(btn=>{
+  $$('#activity button:not(#listen):not(#recordAlt), #sendline [data-a=send], [data-a=sayPal]').forEach(btn=>{
     if(busy&&!btn.disabled){btn.disabled=true;btn.dataset.micBusy='1'}
     else if(!busy&&btn.dataset?.micBusy){btn.disabled=false;delete btn.dataset.micBusy}
   });
@@ -92,15 +92,25 @@ function listen(){if(scene==='school'&&(correct||!board.targets?.length))return;
 function recordOnly(){if(recording)return endRec();if(decoding)return;micPrompt(()=>startRec(true))}
 function endRec(){clearTimeout(recTimer);recording=false;decoding=true;micUI('正在听你的回答…');try{if(recog)recog.stop();else if(mediaRec)mediaRec.stop();else {cancelMic();return}}catch{micFail('请重新试一次。');return}
 let id=micSession;recTimer=setTimeout(()=>{if(micSession===id&&decoding){cancelMic();micFail('等待时间太长了，试试录音回听吧。')}},16000)}
+async function recognizeClip(blob,signal){
+  // Let the service detect the question language. Classroom practice targets English.
+  const language=scene==='chat'?undefined:'en';
+  if(presetActive())return presetHear(blob,signal,aiKey,aiService,language);
+  const fd=new FormData();
+  fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));
+  fd.append('model',data.asr.model);
+  if(language)fd.append('language',language);
+  return (await request('asr',fd,signal)).json();
+}
 function startRec(only){
 silence();cancelMic();let id=micSession;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let upload=!only&&configOn('asr');
 if(!only&&!upload&&SR&&data.rec!=='record'){
-try{const r=recog=new SR();r.lang=scene==='chat'&&chatLang==='zh'?'zh-CN':'en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=4;let returned=false;
+try{const r=recog=new SR();if(scene!=='chat')r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=4;let returned=false;
 r.onresult=e=>{if(id!==micSession||returned)return;returned=true;let arr=Array.from(e.results[0],v=>v.transcript.trim()).filter(Boolean);release();handleVoice(arr)};
 r.onerror=e=>{if(id!==micSession||returned)return;returned=true;micFail(({'not-allowed':'请检查麦克风权限。','no-speech':'没听清，再说一遍吧。','audio-capture':'没有找到可用的麦克风。','network':'识别服务未连接，请录音回听或自主跟读。'})[e.error]||'暂时无法识别，可以录音回听。')};
 r.onend=()=>{if(id===micSession&&!returned){returned=true;micFail('没听清，再说一遍吧。')}};
-r.start();recording=true;micUI(scene==='chat'&&chatLang==='zh'?'正在听，请用中文说…':'正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
+r.start();recording=true;micUI(scene==='chat'?'正在听，请说…':'正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
 }catch{recog=null}}
 if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail(scene==='chat'?'这里不能录音，可以打字提问。':'这里不能录音。可以自己读完点「我读完了」，或直接点选答案。');return}
 decoding=true;micUI('请允许使用麦克风…');
@@ -110,9 +120,9 @@ m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 m.onstop=async()=>{if(id!==micSession)return;clearTimeout(recTimer);s.getTracks().forEach(t=>t.stop());let blob=new Blob(chunks,{type:m.mimeType||'audio/webm'});release();if(!blob.size){micFail('没有录到声音，再试一次吧。');return}
 blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
 if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
-decoding=true;micUI('正在识别…');let fd=new FormData();fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',data.asr.model);fd.append('language',scene==='chat'?chatLang:'en');
+decoding=true;micUI('正在识别…');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
-try{let result=presetActive()?await presetHear(blob,c.signal,aiKey,aiService,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
+try{const result=await recognizeClip(blob,c.signal);if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
 catch(e){if(id===micSession)micFail(presetActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
 };
 m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点「说完了」。':'录音回听模式，说完请点「说完了」。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)

@@ -1,10 +1,10 @@
 
 const aliModels=Object.freeze({llm:'deepseek-v4.1-flash-1214',asr:'qwen3-asr-flash',tts:'qwen-audio-3.1-tts-plus'});
-const aliHost={cn:'dashscope.aliyuncs.com',sg:'dashscope-intl.aliyuncs.com'};
+const aliHost={cn:'dashscope.aliyuncs.com'};
 const aliPaths={llm:'/compatible-mode/v1/chat/completions',asr:'/compatible-mode/v1/chat/completions',tts:'/api/v1/services/audio/tts/SpeechSynthesizer'};
 const deepPaths={llm:'/chat/completions',asr:'/v1/tools/asr',tts:'/v1/tools/tts'};
 const deepModels={llm:'deepseek-flash',asr:'自动识别语种',tts:'海星 / 暗潮'};
-const aiServices={cn:'阿里云百炼（北京）',deepseek:'DeepSeek',sg:'阿里云百炼（新加坡）'};
+const aiServices={cn:'阿里云百炼（北京）',deepseek:'DeepSeek'};
 const localBridge=location.hostname==='127.0.0.1'&&document.querySelector('meta[name="cloud-bridge"]')?.content==='local-v2';
 let aiKey='',aiService='cn',probeCtl=null;
 const readings=new Map();
@@ -53,7 +53,7 @@ try{let ctx=new OfflineAudioContext(1,1,16000),decoded=await ctx.decodeAudioData
 const x=decoded.getChannelData(0),y=new Float32Array(x.length+3200);y.set(x,1600);
 if(decoded.numberOfChannels>1){let z=decoded.getChannelData(1);for(let i=0;i<z.length;i++)y[i+1600]=(x[i]+z[i])*.5}
 return monoWav(y)}catch{throw Error('audio')}}
-async function presetHear(blob,signal,key=aiKey,service=aiService,language='en'){
+async function presetHear(blob,signal,key=aiKey,service=aiService,language){
   const wav=await transcode(blob);
   const deep=service==='deepseek';
   const payload=deep?wav:{messages:[{role:'user',content:[{type:'input_audio',input_audio:{data:wavURI(wav)}}]}],stream:false,asr_options:{language,enable_itn:false}};
@@ -104,29 +104,33 @@ function presetForm(){return `<div class="keyPanel">
 <label>API Key<input id="aiSecret" name="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="粘贴所选服务的 API Key"></label>
 <small id="keyStatus">${presetActive()?aiServices[aiService]+' 已启用':'只需一个 Key，模型和声音已配好。'}</small>
 <div class="modelList">${presetModels(aiService)}</div>
-<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到所选服务，按账户计费。请使用短期、限额 Key。Key 仅在本页使用，刷新即清除。</p>
-<div class="row">${button('testPreset','检测三项服务','link')+button('clearPreset','清空并停用','link')}</div>
+<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到所选服务，按账户计费。请使用短期、限额 Key。保存后本浏览器默认记住 Key。共用设备请在使用后清除。</p>
+<div class="row">${button('testPreset','检测三项服务','link')+button('clearPreset','清除此服务的 Key','link')}</div>
 <small id="probeHint" role="status">${probeNote}</small></div>`}
 function bindPreset(){
   const input=$('#aiSecret'),select=$('#prefs').elements.aiService;
-  input.value=aiKey;
+  input.value='';
   function reset(){
     stopProbe();
     $('[data-a="testPreset"]').disabled=false;
     $('.modelList').innerHTML=presetModels(select.value);
     $('#probeHint').textContent=probeNote;
-    $('#keyStatus').textContent=input.value?'保存设置后启用。':'只需一个 Key，模型和声音已配好。';
+    const saved=!!presetSecrets[select.value];
+    input.placeholder=saved?'已记住 · 输入新 Key 可替换':'粘贴'+aiServices[select.value]+'的 API Key';
+    $('#keyStatus').textContent=input.value?'保存设置后启用。':saved?
+      (aiService===select.value?'已启用。':'已记住此服务的 Key，保存设置后切换。'):'只需一个 Key，模型和声音已配好。';
   }
   input.oninput=reset;
   select.onchange=()=>{
-    // Never carry a credential to another provider or region.
+    // Never carry a credential to another provider.
     input.value='';reset();
-    input.placeholder='粘贴'+aiServices[select.value]+'的 API Key';
   };
+  reset();
 }
 function stopProbe(){probeCtl?.abort();probeCtl=null}
 async function probePreset(){
-const key=$('#aiSecret').value.trim(),service=$('#prefs').elements.aiService.value;
+const service=$('#prefs').elements.aiService.value;
+const key=$('#aiSecret').value.trim()||presetSecrets[service]||'';
 if(!validPresetKey(key))return toast('请先粘贴所选服务的 API Key。');
 stopProbe();const c=probeCtl=new AbortController(),timer=setTimeout(()=>c.abort(),20000);
 const btn=$('[data-a="testPreset"]');btn.disabled=true;
@@ -141,7 +145,7 @@ if(t==='asr'){
   if(location.protocol==='file:'){el.className='issue';el.textContent='请用本机启动器检测';return false}
   const response=await fetch(speechFiles['Good morning.'],{signal:c.signal});
   if(!response.ok)throw Error('audio');
-  const sample=await presetHear(await response.blob(),c.signal,key,service);
+  const sample=await presetHear(await response.blob(),c.signal,key,service,'en');
   if(!sample.text)throw Error('format')
 }
 if(probeCtl===c){el.textContent='可用';el.className='fine'}return true
@@ -150,7 +154,3 @@ if(probeCtl===c){el.textContent='可用';el.className='fine'}return true
 clearTimeout(timer);if(probeCtl!==c)return;btn.disabled=false;probeCtl=null;$('#probeHint').textContent=results.every(Boolean)?'三项检测通过。点击下方「保存设置」即可启用。':'请检查服务、Key、权限或网络。受跨域限制时，可用电脑本地启动包。'
 }
 const validPresetKey=s=>/^sk-[A-Za-z0-9_~.=-]{6,220}$/.test(s);
-function clearPreset(){
-stopProbe();aiKey='';readings.clear();$('#aiSecret').value='';micAllowed=false;$('#probeHint').textContent='本页 Key 已清除，预设服务已停用。';
-$$('.modelList small').forEach(el=>el.textContent='未启用');$('#keyStatus').textContent='未启用';$$('[data-a="testPreset"]').forEach(el=>el.disabled=false)
-}

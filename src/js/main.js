@@ -28,11 +28,12 @@ const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.f
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
 const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
-function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',2);
+function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',3);
 r.onupgradeneeded=()=>{
   const database=r.result;
   if(!database.objectStoreNames.contains('player'))database.createObjectStore('player');
-  database.createObjectStore('teacherMessages',{autoIncrement:true}).createIndex('session','session');
+  if(!database.objectStoreNames.contains('teacherMessages'))database.createObjectStore('teacherMessages',{autoIncrement:true}).createIndex('session','session');
+  database.createObjectStore('credentials',{keyPath:'slot'});
 };
 r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
 function save(){
@@ -122,7 +123,8 @@ function migrate(saved){
   if(old)state.unit=saved.book===2?0:saved.book*6+saved.unit;
   if(!schoolUnits[state.unit])state.unit=0;
   // Legacy six-course records stay untouched in IndexedDB and never count toward the year.
-  delete state.book;delete state.selected;
+  delete state.book;delete state.selected;delete state.aliArea;
+  if(!Object.hasOwn(aiServices,state.aiService))state.aiService='cn';
   state.year=newYear();
   if(saved.year)for(const u of allCourses){
     if(!saved.year[u.id])continue;
@@ -134,6 +136,7 @@ function migrate(saved){
   return state;
 }
 async function init(){
-  try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:data.aliArea==='sg'?'sg':'cn'}catch(e){db=null}
+  try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:'cn'}catch(e){db=null}
+  await restoreCredentials();
   map();
 }
