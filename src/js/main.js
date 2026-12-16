@@ -1,6 +1,7 @@
 
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)),app=$('#app'),pop=$('#popup'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+keyboard:'<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/>',
 expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
 shrink:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
 sound:'<path d="M11 4 5.5 9H2v6h3.5l5.5 5z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
@@ -53,7 +54,7 @@ function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){cancelTeacherInvite();stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();
@@ -70,9 +71,11 @@ let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
 if(k==='chat')return openChat();
 if(lecture)return lectureAction(k,i);
 switch(k){
-case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
+case 'mapTab':return switchMapTab(i);
+case 'phoneUnit':case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
 case 'begin':return beginSchool();
 case 'map':return map();
+case 'stickers':return stickerBook();
 case 'album':return notebook(i??data.unit);
 case 'festivals':return revisionMenu();
 case 'revision':return beginRevision(i);
@@ -94,14 +97,14 @@ case 'setup':return settings();
 case 'sound':
   stopSong();
   data.sound=!data.sound;save();
-  if(!data.sound){silence();stopMusic();if(scene==='chat')cancelTeacherInvite()}else{music();chime('pick')}
+  if(!data.sound){silence();stopMusic();}else{music();chime('pick')}
   if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
     renderSchoolGame();playQuestion(board);
   }
   $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
-case 'listen':if(scene==='chat')cancelTeacherInvite();return listen();
+case 'listen':return listen();
 case 'readback':return replayBlob();
 case 'record':return recordOnly();
 default:if(pop.open)return setupAction(k,i);if(scene==='chat')return chatAction(k,i);if(scene==='school')return schoolAction(k,i);

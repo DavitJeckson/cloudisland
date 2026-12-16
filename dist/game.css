@@ -45,7 +45,7 @@ nav .btn.round{width:2.95em;color:#2d8ad2}nav .gear{color:#4276aa}.hud .ic{width
 dialog{border-radius:1.7em;outline:0;width:min(39em,92vw);max-height:89dvh;padding:1.6em 1.85em 1.9em;color:inherit;scrollbar-width:thin;margin:auto;font-size:clamp(15px,1.17vw,20px)}dialog:modal{animation:pop .2s}dialog::backdrop{background:#173d66a6;backdrop-filter:blur(5px)}
 dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1.2;font-size:1.47em}dialog p{margin:.85em 0;line-height:1.68}.modalTitle{justify-content:space-between;margin-bottom:.92em}.modalTitle .round{width:2.3em;height:2.3em;min-height:0}.tabs{background:#e3f2f4;padding:.3em;border-radius:1.25em;margin:.9em 0 1.2em;gap:.2em}.tabs .btn{border:0;box-shadow:none;flex:1;padding:.46em .6em;font-size:.92em;background:transparent;color:#54728a;min-height:2.3em}.tabs .active{background:#fff;color:#0083bc;box-shadow:0 2px 6px #41719e36}
 .tiny{width:min(29em,90%)}.tiny .row{margin-top:1.5em}.pals .pal{height:3em}.pals .btn{flex-direction:column;font-size:.82em;padding:.5em .2em}.statrow{color:#31628a;background:#fff0c7;border-radius:.86em;padding:.65em;font-size:.92em;gap:.25em}
-.pane label{display:flex;align-items:center;gap:.42em;white-space:nowrap}.pane>label,.fields{margin:.75em 0;justify-content:space-between;font-size:.92em}.toggles,.fields{display:grid;grid-template-columns:1fr 1fr;gap:.8em;align-items:center}.toggles{margin-bottom:1.5em}.toggles label{cursor:pointer}.pane input,.pane select,#msg{border:2px solid #c8dfe5;border-radius:.68em;background:white;padding:.57em .7em;font:inherit;color:var(--ink);min-width:0;width:100%;font-size:.93em}.pane select{max-width:66%;padding-right:2.6em;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23285788' stroke-width='3' fill='none'/%3E%3C/svg%3E") no-repeat right .6em center/1.25em}.pane input[type=checkbox]{width:1.12em;height:1.12em;flex:none;accent-color:#159d87}.pane fieldset{border:2px solid #dfebea;border-radius:1em;padding:.75em 1em;margin:1em 0;background:#fffdf9;font-size:.93em;min-width:0}.pane legend{padding:0 .5em;color:#087f89}.fields{display:flex;margin-bottom:0}.fields label{flex:1;min-width:0;align-items:stretch;flex-direction:column}.pane .consent{white-space:normal;justify-content:flex-start}.savebar{padding-top:1em}.records>div{display:grid;grid-template-columns:12% 25% 26% 20% 17%;align-items:center;margin:.25em 0;font-size:.87em}.records .pal{height:3.2em}.records .starline{justify-content:flex-end}
+.pane label{display:flex;align-items:center;gap:.42em;white-space:nowrap}.pane>label,.fields{margin:.75em 0;justify-content:space-between;font-size:.92em}.toggles,.fields{display:grid;grid-template-columns:1fr 1fr;gap:.8em;align-items:center}.toggles{margin-bottom:1.5em}.toggles label{cursor:pointer}.pane input,.pane select,#msg{border:2px solid #c8dfe5;border-radius:.68em;background:white;padding:.57em .7em;font:inherit;color:var(--ink);min-width:0;width:100%;font-size:.93em}.pane select{max-width:66%;padding-right:.7em;appearance:auto;background:white}.pane input[type=checkbox]{width:1.12em;height:1.12em;flex:none;accent-color:#159d87}.pane fieldset{border:2px solid #dfebea;border-radius:1em;padding:.75em 1em;margin:1em 0;background:#fffdf9;font-size:.93em;min-width:0}.pane legend{padding:0 .5em;color:#087f89}.fields{display:flex;margin-bottom:0}.fields label{flex:1;min-width:0;align-items:stretch;flex-direction:column}.pane .consent{white-space:normal;justify-content:flex-start}.savebar{padding-top:1em}.records>div{display:grid;grid-template-columns:12% 25% 26% 20% 17%;align-items:center;margin:.25em 0;font-size:.87em}.records .pal{height:3.2em}.records .starline{justify-content:flex-end}
 .chatCard.playCard{height:95%;padding:1.2em 1.65em;gap:.65em;text-align:left}.chatCard h2{font-size:1.2em}.chatCard .modalTitle{margin-bottom:.1em}.chatlog{background:#ddf2fa99;border-radius:1.15em;padding:1em;display:flex;flex-direction:column;overflow:auto;flex:1;min-height:7em;gap:.65em;scrollbar-width:thin}.bubble{max-width:85%;align-self:flex-start;background:white;padding:.63em .95em;font-size:1.03em;border-radius:1em 1em 1em .25em;box-shadow:0 2px 3px #27699d1a;overflow-wrap:anywhere}.bubble.me{align-self:flex-end;background:#c2f6cf;border-radius:1em 1em .25em 1em}.bubble small{display:block;font-size:.8em;margin-top:.25em}.bubble .btn.mini{font-size:.64em;vertical-align:middle}.replies,#sendline{display:flex;gap:.6em;font-size:.91em;justify-content:center}.replies .btn{min-height:2.25em;padding:.5em .86em;white-space:normal;overflow-wrap:anywhere}.chatStage .micbar{font-size:.77em}
 @media(min-aspect-ratio: 2/1){.world{width:min(100vw,206vh);box-shadow:0 0 60px #07547580}.stage{width:min(90vw,180vh)}#app{background:linear-gradient(#86d8f1,#38c9d9)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -130,7 +130,7 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
 }
 .mapField{position:absolute;inset:0;isolation:isolate;overflow:hidden}
 .islandYear .spot strong{width:2.4em;border-radius:2em}
-.prefs .savebar{position:sticky;bottom:-1px;z-index:2;padding:.7em;background:#fffbef;border-top:2px solid #f4dba6;border-radius:1em;box-shadow:0 -.3em 1em #62562912}
+.prefs .savebar{padding:.7em;background:#fffbef;border-top:2px solid #f4dba6;border-radius:1em;box-shadow:0 -.3em 1em #62562912}
 #parentGate{background:#fff3c7;border-radius:1em;padding:.85em;margin:.55em 0}
 #parentGate input{width:4em;font-size:1.15em;padding:.25em;border:2px solid #70b6ce;border-radius:.6em;margin:.3em}
 #gateHint{display:block;color:#a74816}
@@ -154,6 +154,61 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
   html:not(.turn) .islandYear .progressInfo progress{height:5px;margin-top:3px}
   html:not(.turn) .islandYear .dock .btn{font-size:14px;min-height:44px;min-width:44px}
   html:not(.turn) .islandYear .buddy{display:none}
+}
+/* The save row has a separate box. Only the active settings pane scrolls. */
+.prefs[open]{display:flex;flex-direction:column}
+.prefs #prefs{display:flex;flex-direction:column;min-height:0}
+.prefs .pane{overflow:auto;min-height:0;padding:.2em .45em .6em;scrollbar-width:thin}
+.prefs .pane .consent{padding:.6em .25em;margin:.5em 0;line-height:1.55}
+.prefs .savebar{position:static;flex:none}
+@media(max-height:510px){
+ .prefs[open]{display:block}
+ .prefs .pane{overflow:visible}
+}
+.mapTabs,.phoneStops{display:none}
+@media(orientation:portrait) and (max-width:850px){
+ html:not(.turn) .world.islandYear{
+   display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:100%;justify-items:center;
+   padding:max(7px,env(safe-area-inset-top)) 0 max(17px,env(safe-area-inset-bottom));gap:clamp(8px,1.45dvh,16px);
+   background:linear-gradient(#76d7ff,#d2f8ff 32%,#67d2ec 66%,#1a99c1);font-size:clamp(14px,3.8vw,19px)
+ }
+ html:not(.turn) .islandYear .tophud{position:static;width:100%;height:auto;gap:.4em}
+ html:not(.turn) .islandYear .logo{width:min(45vw,215px);height:clamp(46px,8.6dvh,88px)}
+ html:not(.turn) .mapTabs{display:flex;gap:.45em;padding:3px;border:2px solid #fff9;background:#18699275;border-radius:2em}
+ html:not(.turn) .mapTabs .btn{background:transparent;box-shadow:none;border:0;color:#154a71;border-radius:2em;min-height:44px;min-width:5em;padding:.45em 1.1em}
+ html:not(.turn) .mapTabs [aria-pressed=true]{background:#fffcee;box-shadow:0 3px #e9a53e;color:#7b4210}
+ html:not(.turn) .phoneStops{
+   width:94%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(68px,1fr));
+   gap:clamp(9px,1.5dvh,16px);padding:3px 4px 7px;overflow:auto
+ }
+ html:not(.turn) .phoneStops button{
+   position:relative;overflow:hidden;border:3px solid white;border-radius:1.2em;background-size:cover;background-position:center;
+   box-shadow:0 4px #218eb7,0 5px 9px #164d8333;min-width:0;z-index:0
+ }
+ .phoneStops button::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 43%,#123945ce);z-index:-1}
+ .phoneStops .pal{position:absolute;inset:4% auto auto 0;height:76%;object-fit:contain;filter:drop-shadow(0 2px 2px #5c2a3677)}
+ .phoneStops button>span{position:absolute;bottom:0;left:0;right:0;background:#fffef4;color:#175784;line-height:1.85;font-weight:900;font-size:1.04em}
+ .phoneStops strong{position:absolute;left:.32em;top:.3em;border-radius:50%;background:#107ba4;color:white;border:2px solid white;width:1.84em;line-height:1.62}
+ .phoneStops .starline{position:absolute;right:.35em;top:.42em;font-size:.75em;border-radius:2em;background:#164f79be;padding:.2em}
+ .phoneStops .dim{opacity:.72}
+ html:not(.turn) .phoneStops button[aria-pressed=true]{border-color:#ffdf53;box-shadow:0 4px #d67c19,0 0 0 2px #fff}
+ .phoneStops button[aria-pressed=true]>span,.phoneStops button[aria-pressed=true] strong{background:#ffdf53;color:#793d0c}
+ html:not(.turn) .islandYear:not(.atlasView) .mapField,html:not(.turn) .atlasView .phoneStops{display:none}
+ html:not(.turn) .atlasView .mapField{position:relative;inset:auto;width:100%;height:100%;translate:none}
+ html:not(.turn) .atlasView .spot{width:22%;height:21%;font-size:clamp(12px,3vw,18px);justify-content:center}
+ html:not(.turn) .atlasView .spot .hit{display:none}
+ html:not(.turn) .atlasView .spot .label{padding:.28em .4em;gap:.25em;display:grid;justify-items:center;border-radius:1em;letter-spacing:0}
+ html:not(.turn) .atlasView .spot .label strong{width:1.7em;height:1.5em}
+ html:not(.turn) .atlasView .spot .starline,html:not(.turn) .atlasView .spot .ic{display:none}
+ html:not(.turn) .islandYear .dock{position:static;translate:none;font-size:clamp(13px,3.5vw,18px);border-radius:1.45em;gap:.45em .7em}
+ html:not(.turn) .islandYear .dock .btn{font-size:1.1em;min-height:46px}
+ html:not(.turn) .islandYear .dock .start{font-size:1.18em;padding:.48em .45em}
+}
+@media(orientation:portrait) and (max-height:690px){
+ html:not(.turn) .islandYear .logo{height:38px}
+ html:not(.turn) .islandYear .progressInfo{display:none}
+ html:not(.turn) .islandYear .dock{padding:.25em .7em .5em}
+ html:not(.turn) .phoneStops .pal{height:69%}
 }
 
 .schoolBook{width:min(54em,94vw)}
@@ -188,8 +243,8 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
 .schoolTip:after{content:"";position:absolute;background:white;left:42%;bottom:-.75em;width:1.6em;height:1.6em;transform:rotate(45deg);border-radius:.16em;box-shadow:.2em .2em #6cbbd9}
 .schoolTip b{display:block;font-size:1.12em;margin-bottom:.15em;color:#0d81ad}
 .schoolPlay .actor{width:92%}
-.schoolPlay .actor img{height:15em}
-.schoolPlay .actor span{font-size:.9em}
+.schoolPlay .actor>.pal{height:15em}
+.schoolPlay .actor>span{font-size:.9em}
 #trophy:not(:empty){position:absolute;right:-5%;bottom:15%;border-radius:50%;background:#fff6c4;border:4px solid white;box-shadow:0 .08em #f4a22a,0 .16em .45em #7444274d;font-size:3em;width:1.8em;height:1.8em;display:grid;place-items:center;animation:pop .5s}
 .schoolCard{display:grid;grid-template-rows:auto 1fr auto;height:min(73vh,43vw);padding:1.1em 1.7em .7em;overflow:auto;scrollbar-width:thin;animation:appear .25s;isolation:isolate}
 .schoolHeading{border-bottom:2px dashed #efcf91;padding-bottom:.82em;color:#235887}
@@ -249,7 +304,7 @@ dialog h2,.modalTitle h2{display:flex;align-items:center;gap:.38em;line-height:1
   :where(html:not(.turn)) .schoolStage header{flex-wrap:wrap}:where(html:not(.turn)) .schoolTrail{order:3;width:100%;margin-top:.8em}
   :where(html:not(.turn)) .schoolPlay{display:flex;flex-direction:column;gap:1em}
   :where(html:not(.turn)) .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
-  :where(html:not(.turn)) .schoolPlay .actor{width:7em}:where(html:not(.turn)) .schoolPlay .actor img{height:7em}:where(html:not(.turn)) .schoolPlay .actor span{display:none}
+  :where(html:not(.turn)) .schoolPlay .actor{width:7em}:where(html:not(.turn)) .schoolPlay .actor>.pal{height:7em}:where(html:not(.turn)) .schoolPlay .actor>span{display:none}
   :where(html:not(.turn)) .schoolTip{flex:1}:where(html:not(.turn)) .schoolTip:after{display:none}
   :where(html:not(.turn)) .schoolCard{width:95vw;height:62vh}
 }
@@ -318,7 +373,7 @@ button[data-mic-busy]{opacity:.45;filter:grayscale(.85)}
   html:not(.turn) .schoolStage{font-size:clamp(12px,3.2vw,18px);gap:.2em;overflow:auto}
   html:not(.turn) .schoolStage header .btn{font-size:1em;min-height:44px;min-width:44px}
   html:not(.turn) .schoolStage .schoolTrail{font-size:.88em}
-  html:not(.turn) .schoolPlay .actor img{height:6em}
+  html:not(.turn) .schoolPlay .actor>.pal{height:6em}
   html:not(.turn) #trophy:not(:empty){font-size:1.55em;right:-.2em;bottom:-.35em}
   html:not(.turn) .schoolCard{padding:.8em;height:61dvh}
   html:not(.turn) #activity:has(.turnCount) .schoolChoices{display:flex;flex-direction:column;align-items:stretch}
@@ -338,6 +393,44 @@ button[data-mic-busy]{opacity:.45;filter:grayscale(.85)}
 #actionArt .sceneSign .cardArt{display:inline-block;position:static;width:1.32em;height:1.32em;object-fit:contain}
 #actionArt .sceneSign:has(:nth-child(3)){font-size:3.5em}
 #trophy.platter{display:flex;white-space:nowrap}
+#trophy .cardArt{width:1.25em;height:1.25em;max-width:100%;object-fit:contain}
+#trophy:not(:empty){overflow:hidden;align-items:center;justify-content:center}
+#trophy span{position:static;translate:none;padding:0;border:0;background:none;box-shadow:none}
+.schoolPlay .actor #trophy img{height:1.2em}
+.wordShelf .vocabBtn{flex:1 1 9em;min-width:min(9em,100%);gap:.42em;text-wrap:balance;overflow-wrap:normal;line-break:strict}
+.wordShelf .vocabBtn span{min-width:0;word-break:normal}
+.wordShelf .vocabBtn em:empty,.pairField em:empty{display:none}
+.stickerRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65em;margin:.55em 0 1.3em}
+.stickerRow .sticker{flex-direction:column;padding:.6em .18em;white-space:normal;background:#fff4c2;border:2px solid #ecb854;box-shadow:0 3px #dfa745;font-size:.89em}
+.sticker img,.sticker .ic{height:4.4em;width:90%;object-fit:contain;filter:drop-shadow(0 3px 0 #fff)}
+.stickerRow .waiting{background:#f1fbff;border:2px dashed #aed4e3;box-shadow:0 3px #b4dce8}
+.waiting .ic{filter:grayscale(1);opacity:.36}
+#activity .listening,#activity button.tryThis{background:#fff3ac;color:#713913;border:2px solid #f99435;box-shadow:0 0 .65em #ffbb41}
+#activity [data-a=clap]{position:relative}
+.clapNote{position:absolute;inset:auto 0 95%;pointer-events:none;animation:noteRise .62s forwards;font-size:1.75em}
+@keyframes noteRise{to{translate:1.2em -2.1em;rotate:16deg;opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #activity .tryThis{animation:nudge .42s 2}
+ @keyframes nudge{30%{rotate:-2deg}70%{rotate:2deg}}
+}
+@media(max-width:550px){
+ .stickerRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .schoolBook .modalTitle .hud{padding:.4em;font-size:.88em}
+}
+.myBag{display:inline-block;position:relative;vertical-align:middle}
+.myBag b{position:absolute;bottom:9%;right:-12%;font:900 .36em/1.3 sans-serif;rotate:-9deg;background:#fffaeb;color:#994923;padding:0 .22em;border:1px solid #dc9229;border-radius:.3em}
+@media(max-width:550px){
+ .schoolBook{padding:1em}
+ .schoolBook .modalTitle{gap:.3em}
+ .schoolBook .modalTitle h2{font-size:clamp(14px,4.1vw,19px);white-space:nowrap}
+ .schoolBook .modalTitle h2 .ic{display:none}
+ .schoolBook .modalTitle button{min-height:44px;min-width:44px}
+ .schoolBook .row{flex-wrap:wrap;text-align:center;gap:.4em .8em}
+ .schoolBook .unitTabs+.row b{flex-basis:100%}
+ .schoolBook .chapterBtn{flex-wrap:wrap;padding:.55em .35em}
+ .schoolBook .wordShelf .vocabBtn{flex-basis:8.5em;min-width:8.5em;flex-direction:column}
+ .schoolBook .unitTabs .btn{min-height:44px}
+}
 
 /* The native dialog keeps a half-completed puzzle inert behind the play. */
 dialog.cinema{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;box-shadow:none;border-radius:0;padding:0;overflow:hidden;background:#77caef;font-size:min(1.48vw,2.62vh);margin:0}
@@ -374,8 +467,8 @@ dialog.cinema:modal{animation:none}
 @keyframes breatheOnSet{50%{translate:0 -.18em}}
 @keyframes expressOnSet{0%,55%,100%{translate:0 0}30%{translate:0 -.42em}75%{translate:0 -.14em}}
 @keyframes celebrateOnSet{40%{translate:0 -15%}}
-@keyframes arriveLeft{from{translate:-100% 0;opacity:0}}
-@keyframes arriveRight{from{translate:100% 0;opacity:0}}
+@keyframes arriveLeft{from{translate:5% 2%;scale:.95}}
+@keyframes arriveRight{from{translate:-5% 2%;scale:.95}}
 #filmCaption{position:absolute;z-index:2;top:12%;width:54%;min-height:13%;left:23%;padding:.5em 1.22em;display:flex;align-items:center;justify-content:center;gap:.84em;line-height:1.43;background:#fffffff5;border:3px solid white;border-radius:1.5em;box-shadow:0 .24em #74cae7,0 .45em 1em #07366340;color:#173f67;text-align:center;transition:left .28s}
 #filmCaption:after{content:"";position:absolute;bottom:-.76em;left:6%;background:white;clip-path:polygon(30% 0,100% 0,0 100%);width:1.88em;height:.8em}
 #filmCaption.sunnySpeaks{left:32%;background:#fff9df;box-shadow:0 .24em #ffb147,0 .45em 1em #07366340}
@@ -635,4 +728,46 @@ dialog.cinema:modal{animation:none}
   html:not(.turn) .askStage aside img{height:clamp(68px,15dvh,138px)}
   html:not(.turn) .askStage aside b{padding:.3em .65em}
   html:not(.turn) .teacherReply::before{left:20%}
+}
+/* Keep the child's latest turn and both listening controls in the same view. */
+body:has(.askWorld) > #toasts{bottom:auto;top:max(4px,env(safe-area-inset-top));font-size:14px}
+.exchange{width:65%;max-height:100%;min-width:0;display:grid;gap:1.15em;padding:.5em 1.4em 1.1em;overflow:auto}
+.childReply{display:flex;gap:.65em;align-items:center;justify-content:end;min-width:0}
+.childReply img{width:3.9em;height:3.9em;object-fit:contain}
+.childReply p{background:#d9fff0;border:3px solid white;border-radius:1.4em 1.4em .2em 1.4em;color:#126450;box-shadow:0 .22em #47af9b;padding:.62em 1em;font-weight:bold;overflow-wrap:anywhere;max-height:12vh;overflow:auto}
+.exchange .teacherReply{max-width:100%;padding:1em 1.35em}
+.repeatLine{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-bottom:.5em}
+.repeatLine button{font-size:.85em;flex:none}
+.askDock{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75em 1.3em;padding:1em 1.35em}
+.askDock :is(#sendline,.micbar,small){grid-column:1/-1}
+.askDock .micbar:not(:has(#heard:not(:empty),#hearMine:not([hidden]))){display:none}
+.askActions,.quickAnswers,.quickAnswers>div{display:flex;align-items:center;gap:.65em}
+.askActions{grid-column:2;justify-content:center}
+.quickAnswers>div{flex:1;min-width:0;background:#e4f7ff;border:2px solid #8cd4ee;box-shadow:0 4px #71bbdc;border-radius:1.6em;padding:.28em;gap:.15em}
+.quickAnswers .btn.demo{min-width:44px;min-height:44px;background:white}
+.quickAnswers .btn:not(.round){flex:1;background:none;white-space:normal;overflow-wrap:anywhere;box-shadow:none;border:none;padding:.3em;color:#114e77;min-width:0}
+.quickAnswers>div:hover{background:#fff3bd;border-color:#f2b743;box-shadow:0 4px #e8a12b}
+.askActions #listen{font-size:1.12em;min-width:7em}
+.askDock #sendline[hidden]{display:none}
+@media(orientation:portrait){
+ html:not(.turn) .askWorld{grid-template-rows:auto minmax(21em,1fr) auto}
+ html:not(.turn) .askWorld header,html:not(.turn) .askWorld nav{gap:.36em}
+ html:not(.turn) .askTitle{display:none}
+ html:not(.turn) .exchange{width:100%;padding:.5em .35em .85em;gap:.5em}
+ html:not(.turn) .exchange .teacherReply{max-width:100%;padding:.65em .9em}
+ html:not(.turn) .askDock{grid-template-columns:1fr;gap:.65em}
+ html:not(.turn) .askActions{grid-column:1}
+ html:not(.turn) .askDock #sendline{grid-template-columns:1fr auto}
+ html:not(.turn) .askDock #msg{grid-column:1}
+ html:not(.turn) .quickAnswers{flex-direction:column;gap:.5em}
+ html:not(.turn) .quickAnswers>div{width:100%;padding:2px}
+ html:not(.turn) .teacherReply p{max-height:16dvh}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .askWorld{font-size:clamp(12px,2.45vh,15px);gap:.5em;padding:.6em 2% 1.25em}
+ .askDock{padding:.55em .8em;gap:.5em}
+ .askStage{gap:1em}
+ .exchange{gap:.5em}
+ .askDock .btn,.askWorld header .btn{min-height:38px;min-width:38px}
+ .askWorld .quickAnswers .btn.demo{min-width:38px;min-height:38px}
 }

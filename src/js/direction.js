@@ -21,7 +21,7 @@ const propsByName=[
 const paintIndex=new Map(propsByName.map((name,i)=>[name,i]));
 function pictureFor(en){
   const name=en.toLowerCase();
-  return paintIndex.get(name)??({eraser:5,erasers:5,pencils:2,here:105,'here!':105,i:106,"i'm":106,my:106,you:107,your:107,see:108,pet:101,feed:99,open:90,close:1,'have fun':79,'a house':48,'a plane':8,'a bird':24,'the bird':24,'on the bed':50,'under the desk':53,'behind the door':55,'in the pencil case':3,room:48,bedroom:50,'living-room':49,juice:37,'watch tv':61})[name];
+  return paintIndex.get(name)??({eraser:5,erasers:5,pencils:2,here:105,'here!':105,i:106,"i'm":106,my:0,you:107,your:107,see:108,pet:101,feed:99,open:90,close:1,'have fun':79,'a house':48,'a plane':8,'a bird':24,'the bird':24,'on the bed':50,'under the desk':53,'behind the door':55,'in the pencil case':3,room:48,bedroom:50,'living-room':49,juice:37,'watch tv':61})[name];
 }
 // The curriculum keeps compact cue codes. Resolve them only for display.
 const cuePieces={
@@ -41,13 +41,23 @@ function cueArt(value){
   const combined={'🟡🐱':133,'🔴🐶':134,'🔵🧽':135,'🟢📗':136,'🧍⬆️':127,'椅子⬇️':128};
   if(combined[value]!==undefined)return piece(combined[value],'cardArt');
   return esc(String(value)).replace(/\uFE0F/g,'').replace(/👨‍🏫|👩‍🏫|风筝|袋鼠|椅子|\p{Extended_Pictographic}/gu,key=>{
+    if(key==='🚀'||key==='👌')return praiseCard(key==='🚀');
     if(cuePieces[key]!==undefined)return piece(cuePieces[key],'cardArt');
     if(cuePaint[key])return '<span class="paintDot" style="--ink:#'+cuePaint[key]+'"></span>';
     if(cueLetters[key])return '<span class="signLetter">'+cueLetters[key]+'</span>';
     return sunny(key==='👋'?1:5,'cardArt');
   });
 }
+// Small silhouette cues for words that used to share artwork.
+function praiseCard(rocket){
+  const shape=rocket?
+    '<g transform="rotate(34 32 32)" stroke="#854526" stroke-width="2.5" stroke-linejoin="round"><path fill="#ffb331" d="M24 45Q24 57 32 62Q41 55 40 45Z"/><path fill="#ff694c" d="M21 31Q9 35 11 51L25 44H39L53 51Q55 35 43 31Z"/><path fill="#fff5d7" d="M32 2Q12 19 24 47H40Q52 19 32 2Z"/><path fill="#ff6351" d="M32 2Q25 8 23 16H41Q39 8 32 2Z"/><circle fill="#4dc9ec" cx="32" cy="28" r="7"/><path d="M29 27L31 25" stroke="white" stroke-linecap="round"/></g>':
+    '<g stroke="#93491d" stroke-width="2.5" stroke-linejoin="round"><path fill="#ffcc77" fill-rule="evenodd" d="M23 54Q4 47 7 32Q9 22 21 24L16 13Q14 6 20 6Q25 6 30 21L30 8Q30 1 36 2Q41 3 40 22L47 11Q52 6 55 12Q57 15 51 24L55 21Q62 21 59 28L52 40Q49 49 44 54ZM18 34C15 42 27 46 31 39C35 32 22 27 18 34Z"/><rect x="20" y="51" width="27" height="10" rx="4" fill="#47b893"/></g>';
+  return '<svg class="cardArt" viewBox="0 0 64 64" aria-hidden="true">'+shape+'</svg>';
+}
 function objectCard(en,icon){
+  if(en==='Super!'||en==='OK!')return praiseCard(en==='Super!');
+  if(en==='my')return '<span class="myBag">'+piece(0,'cardArt')+'<b>Sunny</b></span>';
   if(en==='orange'&&icon==='🟠')return cueArt(icon);
   if(en==='Goodbye!'||en==='Hi!')return sunny(1,'cardArt');
   if(/^[A-Z], /.test(en))return '<span class="signLetter">'+esc(en.replaceAll(', ',''))+'</span>';

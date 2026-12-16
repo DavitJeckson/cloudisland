@@ -51,6 +51,7 @@ let v=(!chinese&&matching.find(v=>v.voiceURI===data.voice))||matching.find(v=>/n
 let ended=false;const once=f=>{if(ended||seq!==voiceSeq)return;ended=true;f()};
 u.onend=()=>once(complete);u.onerror=()=>once(bundled);speechSynthesis.speak(u)
 }catch{bundled()}}
+if(hooks.bundled&&Object.hasOwn(speechFiles,line))return bundled();
 if(hooks.localOnly)return native();
 // Keep the cast even when online conversation or recognition is enabled.
 if(scene==='chat'&&Object.hasOwn(actorFiles[role||hosts[sel].role]||{},line))return bundled();
@@ -58,22 +59,22 @@ if(scene!=='chat'&&Object.hasOwn(speechFiles,line)&&(hooks.bundled||chinese||!da
 if(presetActive()){
 const c=controller=new AbortController(),timer=setTimeout(()=>c.abort(),10000);
 const fallback=e=>{if(seq!==voiceSeq)return;if(audioObj){audioObj.pause();audioObj=null}
-if(Date.now()-warnAt>15000){toast(aiServices[aiService]+'朗读未完成（'+apiMessage(e)+'），本次使用本地声音。');warnAt=Date.now()}native()};
+if(scene==='chat')teacherVoiceNotice();else if(Date.now()-warnAt>15000){toast(aiServices[aiService]+'朗读未完成（'+apiMessage(e)+'），本次使用本地声音。');warnAt=Date.now()}native()};
 presetSpeech(line,chinese,c.signal).then(src=>{if(seq!==voiceSeq)return;let a=audioObj=new Audio(src);a.playbackRate=rate;a.onended=()=>{if(seq===voiceSeq){audioObj=null;complete()}};return playClip(a)}).catch(fallback).finally(()=>clearTimeout(timer))
 }else if(configOn('tts')&&(!chinese||scene==='chat')){const c=controller=new AbortController(),timer=setTimeout(()=>c.abort(),12500);
 request('tts',{model:data.tts.model,voice:data.tts.voice||'alloy',input:line,speed:rate,response_format:'mp3'},c.signal).then(r=>r.blob()).then(blob=>{
 if(seq!==voiceSeq)return;let src=URL.createObjectURL(blob),a=audioObj=new Audio(src);a.onended=()=>{URL.revokeObjectURL(src);if(seq!==voiceSeq)return;audioObj=null;complete()};return a.play()
-}).catch(()=>{if(seq===voiceSeq){if(audioObj){URL.revokeObjectURL(audioObj.src);audioObj=null}toast('英语语音服务未响应，改用系统朗读。');native()}}).finally(()=>clearTimeout(timer))
+}).catch(()=>{if(seq===voiceSeq){if(audioObj){URL.revokeObjectURL(audioObj.src);audioObj=null}if(scene==='chat')teacherVoiceNotice();else toast('英语语音服务未响应，改用系统朗读。');native()}}).finally(()=>clearTimeout(timer))
 }else native()}
 next()}
-let warnAt=0;function zhWarning(){if(Date.now()-warnAt>45000){toast('此设备缺少中文语音，可阅读中文提示。');warnAt=Date.now()}}
-function voiceWarning(){if(Date.now()-warnAt>35000){toast('未能朗读。请检查设备语音包，或在设置中配置英语语音。');warnAt=Date.now()}if(scene==='school'&&!correct&&board.game&&!lecture){board.reveal=true;renderSchoolGame()}}
+let warnAt=0;function zhWarning(){if(scene==='chat')return teacherVoiceNotice();if(Date.now()-warnAt>45000){toast('此设备缺少中文语音，可阅读中文提示。');warnAt=Date.now()}}
+function voiceWarning(){if(scene==='chat')return teacherVoiceNotice();if(Date.now()-warnAt>35000){toast('未能朗读。请检查设备语音包，或在设置中配置英语语音。');warnAt=Date.now()}if(scene==='school'&&!correct&&board.game&&!lecture){board.reveal=true;renderSchoolGame()}}
 function micPrompt(fn){
 if(micAllowed){fn();return}
 modal(`<div class="modalTitle"><h2>${ic('mic')}开启麦克风</h2>${round('close','close','关掉')}</div><p>请先让家长确认。只用游戏里的名字，不要说出真实姓名、学校或地址。</p><p>${configOn('asr')?'语音会发给已设置的识别服务。':data.rec==='record'?'跟读录音只在本页临时回放。':'浏览器可能会联网处理语音。'}${configOn('llm')?'“问老师”会将对话、本课词句和练习进度摘要发给设置的服务。':''} 问老师的对话文字保存在本机，家长可在设置中管理。录音不保存。</p><div class="row">${button('close','暂不开启')+button('allow','允许本页使用','sky')}</div>`,'tiny');pendingMic=fn}
 function micUI(msg=''){
   const busy=decoding||recording;
-  $$('#activity button:not(#listen):not(#recordAlt), #sendline [data-a=send], [data-a=sayPal]').forEach(btn=>{
+  $$('#activity button:not(#listen):not(#recordAlt), #sendline [data-a=send], .quickAnswers button, [data-a=imitate], [data-a=sayPal], [data-a=typeChat]').forEach(btn=>{
     if(busy&&!btn.disabled){btn.disabled=true;btn.dataset.micBusy='1'}
     else if(!busy&&btn.dataset?.micBusy){btn.disabled=false;delete btn.dataset.micBusy}
   });

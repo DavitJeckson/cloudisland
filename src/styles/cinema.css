@@ -33,8 +33,8 @@ dialog.cinema:modal{animation:none}
 @keyframes breatheOnSet{50%{translate:0 -.18em}}
 @keyframes expressOnSet{0%,55%,100%{translate:0 0}30%{translate:0 -.42em}75%{translate:0 -.14em}}
 @keyframes celebrateOnSet{40%{translate:0 -15%}}
-@keyframes arriveLeft{from{translate:-100% 0;opacity:0}}
-@keyframes arriveRight{from{translate:100% 0;opacity:0}}
+@keyframes arriveLeft{from{translate:5% 2%;scale:.95}}
+@keyframes arriveRight{from{translate:-5% 2%;scale:.95}}
 #filmCaption{position:absolute;z-index:2;top:12%;width:54%;min-height:13%;left:23%;padding:.5em 1.22em;display:flex;align-items:center;justify-content:center;gap:.84em;line-height:1.43;background:#fffffff5;border:3px solid white;border-radius:1.5em;box-shadow:0 .24em #74cae7,0 .45em 1em #07366340;color:#173f67;text-align:center;transition:left .28s}
 #filmCaption:after{content:"";position:absolute;bottom:-.76em;left:6%;background:white;clip-path:polygon(30% 0,100% 0,0 100%);width:1.88em;height:.8em}
 #filmCaption.sunnySpeaks{left:32%;background:#fff9df;box-shadow:0 .24em #ffb147,0 .45em 1em #07366340}
@@ -294,4 +294,46 @@ dialog.cinema:modal{animation:none}
   html:not(.turn) .askStage aside img{height:clamp(68px,15dvh,138px)}
   html:not(.turn) .askStage aside b{padding:.3em .65em}
   html:not(.turn) .teacherReply::before{left:20%}
+}
+/* Keep the child's latest turn and both listening controls in the same view. */
+body:has(.askWorld) > #toasts{bottom:auto;top:max(4px,env(safe-area-inset-top));font-size:14px}
+.exchange{width:65%;max-height:100%;min-width:0;display:grid;gap:1.15em;padding:.5em 1.4em 1.1em;overflow:auto}
+.childReply{display:flex;gap:.65em;align-items:center;justify-content:end;min-width:0}
+.childReply img{width:3.9em;height:3.9em;object-fit:contain}
+.childReply p{background:#d9fff0;border:3px solid white;border-radius:1.4em 1.4em .2em 1.4em;color:#126450;box-shadow:0 .22em #47af9b;padding:.62em 1em;font-weight:bold;overflow-wrap:anywhere;max-height:12vh;overflow:auto}
+.exchange .teacherReply{max-width:100%;padding:1em 1.35em}
+.repeatLine{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-bottom:.5em}
+.repeatLine button{font-size:.85em;flex:none}
+.askDock{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75em 1.3em;padding:1em 1.35em}
+.askDock :is(#sendline,.micbar,small){grid-column:1/-1}
+.askDock .micbar:not(:has(#heard:not(:empty),#hearMine:not([hidden]))){display:none}
+.askActions,.quickAnswers,.quickAnswers>div{display:flex;align-items:center;gap:.65em}
+.askActions{grid-column:2;justify-content:center}
+.quickAnswers>div{flex:1;min-width:0;background:#e4f7ff;border:2px solid #8cd4ee;box-shadow:0 4px #71bbdc;border-radius:1.6em;padding:.28em;gap:.15em}
+.quickAnswers .btn.demo{min-width:44px;min-height:44px;background:white}
+.quickAnswers .btn:not(.round){flex:1;background:none;white-space:normal;overflow-wrap:anywhere;box-shadow:none;border:none;padding:.3em;color:#114e77;min-width:0}
+.quickAnswers>div:hover{background:#fff3bd;border-color:#f2b743;box-shadow:0 4px #e8a12b}
+.askActions #listen{font-size:1.12em;min-width:7em}
+.askDock #sendline[hidden]{display:none}
+@media(orientation:portrait){
+ html:not(.turn) .askWorld{grid-template-rows:auto minmax(21em,1fr) auto}
+ html:not(.turn) .askWorld header,html:not(.turn) .askWorld nav{gap:.36em}
+ html:not(.turn) .askTitle{display:none}
+ html:not(.turn) .exchange{width:100%;padding:.5em .35em .85em;gap:.5em}
+ html:not(.turn) .exchange .teacherReply{max-width:100%;padding:.65em .9em}
+ html:not(.turn) .askDock{grid-template-columns:1fr;gap:.65em}
+ html:not(.turn) .askActions{grid-column:1}
+ html:not(.turn) .askDock #sendline{grid-template-columns:1fr auto}
+ html:not(.turn) .askDock #msg{grid-column:1}
+ html:not(.turn) .quickAnswers{flex-direction:column;gap:.5em}
+ html:not(.turn) .quickAnswers>div{width:100%;padding:2px}
+ html:not(.turn) .teacherReply p{max-height:16dvh}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .askWorld{font-size:clamp(12px,2.45vh,15px);gap:.5em;padding:.6em 2% 1.25em}
+ .askDock{padding:.55em .8em;gap:.5em}
+ .askStage{gap:1em}
+ .exchange{gap:.5em}
+ .askDock .btn,.askWorld header .btn{min-height:38px;min-width:38px}
+ .askWorld .quickAnswers .btn.demo{min-width:38px;min-height:38px}
 }

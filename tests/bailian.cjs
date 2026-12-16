@@ -34,7 +34,7 @@ fetch:async(url,opt)=>{
  if(d.model==="deepseek-v4.1-flash-1214"){
   assert.equal(d.response_format.type,'json_object');assert.equal(url,chatApi);assert.equal(d.enable_thinking,false);assert.equal(d.stream,false);assert.equal(d.messages[0].role,'system');
   if(d.messages.at(-1).content==='能换个例子吗？'){
-    assert.ok(d.messages[0].content.includes('"例句":["Hello!"]'));
+    assert.ok(d.messages[0].content.includes('"例句":["Hello, Sunny!"]'));
   }
   return {ok:true,json:()=>({choices:[{message:{content:'["Hello!","你好！","Hi!","Good morning."]'}}]})}
  }
@@ -63,7 +63,7 @@ assert.equal(languages.length,2);assert.equal(languages[0],'en');assert.equal(la
 for(const cn of [false,true])assert.equal(await presetSpeech(cn?'你好':'Hello',cn,signal),'https://bucket.oss-cn-beijing.aliyuncs.com/demo.wav');
 renderChat=()=>{};showLine(chatLine(0,0));
 await sendChat('Good morning.');
-assert.equal(chatLast[0],'Hello!');
+assert.equal(chatLast[0],'Hello, Sunny!');
 assert.equal(parseTeacherReply('["","这是一个故事。"]')[1],'这是一个故事。');
 assert.throws(()=>parseTeacherReply('["Wrong!","你错了","A","B"]'));
 const followup="an eraser\\n\\n橡皮前面说 an，像说一块橡皮。\\n\\nan eraser\\n\\n橡皮前面加 an 怎么说？";
@@ -116,6 +116,9 @@ await assert.rejects(presetCall('llm',{},signal,aiKey,'invalid'),/config/);
 assert.ok(!JSON.stringify(data).includes(aiKey));
 
 // Exercise actual send/parse paths using deterministic, in-memory responses.
+assert.deepEqual(Array.from(parseTeacherReply('{"en":"Hello, Sunny!","zh":"你好！","replies":["Hi there!","Hello!"]}')).slice(2),['Hi there!','Hello!']);
+assert.equal(imitation('','小船跟着星光回到了港口。','讲个故事'),'A boat!');
+assert.ok(!replyOptions(['微信是多少？','<script>'],'Hi there!','你好').some(s=>s.includes('微信')||s.includes('<')));
 const sent=[],responses=[];
 request=async(type,payload,signal)=>{
   sent.push(JSON.parse(JSON.stringify(payload)));
@@ -164,6 +167,14 @@ for(const failure of [reply('','content_filter'),reply('你错了。'),Object.as
   assert.ok(chatNotice);
   assert.equal(JSON.stringify(chat),before);
 }
+resetTeacherThread();
+responses.push(reply(JSON.stringify({en:chatLine(sel)[0],zh:chatLine(sel)[1]})));
+await sendChat('你好');
+assert.equal(chat.at(-1).text,'Hello, Sunny!');
+assert.notEqual(chat.at(-1).zh,chatLine(sel)[1]);
+responses.push(reply(JSON.stringify({en:'A red balloon!',zh:'红色的气球。',replies:['A blue balloon!','I like red.']})));
+await sendChat('红色气球');
+assert.equal(chat.at(-1).choices.join('|'),'A blue balloon!|I like red.');
 resetTeacherThread();
 responses.push(reply('{"en":"Hi!","zh":"你好！"}'));
 await sendChat('新对话');

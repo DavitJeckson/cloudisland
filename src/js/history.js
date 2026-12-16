@@ -15,7 +15,7 @@ function recordTeacherLine(line){
     tx.objectStore('teacherMessages').add({
       session:teacherSession,at:Date.now(),teacher:hosts[sel].name,
       topic:unitAt().place+(classroom?' · '+askContext().part.title:' · 地图'),
-      me:line.me,text:line.text,zh:line.zh||''
+      me:!!line.me,text:line.full||line.text,zh:line.zh||''
     });
     tx.commit?.();
   }catch{failed()}

@@ -30,8 +30,8 @@
 .schoolTip:after{content:"";position:absolute;background:white;left:42%;bottom:-.75em;width:1.6em;height:1.6em;transform:rotate(45deg);border-radius:.16em;box-shadow:.2em .2em #6cbbd9}
 .schoolTip b{display:block;font-size:1.12em;margin-bottom:.15em;color:#0d81ad}
 .schoolPlay .actor{width:92%}
-.schoolPlay .actor img{height:15em}
-.schoolPlay .actor span{font-size:.9em}
+.schoolPlay .actor>.pal{height:15em}
+.schoolPlay .actor>span{font-size:.9em}
 #trophy:not(:empty){position:absolute;right:-5%;bottom:15%;border-radius:50%;background:#fff6c4;border:4px solid white;box-shadow:0 .08em #f4a22a,0 .16em .45em #7444274d;font-size:3em;width:1.8em;height:1.8em;display:grid;place-items:center;animation:pop .5s}
 .schoolCard{display:grid;grid-template-rows:auto 1fr auto;height:min(73vh,43vw);padding:1.1em 1.7em .7em;overflow:auto;scrollbar-width:thin;animation:appear .25s;isolation:isolate}
 .schoolHeading{border-bottom:2px dashed #efcf91;padding-bottom:.82em;color:#235887}
@@ -91,7 +91,7 @@
   :where(html:not(.turn)) .schoolStage header{flex-wrap:wrap}:where(html:not(.turn)) .schoolTrail{order:3;width:100%;margin-top:.8em}
   :where(html:not(.turn)) .schoolPlay{display:flex;flex-direction:column;gap:1em}
   :where(html:not(.turn)) .schoolPlay aside{display:flex;flex-direction:row-reverse;align-items:center;width:92%;margin:0}
-  :where(html:not(.turn)) .schoolPlay .actor{width:7em}:where(html:not(.turn)) .schoolPlay .actor img{height:7em}:where(html:not(.turn)) .schoolPlay .actor span{display:none}
+  :where(html:not(.turn)) .schoolPlay .actor{width:7em}:where(html:not(.turn)) .schoolPlay .actor>.pal{height:7em}:where(html:not(.turn)) .schoolPlay .actor>span{display:none}
   :where(html:not(.turn)) .schoolTip{flex:1}:where(html:not(.turn)) .schoolTip:after{display:none}
   :where(html:not(.turn)) .schoolCard{width:95vw;height:62vh}
 }
@@ -160,7 +160,7 @@ button[data-mic-busy]{opacity:.45;filter:grayscale(.85)}
   html:not(.turn) .schoolStage{font-size:clamp(12px,3.2vw,18px);gap:.2em;overflow:auto}
   html:not(.turn) .schoolStage header .btn{font-size:1em;min-height:44px;min-width:44px}
   html:not(.turn) .schoolStage .schoolTrail{font-size:.88em}
-  html:not(.turn) .schoolPlay .actor img{height:6em}
+  html:not(.turn) .schoolPlay .actor>.pal{height:6em}
   html:not(.turn) #trophy:not(:empty){font-size:1.55em;right:-.2em;bottom:-.35em}
   html:not(.turn) .schoolCard{padding:.8em;height:61dvh}
   html:not(.turn) #activity:has(.turnCount) .schoolChoices{display:flex;flex-direction:column;align-items:stretch}
@@ -180,3 +180,41 @@ button[data-mic-busy]{opacity:.45;filter:grayscale(.85)}
 #actionArt .sceneSign .cardArt{display:inline-block;position:static;width:1.32em;height:1.32em;object-fit:contain}
 #actionArt .sceneSign:has(:nth-child(3)){font-size:3.5em}
 #trophy.platter{display:flex;white-space:nowrap}
+#trophy .cardArt{width:1.25em;height:1.25em;max-width:100%;object-fit:contain}
+#trophy:not(:empty){overflow:hidden;align-items:center;justify-content:center}
+#trophy span{position:static;translate:none;padding:0;border:0;background:none;box-shadow:none}
+.schoolPlay .actor #trophy img{height:1.2em}
+.wordShelf .vocabBtn{flex:1 1 9em;min-width:min(9em,100%);gap:.42em;text-wrap:balance;overflow-wrap:normal;line-break:strict}
+.wordShelf .vocabBtn span{min-width:0;word-break:normal}
+.wordShelf .vocabBtn em:empty,.pairField em:empty{display:none}
+.stickerRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65em;margin:.55em 0 1.3em}
+.stickerRow .sticker{flex-direction:column;padding:.6em .18em;white-space:normal;background:#fff4c2;border:2px solid #ecb854;box-shadow:0 3px #dfa745;font-size:.89em}
+.sticker img,.sticker .ic{height:4.4em;width:90%;object-fit:contain;filter:drop-shadow(0 3px 0 #fff)}
+.stickerRow .waiting{background:#f1fbff;border:2px dashed #aed4e3;box-shadow:0 3px #b4dce8}
+.waiting .ic{filter:grayscale(1);opacity:.36}
+#activity .listening,#activity button.tryThis{background:#fff3ac;color:#713913;border:2px solid #f99435;box-shadow:0 0 .65em #ffbb41}
+#activity [data-a=clap]{position:relative}
+.clapNote{position:absolute;inset:auto 0 95%;pointer-events:none;animation:noteRise .62s forwards;font-size:1.75em}
+@keyframes noteRise{to{translate:1.2em -2.1em;rotate:16deg;opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #activity .tryThis{animation:nudge .42s 2}
+ @keyframes nudge{30%{rotate:-2deg}70%{rotate:2deg}}
+}
+@media(max-width:550px){
+ .stickerRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .schoolBook .modalTitle .hud{padding:.4em;font-size:.88em}
+}
+.myBag{display:inline-block;position:relative;vertical-align:middle}
+.myBag b{position:absolute;bottom:9%;right:-12%;font:900 .36em/1.3 sans-serif;rotate:-9deg;background:#fffaeb;color:#994923;padding:0 .22em;border:1px solid #dc9229;border-radius:.3em}
+@media(max-width:550px){
+ .schoolBook{padding:1em}
+ .schoolBook .modalTitle{gap:.3em}
+ .schoolBook .modalTitle h2{font-size:clamp(14px,4.1vw,19px);white-space:nowrap}
+ .schoolBook .modalTitle h2 .ic{display:none}
+ .schoolBook .modalTitle button{min-height:44px;min-width:44px}
+ .schoolBook .row{flex-wrap:wrap;text-align:center;gap:.4em .8em}
+ .schoolBook .unitTabs+.row b{flex-basis:100%}
+ .schoolBook .chapterBtn{flex-wrap:wrap;padding:.55em .35em}
+ .schoolBook .wordShelf .vocabBtn{flex-basis:8.5em;min-width:8.5em;flex-direction:column}
+ .schoolBook .unitTabs .btn{min-height:44px}
+}

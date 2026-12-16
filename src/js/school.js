@@ -1,27 +1,49 @@
 const schoolGames={
   mole:['听音打地鼠','听英语，点从洞里冒出来的对应目标。没赶上就等它再出来！'],
-  match:['词义连线','点英语和对应的图片，先点哪边都可以。'],
+  match:['词义连线','点英语，再点对应的图片或中文。也可以反过来！'],
   hunt:['听音寻宝','听我说，点出对应的宝物，收齐这一组！'],
   build:['拼句小火车','听一听，按顺序点词块，把句子拼完整。'],
   reply:['接住对话','先点喇叭听一听，再选一句回答。'],
   count:['数数侦探','每个只数一次。选出正确的英文数字。'],
-  trail:['听音接力','听清先后顺序，依次点选卡片。'],
+  trail:['听音接力','先听两张，再听下一组。跟着亮起的格子，按顺序点卡片。'],
   place:['方位捉迷藏','听位置提示，找出摆对了的那一幅图。'],
   read:['听音认词','听读音，找出对应的英文。需要时点提示看意思。'],
   quiz:['情境挑战','听线索，点喇叭听选项，再选一句英语。答错的题，稍后再挑战一次。'],
   song:['拍手歌谣','点跟着唱，跟着亮起的小圆点拍手。也可以一句句自己唱。'],
   speak:['轮到你说','用英语回应伙伴。可以先听示范，再试着自己说。']
 };
+// One permanent sticker per completed lesson. Derive ownership from the
+// existing progress so that imports and replays never duplicate rewards.
+const stickerPieces=[
+  [80,44,102,79],[0,3,4,90],[16,17,7,2],[47,134,82,46],
+  [8,12,14,11],[18,20,23,84],[67,64,69,94],[48,55,50,71],
+  [53,87,89,19],[26,60,24,88],[28,31,25,27],[30,37,41,42]
+];
+function stickerBook(){
+  let count=0;
+  const pages=schoolUnits.map((unit,i)=>{
+    const cards=unit.parts.map((part,j)=>{
+      const earned=donePart(unit,data.year[unit.id],j);
+      if(earned)count++;
+      return button('schoolStudy:'+i+':'+j,
+        (earned?piece(stickerPieces[i][j]):ic('star'))+'<span>'+esc(part.title)+'</span>',
+        'sticker '+(earned?'collected':'waiting'),part.title+(earned?'，已收集，重新练习':'，去收集'));
+    });
+    return '<h3>'+(i+1)+' · '+unit.place+'</h3><div class="stickerRow">'+cards.join('')+'</div>';
+  });
+  modal('<div class="modalTitle"><h2>'+ic('star')+'云朵贴纸簿 '+count+' / 48</h2>'+round('close','close','关闭')+
+    '</div><div class="row">'+button('album',ic('book')+'学习册','sky')+'<b>每学完一小节，收集一张贴纸</b></div>'+pages.join(''),'schoolBook');
+}
 function notebook(index){
   const u=unitAt(index),r=data.year[u.id];
   let n=0,line=0;
-  modal(`<div class="modalTitle"><h2>${ic('book')}一年级 · 学习册</h2>${round('close','close','关闭')}</div>
+  modal(`<div class="modalTitle"><h2>${ic('book')}一年级 · 学习册</h2>${button('stickers',ic('star')+'贴纸簿','hud')}${round('close','close','关闭')}</div>
     <div class="tabs unitTabs">${schoolUnits.map((_,i)=>button('album:'+i,bookLabel(i),index===i?'active':'')).join('')}</div>
     <div class="row"><b>${u.place} · ${esc(u.title)}</b>${starLine(r.stars)}<small>${r.pos} / ${u.steps.length} 关</small></div>
     <div class="chapterList">${u.parts.map((p,j)=>button('schoolStudy:'+index+':'+j,
-      (donePart(u,r,j)?piece(95,'cardArt'):'' )+(j+1)+' '+p.title+'<small>'+r.counts[j]+' / '+p.games.length+'</small>','chapterBtn')).join('')}</div>
+      (donePart(u,r,j)?piece(stickerPieces[index][j],'cardArt'):'' )+(j+1)+' '+p.title+'<small>'+r.counts[j]+' / '+p.games.length+'</small>','chapterBtn')).join('')}</div>
     ${u.parts.map((p,j)=>`<h3>${j+1}　${p.title}</h3><div class="wordShelf">${p.words.map(([en,zh,icon])=>
-      button('schoolWord:'+index+':'+n++,`<em>${objectCard(en,icon)}</em><span>${esc(en)}<small>${zh}</small></span>`,'vocabBtn')).join('')}</div>
+      button('schoolWord:'+index+':'+n++,`<em>${objectCard(en,icon)||ic('sound')}</em><span>${esc(en)}<small>${zh}</small></span>`,'vocabBtn')).join('')}</div>
       <details class="lessonNotes"><summary>听例句 · 共 ${p.lines.length} 句</summary>
         <p>${esc(p.note)}</p>${p.lines.map(([en,zh])=>button('schoolLine:'+index+':'+line++,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
       </details>`).join('')}
@@ -35,7 +57,41 @@ function answerRole(game){
 function promptRole(b){
   return b.prompt?hosts[sel].role:answerRole(b.game);
 }
+// Relay clips are already in the offline vocabulary pack. A new group starts
+// only after the pupil has picked every card in the current one.
+function relayGroup(b){
+  const n=b.picked.length;
+  b.groupStart=n;
+  const size=n===0?2:3;
+  b.lines=b.order.slice(n,n+size).map(id=>b.part.words[id][0]);
+  b.prompt=b.lines[0];
+}
+function playExercise(b,slow=false){
+  if(!data.sound)return say(b.prompt||b.model);
+  const relay=b.game.type==='trail';
+  const targets=relay?'.catchLine i':'.trainSlots i';
+  const mark=i=>{
+    $$(targets).forEach((el,j)=>el.classList.toggle('listening',i===j));
+    if(!relay)$$('.schoolChoices [data-a^="pick:"]').forEach(el=>{
+      el.classList.toggle('listening',+el.dataset.a.split(':')[1]===i);
+    });
+  };
+  const first=b.picked.length,offset=first-b.groupStart;
+  speakQueue(relay?b.lines.slice(offset):[b.model],slow,{
+    bundled:true,role:hosts[sel].role,gap:relay?380:100,
+    start(i){mark(relay?first+i:0)},
+    progress(f){if(!relay)mark(Math.min(b.tiles.length-1,Math.floor(f*b.tiles.length)))},
+    end(){mark(-1)}
+  });
+}
 function playQuestion(b,echo=[]){
+  if(['build','trail'].includes(b.game.type)){
+    if(data.auto&&data.sound){
+      clearTimeout(guideTimer);
+      guideTimer=setTimeout(()=>{if(board===b&&!correct&&!pop.open)playExercise(b)},230);
+    }
+    return;
+  }
   autoSpeak([...echo,...b.lines],i=>i<echo.length?answerRole(b.game):
     b.lines[i-echo.length]===b.model?promptRole(b):hosts[sel].role);
 }
@@ -50,12 +106,12 @@ function schoolView(){
   initSchoolGame();
   app.innerHTML=backdrop()+`<section class="schoolStage">
     <header>${button('map',ic('home')+'回地图','hud')}
-      <div class="schoolTrail"><b>${schoolCaption()} · ${u.place}</b>
-      <span class="here">第 ${p+1} / ${u.parts.length} 段 · ${part.title}</span></div>
+      <div class="schoolTrail"><b>${schoolCaption()}${revision<0?' · '+u.place:''}</b>
+      <span class="here">${revision<0?'第 '+(p+1)+' / '+u.parts.length+' 段 · ':''}${part.title}</span></div>
       <nav>${button('chat',ic('chat')+'问老师','hud pink')}${button('review',ic('book')+'回看讲解','hud')}${round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')}</nav>
     </header>
     <div class="schoolPlay">
-      <aside><div class="schoolTip"><b>${part.title}</b><div>${instruction}</div></div>
+      <aside><div class="schoolTip"><b>${revision<0?part.title:name}</b><div>${instruction}</div></div>
         <div class="actor">${character(sel,'bob')}<span>${hosts[sel].name} · ${hosts[sel].role}</span><div id="trophy"></div></div></aside>
       <section class="schoolCard paper">
         <div class="schoolHeading"><b>${ic(game.type==='speak'?'mic':game.type==='hunt'?'ear':'star')}${name}</b>
@@ -93,7 +149,7 @@ function initSchoolGame(){
     b.options=mix(nums.slice(t.total<=5?0:5,t.total<=5?5:10));
     b.model=nums[t.total-1];
   }
-  if(t.type==='trail')b.order=t.order;
+  if(t.type==='trail'){b.order=t.order;return relayGroup(b)}
   if(t.type==='hunt'||t.type==='mole')b.prompt=words[b.order[0]][0];
   if(t.type==='place')b.prompt=lines[b.order[0]][0];
   if(t.type==='read'||t.type==='quiz'){
@@ -108,7 +164,7 @@ function initSchoolGame(){
 // the source lesson, progress on the island, or the state saved during a review.
 function prepareTurn(b){
   const {part:{lines,words},game:t}=b;
-  b.turn=b.picked.length;
+  b.turn=b.picked.length;b.hintTarget=null;
   b.reveal=false;
   b.missed=false;b.attempts=0;
   if(t.turns){
@@ -168,9 +224,10 @@ function drawPairs(b){
 function drawCollection(b){
   const type=b.game.type,hit=b.picked.length,placing=type==='place',list=type==='trail';
   const [,zh]=b.part.words[b.order[hit]];
-  const question=!data.auto||!data.sound||b.reveal||placing?b.prompt:'听听看';
+  const show=!data.auto||!data.sound||b.reveal||placing;
+  const question=!show?'听听看':list?b.lines.slice(hit-b.groupStart).join(' → '):b.prompt;
   return schoolPrompt(question)+
-    `<div class="catchLine">${b.order.map((id,j)=>`<i>${j<hit?placing?ic('check'):cueArt(b.part.words[id][2]):j+1}</i>`).join('')}</div>
+    `<div class="catchLine">${b.order.map((id,j)=>`<i>${j<hit?placing?ic('check'):objectCard(b.part.words[id][0],b.part.words[id][2]):j+1}</i>`).join('')}</div>
      <div class="catchCards">${b.cards.map(id=>{
        const [en,label,icon]=b.part.words[id];
        return `<button data-a="pick:${id}" ${!placing&&b.picked.includes(id)?'disabled':''}>
@@ -235,7 +292,28 @@ function renderSchoolGame(){
   $('#activity').innerHTML=html;
   if(t.type==='song')lyric(b);
 }
+function guideCard(b){
+  const {game:t,part:{words}}=b;
+  let target,word;
+  if(t.type==='match'&&b.current>=0){
+    target=(b.side==='left'?'right:':'left:')+b.current;
+    word=words[b.current][0];
+  }else if(t.type==='read'){
+    target='pick:'+b.options.indexOf(b.model);word=b.model;
+  }else if(['trail','hunt','mole'].includes(t.type)){
+    const id=b.order[b.picked.length];
+    target='pick:'+id;word=words[id][0];
+  }else if(t.type==='build'){
+    word=b.tiles[b.picked.length];
+    target='pick:'+b.tiles.findIndex((s,i)=>s===word&&!b.picked.includes(i));
+  }else return;
+  if(b.hintTarget!==target){b.hintTarget=target;b.misses=0}
+  if(++b.misses<2)return;
+  $('#activity [data-a="'+target+'"]')?.classList.add('tryThis');
+  if(data.sound)say(word,true,hosts[sel].role);
+}
 function schoolRetry(msg){
+  guideCard(board);
   board.helpCount=(board.helpCount||0)+1;
   chime('no');
   $('#schoolFeedback').textContent=msg;
@@ -263,6 +341,7 @@ function schoolAction(k,i){
   if(t.type==='song')return songAction(k,b);
   if(k==='previewAnswer')return say(b.options[i],false,answerRole(t));
   if(k==='hearScene')return say(b.voice||t.clue);
+  if((k==='schoolHear'||k==='schoolSlow')&&['trail','build'].includes(t.type))return playExercise(b,k==='schoolSlow');
   if(k==='schoolHear')return say(b.prompt||b.model,false,promptRole(b));
   if(k==='schoolSlow')return say(t.type==='speak'?b.model:b.prompt||b.model,true,t.type==='speak'?'Sunny':promptRole(b));
   if(k==='schoolModel')return say(b.model,false,'Sunny');
@@ -278,6 +357,7 @@ function schoolAction(k,i){
   }
   if(k==='showClue'){
     b.reveal=true;renderSchoolGame();
+    if(data.sound&&['trail','build'].includes(t.type))return playExercise(b,true);
     if(data.sound)say(t.type==='speak'?b.model:b.prompt||b.model,true,t.type==='speak'?'Sunny':promptRole(b));
     return;
   }
@@ -292,7 +372,7 @@ function schoolAction(k,i){
     if(b.picked.includes(i))return;
     if(k!=='left'&&k!=='right')return;
     if(k==='left'&&data.sound)say(words[i][0]);
-    if(b.current<0||b.side===k){b.side=k;b.current=i}
+    if(b.current<0||b.side===k){if(b.current!==i)b.hintTarget=null;b.side=k;b.current=i}
     else{
       if(i!==b.current)return schoolRetry('再找找看，哪一张和它是一对？');
       b.picked.push(i);b.current=-1;chime('pick');
@@ -326,13 +406,22 @@ function schoolAction(k,i){
   }
   if(i!==b.order[j])return schoolRetry(b.reveal?'再听一遍，找找下一张。':'差一点！点「看提示」或回看老师的讲解。');
   b.picked.push(i);chime('pick');
-  if(b.picked.length===b.order.length)return schoolWin(b.prompt);
-  if(t.type!=='trail')b.reveal=false;
+  if(b.picked.length===b.order.length)return schoolWin(t.type==='trail'?lines[t.ask][0]:b.prompt);
+  if(t.type==='trail'){
+    if(b.picked.length===b.groupStart+b.lines.length){
+      relayGroup(b);renderSchoolGame();playQuestion(b);
+    }else{
+      b.prompt=words[b.order[j+1]][0];
+      renderSchoolGame();
+    }
+    return;
+  }
+  b.reveal=false;
   if(t.type==='hunt'||t.type==='mole')b.prompt=words[b.order[j+1]][0];
   if(t.type==='place')b.prompt=lines[b.order[j+1]][0];
   b.lines=[b.prompt];
   renderSchoolGame();
-  if(t.type!=='trail'&&data.sound&&data.auto)say(b.prompt);
+  if(data.sound&&data.auto)say(b.prompt);
 }
 function schoolWin(answer){
   if(correct)return;
@@ -340,13 +429,15 @@ function schoolWin(answer){
   const b=board;
   stopSong();saveRound(b);
   const {last,star:newStar,finish}=b;
+  const sticker=last&&revision<0?piece(stickerPieces[sel][b.p],'cardArt'):'';
   const prize=b.game.prize||b.game.icon||(b.game.type==='build'?'🚂':b.part.words[b.picked.at(-1)]?.[2])||'⭐';
   const reward=b.game.choices?.find(([id])=>b.part.lines[id][0]===answer)?.[1]||prize;
-  $('#trophy').innerHTML=cueArt(reward);
-  $('#trophy').classList.toggle('platter',Array.from(reward).length>2);
+  $('#trophy').innerHTML=sticker||cueArt(reward);
+  $('#trophy').classList.toggle('platter',!sticker&&Array.from(reward).length>2);
   const revisited=b.game.check?b.rounds.length-b.total:0;
   $('#activity').innerHTML=`<div class="schoolWon"><div>${newStar?ic('star'):ic('check')}</div>
-    <h2>${newStar?'点亮一颗星！':last?piece(95,'cardArt')+' 收到一枚贴纸！':'答对啦！'}</h2>
+    <h2>${newStar?'点亮一颗星！':sticker?'收到一张贴纸！':'答对啦！'}</h2>
+    ${sticker&&newStar?'<span>收到了「'+esc(b.part.title)+'」贴纸！</span>':''}
     <b>${esc(answer)}</b>
     ${b.game.check?`<span>单元挑战 · ${b.total} 题全部完成${revisited?'，其中 '+revisited+' 题已重练':''}</span>`:''}
     ${button('schoolNext',finish?'领取奖励':b.back?'回到目录':last?'下一段讲解':'继续','primary')}</div>`;

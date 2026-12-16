@@ -78,7 +78,7 @@
 }
 .mapField{position:absolute;inset:0;isolation:isolate;overflow:hidden}
 .islandYear .spot strong{width:2.4em;border-radius:2em}
-.prefs .savebar{position:sticky;bottom:-1px;z-index:2;padding:.7em;background:#fffbef;border-top:2px solid #f4dba6;border-radius:1em;box-shadow:0 -.3em 1em #62562912}
+.prefs .savebar{padding:.7em;background:#fffbef;border-top:2px solid #f4dba6;border-radius:1em;box-shadow:0 -.3em 1em #62562912}
 #parentGate{background:#fff3c7;border-radius:1em;padding:.85em;margin:.55em 0}
 #parentGate input{width:4em;font-size:1.15em;padding:.25em;border:2px solid #70b6ce;border-radius:.6em;margin:.3em}
 #gateHint{display:block;color:#a74816}
@@ -102,4 +102,59 @@
   html:not(.turn) .islandYear .progressInfo progress{height:5px;margin-top:3px}
   html:not(.turn) .islandYear .dock .btn{font-size:14px;min-height:44px;min-width:44px}
   html:not(.turn) .islandYear .buddy{display:none}
+}
+/* The save row has a separate box. Only the active settings pane scrolls. */
+.prefs[open]{display:flex;flex-direction:column}
+.prefs #prefs{display:flex;flex-direction:column;min-height:0}
+.prefs .pane{overflow:auto;min-height:0;padding:.2em .45em .6em;scrollbar-width:thin}
+.prefs .pane .consent{padding:.6em .25em;margin:.5em 0;line-height:1.55}
+.prefs .savebar{position:static;flex:none}
+@media(max-height:510px){
+ .prefs[open]{display:block}
+ .prefs .pane{overflow:visible}
+}
+.mapTabs,.phoneStops{display:none}
+@media(orientation:portrait) and (max-width:850px){
+ html:not(.turn) .world.islandYear{
+   display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:100%;justify-items:center;
+   padding:max(7px,env(safe-area-inset-top)) 0 max(17px,env(safe-area-inset-bottom));gap:clamp(8px,1.45dvh,16px);
+   background:linear-gradient(#76d7ff,#d2f8ff 32%,#67d2ec 66%,#1a99c1);font-size:clamp(14px,3.8vw,19px)
+ }
+ html:not(.turn) .islandYear .tophud{position:static;width:100%;height:auto;gap:.4em}
+ html:not(.turn) .islandYear .logo{width:min(45vw,215px);height:clamp(46px,8.6dvh,88px)}
+ html:not(.turn) .mapTabs{display:flex;gap:.45em;padding:3px;border:2px solid #fff9;background:#18699275;border-radius:2em}
+ html:not(.turn) .mapTabs .btn{background:transparent;box-shadow:none;border:0;color:#154a71;border-radius:2em;min-height:44px;min-width:5em;padding:.45em 1.1em}
+ html:not(.turn) .mapTabs [aria-pressed=true]{background:#fffcee;box-shadow:0 3px #e9a53e;color:#7b4210}
+ html:not(.turn) .phoneStops{
+   width:94%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(68px,1fr));
+   gap:clamp(9px,1.5dvh,16px);padding:3px 4px 7px;overflow:auto
+ }
+ html:not(.turn) .phoneStops button{
+   position:relative;overflow:hidden;border:3px solid white;border-radius:1.2em;background-size:cover;background-position:center;
+   box-shadow:0 4px #218eb7,0 5px 9px #164d8333;min-width:0;z-index:0
+ }
+ .phoneStops button::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 43%,#123945ce);z-index:-1}
+ .phoneStops .pal{position:absolute;inset:4% auto auto 0;height:76%;object-fit:contain;filter:drop-shadow(0 2px 2px #5c2a3677)}
+ .phoneStops button>span{position:absolute;bottom:0;left:0;right:0;background:#fffef4;color:#175784;line-height:1.85;font-weight:900;font-size:1.04em}
+ .phoneStops strong{position:absolute;left:.32em;top:.3em;border-radius:50%;background:#107ba4;color:white;border:2px solid white;width:1.84em;line-height:1.62}
+ .phoneStops .starline{position:absolute;right:.35em;top:.42em;font-size:.75em;border-radius:2em;background:#164f79be;padding:.2em}
+ .phoneStops .dim{opacity:.72}
+ html:not(.turn) .phoneStops button[aria-pressed=true]{border-color:#ffdf53;box-shadow:0 4px #d67c19,0 0 0 2px #fff}
+ .phoneStops button[aria-pressed=true]>span,.phoneStops button[aria-pressed=true] strong{background:#ffdf53;color:#793d0c}
+ html:not(.turn) .islandYear:not(.atlasView) .mapField,html:not(.turn) .atlasView .phoneStops{display:none}
+ html:not(.turn) .atlasView .mapField{position:relative;inset:auto;width:100%;height:100%;translate:none}
+ html:not(.turn) .atlasView .spot{width:22%;height:21%;font-size:clamp(12px,3vw,18px);justify-content:center}
+ html:not(.turn) .atlasView .spot .hit{display:none}
+ html:not(.turn) .atlasView .spot .label{padding:.28em .4em;gap:.25em;display:grid;justify-items:center;border-radius:1em;letter-spacing:0}
+ html:not(.turn) .atlasView .spot .label strong{width:1.7em;height:1.5em}
+ html:not(.turn) .atlasView .spot .starline,html:not(.turn) .atlasView .spot .ic{display:none}
+ html:not(.turn) .islandYear .dock{position:static;translate:none;font-size:clamp(13px,3.5vw,18px);border-radius:1.45em;gap:.45em .7em}
+ html:not(.turn) .islandYear .dock .btn{font-size:1.1em;min-height:46px}
+ html:not(.turn) .islandYear .dock .start{font-size:1.18em;padding:.48em .45em}
+}
+@media(orientation:portrait) and (max-height:690px){
+ html:not(.turn) .islandYear .logo{height:38px}
+ html:not(.turn) .islandYear .progressInfo{display:none}
+ html:not(.turn) .islandYear .dock{padding:.25em .7em .5em}
+ html:not(.turn) .phoneStops .pal{height:69%}
 }

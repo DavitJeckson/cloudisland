@@ -42,6 +42,15 @@ def mobile_screen(browser):
                 return r.top>=map.top && r.left>=0 && r.right<=map.right;
             });
         }""")
+        assert page.locator(".phoneStops button:visible").count()==6
+        assert page.evaluate("Array.from(document.querySelectorAll('.phoneStops button:not([hidden])')).every(b=>b.offsetWidth>110&&b.offsetHeight>=68)")
+        click(page,"mapTab:1")
+        click(page,"phoneUnit:8")
+        assert page.evaluate("data.unit===8")
+        click(page,"mapTab:2")
+        assert page.locator(".spot:visible").count()==12
+        click(page,"mapTab:0")
+        click(page,"phoneUnit:0")
         click(page, "setup")
         click(page, "tab:0")
         assert not page.locator("#aiSecret").is_visible()
@@ -51,6 +60,9 @@ def mobile_screen(browser):
         assert page.locator("#aiSecret").is_visible()
         assert page.evaluate("document.querySelector('.savebar').getBoundingClientRect().bottom <= innerHeight")
         assert page.evaluate("['setup','mapScreen','sample'].every(k=>{const r=document.querySelector('[data-a='+k+']').getBoundingClientRect();return r.width>=44&&r.height>=44})")
+        click(page,"tab:2")
+        page.locator(".consent").scroll_into_view_if_needed()
+        assert page.evaluate("$('.consent').getBoundingClientRect().bottom<=$('.savebar').getBoundingClientRect().top")
         click(page, "close")
         click(page, "mapScreen")
         page.wait_for_selector("html.turn", state="attached", timeout=4000)
@@ -462,6 +474,67 @@ def unit_challenge(page):
     assert page.evaluate("scene==='schoolResult'")
 
 
+def learning_support(browser):
+    page = browser.new_page(viewport={"width":1366,"height":768})
+    page.context.set_offline(True)
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.goto(GAME)
+    page.wait_for_selector("[data-a=begin]")
+    page.evaluate("""() => {
+      data.auto=false;
+      window.loadActivity=(type,unit=0)=>{
+        data.unit=unit;
+        const {p,g}=unitAt().steps.find(s=>s.game.type===type);
+        yearProgress().seen=15;run={p,g};schoolView();
+      };
+      loadActivity('match');
+      act('left:0');act('right:1');act('right:1');
+    }""")
+    assert page.locator('.tryThis').get_attribute('data-a')=='right:0'
+    assert page.evaluate("audioObj.playbackRate<.7 && !board.picked.length")
+    page.evaluate("act('right:0')")
+    assert not page.locator(".tryThis").count()
+    page.evaluate("""() => {
+      loadActivity('read');
+      const wrong=board.options.findIndex(s=>s!==board.model);
+      act('pick:'+wrong);act('pick:'+wrong)
+    }""")
+    assert page.locator(".tryThis").inner_text()==page.evaluate("board.model")
+    page.evaluate("loadActivity('trail',2)")
+    assert page.evaluate("board.lines.length===2")
+    click(page,"schoolHear")
+    page.wait_for_selector('.catchLine .listening')
+    page.evaluate("act('pick:1');act('pick:1')")
+    assert page.locator(".tryThis").get_attribute("data-a")=="pick:0"
+    page.evaluate("act('pick:0');act('pick:1')")
+    assert page.evaluate("board.lines.length===3 && board.groupStart===2")
+    page.evaluate("loadActivity('build')")
+    click(page,"schoolHear")
+    page.wait_for_selector(".trainSlots i.listening")
+    assert page.locator(".schoolChoices .listening").count()==1
+    page.wait_for_selector(".trainSlots i:nth-child(2).listening",timeout=4000)
+    click(page,"pick:0")
+    assert page.evaluate("board.picked.length===1 && audioObj.getAttribute('src')===courseClip(board.tiles[0])")
+    page.evaluate("""() => {
+        act('map');const p=unitAt().parts[0];
+        yearProgress().counts[0]=p.games.length;
+        yearProgress().pos=p.games.length;
+        save();act('album')
+    }""")
+    click(page,"stickers")
+    assert page.locator(".sticker").count()==48
+    assert page.locator(".collected img").count()==1
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    click(page,"album")
+    click(page,"stickers")
+    assert page.locator(".collected img").count()==1
+    assert not errors, errors
+    page.close()
+    print("PASS card hints, grouped listening, train cues and sticker reload",flush=True)
+
+
 def ask_teacher(browser):
     """Exercise a real classroom with mock chat, speech and microphone services."""
     page = browser.new_page(viewport={"width": 1366, "height": 768})
@@ -473,14 +546,19 @@ def ask_teacher(browser):
     page.wait_for_selector("[data-a=begin]")
     page.evaluate("data.auto=false")
     click(page, "chat")
-    assert not page.locator("#teacherBubble").is_visible()
-    assert not page.locator(".askPrompts,.chatChoices,.askMenu").count()
-    page.fill('#msg','正在输入')
-    page.evaluate('inviteQuestion()')
-    assert not page.locator('#teacherBubble').is_visible()
-    page.fill('#msg','')
-    page.evaluate("inviteQuestion()")
-    assert "有问题可以问我" in page.locator("#teacherBubble").inner_text()
+    assert "洛洛" in page.locator("#teacherBubble").inner_text()
+    assert not page.locator("#msg").is_visible()
+    assert page.locator(".quickAnswers > div").count() == 2
+    click(page,"hearReply:0")
+    assert page.evaluate("!chat.length && audioObj && !audioObj.paused")
+    click(page,"chooseReply:0")
+    assert "Andy" in page.locator(".childReply").inner_text()
+    assert page.locator("[data-a=imitate]").is_visible()
+    click(page,"imitate")
+    old_session = page.evaluate("teacherSession")
+    click(page,"restartChat")
+    assert old_session != page.evaluate("teacherSession")
+    assert not page.locator(".childReply").count()
     click(page, "sound")
     assert page.locator("#teacherBubble").is_visible()
     click(page, "sound")
@@ -488,6 +566,17 @@ def ask_teacher(browser):
     click(page, "save")
     assert page.locator("#teacherBubble").is_visible()
     click(page, "sayPal")
+    click(page,"typeChat")
+    page.fill("#msg","你好")
+    click(page,"send")
+    assert "Hello, Sunny!" in page.locator("#teacherBubble").inner_text()
+    assert page.evaluate("""() => {
+        voiceWarning();
+        const toast=$('#toasts'),rect=toast.getBoundingClientRect();
+        toast.textContent='keep';
+        zhWarning();
+        return toast.textContent==='keep' && rect.bottom<$('#msg').getBoundingClientRect().top;
+    }""")
     page.fill("#msg","讲个故事")
     click(page, "send")
     assert "小兔" in page.locator(".teacherReply").inner_text()
@@ -503,7 +592,7 @@ def ask_teacher(browser):
     click(page, "send")
     assert "Five stars" in page.locator(".teacherReply").inner_text()
     assert not page.locator('[data-a=lang]').count()
-    assert page.locator('#sendline button').count() == 2
+    assert page.locator('#sendline button').count() == 1
     page.fill("#msg", "早上好怎么说？")
     click(page, "send")
     assert page.evaluate("chatLast[0]==='Good morning.'")
@@ -544,6 +633,7 @@ def ask_teacher(browser):
             return {ok:true,json:()=>({output:{audio:{data}}})};
         };
     }""")
+    click(page,"typeChat")
     page.fill("#msg", "老师，这个怎么用？")
     click(page, "send")
     page.wait_for_function("calls.length===3 && finishedReplies===2")
@@ -567,8 +657,8 @@ def ask_teacher(browser):
     }""")
     page.fill("#msg", "讲个故事")
     click(page, "send")
-    page.wait_for_function("calls.length===5")
-    assert page.evaluate("chatLast[0]==='' && calls[4].input.text===chatLast[1] && !chatNotice")
+    page.wait_for_function("calls.length===6")
+    assert page.evaluate("chatLast[0]==='A boat!' && calls[5].input.text===chatLast[1] && !chatNotice")
     # Continue the story after an empty response, then check failure recovery in the UI.
     page.evaluate("""() => {
         window.followups=[];
@@ -582,7 +672,7 @@ def ask_teacher(browser):
     page.fill("#msg","它后来呢？")
     click(page,"send")
     page.wait_for_function("followups.length===2 && !thinking")
-    assert bubble.inner_text() == "小船停在了码头。"
+    assert "小船停在了码头。" in bubble.inner_text()
     assert page.evaluate("""() => followups.every(({messages,response_format}) =>
         response_format.type==='json_object' &&
         messages.at(-3).content==='讲个故事' &&
@@ -593,7 +683,7 @@ def ask_teacher(browser):
     page.wait_for_function("followups.length===4 && !thinking")
     assert page.input_value("#msg") == "还有呢？"
     assert "再试一次" in page.locator(".askDock small").inner_text()
-    assert bubble.inner_text() == "小船停在了码头。"
+    assert "小船停在了码头。" in bubble.inner_text()
     page.evaluate("""() => {window.fetch=(_,opt)=>new Promise((resolve,reject)=>{
         opt.signal.addEventListener('abort',()=>{window.cancelled=true;reject(Error('aborted'))})
     })}""")
@@ -661,6 +751,7 @@ def teacher_history(browser):
     page.evaluate("async()=>{for(let i=1;i<=12;i++)await sendChat(i+'+1')}")
     click(page, "returnTeacher")
     click(page, "chat")
+    click(page,"typeChat")
     page.fill("#msg", "讲个故事")
     click(page, "send")
     page.reload()
@@ -673,7 +764,7 @@ def teacher_history(browser):
     click(page, "unlock")
     page.wait_for_function("document.querySelectorAll('.historySession').length===2")
     sessions = page.locator(".historySession")
-    assert sessions.nth(1).locator("p").count() == 24
+    assert sessions.nth(1).locator("p").count() == 25
     assert "讲个故事" in sessions.first.text_content()
     sessions.first.locator("summary").click()
     page.on("dialog", lambda dialog: dialog.accept())
@@ -763,8 +854,8 @@ def feedback_and_audio(browser):
     page.evaluate("data.unit=0;run={p:2,g:2};schoolView()")
     click(page, "sing")
     page.wait_for_selector(".lyrics .lit")
-    click(page, "clap")
-    assert page.evaluate("board.claps===1 && !!songTimer")
+    page.evaluate("board.beatAt=performance.now();act('clap')")
+    assert page.evaluate("board.claps===1 && !!songTimer && !!$('.clapNote')")
     click(page, "review")
     assert page.evaluate("!songTimer")
     click(page, "teachExit")
@@ -784,6 +875,7 @@ if __name__ == "__main__":
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
         ask_teacher(browser)
+        learning_support(browser)
         teacher_history(browser)
         upgrade_credentials(browser)
         feedback_and_audio(browser)

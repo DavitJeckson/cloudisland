@@ -130,7 +130,10 @@ for(let cycle=0;cycle<2;cycle++){
         act('showClue');
         for(const i of board.order){
           assert.ok(speechFiles[board.prompt],board.prompt);
-          assert.equal(board.lines.at(-1),board.prompt,goal+' current audio after unmuting');
+          if(goal==='trail'){
+            assert.ok(board.lines.length>=2&&board.lines.length<=3);
+            assert.equal(board.lines[board.picked.length-board.groupStart],board.prompt);
+          }else assert.equal(board.lines.at(-1),board.prompt,goal+' current audio after unmuting');
           if(goal==='trail')assert.equal(board.reveal,true);
           act('pick:'+i);
         }
@@ -157,6 +160,9 @@ assert.equal(matches("No, I do not","No, I don't."),true);
 assert.equal(matches("No I cannot","No, I can't."),true);
 assert.equal(matches("I can","I can't."),false);
 // Both legacy layouts preserve all twelve records, including earned stars.
+assert.equal(new Set(stickerPieces.flat()).size,48);
+assert.equal(new Set(schoolUnits[0].parts[3].words.map(([en,,icon])=>objectCard(en,icon))).size,4);
+assert.notEqual(objectCard("I'm",""),objectCard("my",""));
 const previous=JSON.parse(JSON.stringify(data.year));
 const lastPositions=[8,9,10,8,8,9,8,8,9,7,8,8];
 for(const [i,u] of schoolUnits.entries())previous[u.id]={pos:lastPositions[i],taught:3,stars:3,finished:1};
