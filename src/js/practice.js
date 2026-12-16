@@ -80,6 +80,6 @@ function saveRound(b){
 function revisionMenu(){
   modal(`<div class="modalTitle"><h2>阶段复习 · 集齐四枚奖章</h2>${round('close','close','关闭')}</div>
     <div class="festival">${revisions.map((u,i)=>button('revision:'+i,
-      '<span>'+['🎒','🎭','🏠','🍎'][i]+'</span><b>'+u.place+'</b><small>'+bookLabel(i*3)+'–U'+(i%2?6:3)+'</small>'+
+      '<span>'+piece([0,11,48,34][i],'cardArt')+'</span><b>'+u.place+'</b><small>'+bookLabel(i*3)+'–U'+(i%2?6:3)+'</small>'+
       (data.year[u.id].finished?ic('star')+'已获奖章':'去挑战'),'festivalCard')).join('')}</div>`,'schoolBook');
 }

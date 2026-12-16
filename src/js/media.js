@@ -51,6 +51,7 @@ let v=(!chinese&&matching.find(v=>v.voiceURI===data.voice))||matching.find(v=>/n
 let ended=false;const once=f=>{if(ended||seq!==voiceSeq)return;ended=true;f()};
 u.onend=()=>once(complete);u.onerror=()=>once(bundled);speechSynthesis.speak(u)
 }catch{bundled()}}
+if(hooks.localOnly)return native();
 // Keep the cast even when online conversation or recognition is enabled.
 if(scene==='chat'&&Object.hasOwn(actorFiles[role||hosts[sel].role]||{},line))return bundled();
 if(scene!=='chat'&&Object.hasOwn(speechFiles,line)&&(hooks.bundled||chinese||!data.voice||data.voice==='builtin'))return bundled();
@@ -69,7 +70,7 @@ let warnAt=0;function zhWarning(){if(Date.now()-warnAt>45000){toast('此设备�
 function voiceWarning(){if(Date.now()-warnAt>35000){toast('未能朗读。请检查设备语音包，或在设置中配置英语语音。');warnAt=Date.now()}if(scene==='school'&&!correct&&board.game&&!lecture){board.reveal=true;renderSchoolGame()}}
 function micPrompt(fn){
 if(micAllowed){fn();return}
-modal(`<div class="modalTitle"><h2>${ic('mic')}开启麦克风</h2>${round('close','close','关掉')}</div><p>请先让家长确认。只用游戏里的名字，不要说出真实姓名、学校或地址。</p><p>${configOn('asr')?'语音会发给已设置的识别服务。':data.rec==='record'?'跟读录音只在本页临时回放。':'浏览器可能会联网处理语音。'}${configOn('llm')?'“问老师”会将对话、本课词句和练习进度摘要发给设置的服务。':''} 游戏不会把录音或对话存入存档。</p><div class="row">${button('close','暂不开启')+button('allow','允许本页使用','sky')}</div>`,'tiny');pendingMic=fn}
+modal(`<div class="modalTitle"><h2>${ic('mic')}开启麦克风</h2>${round('close','close','关掉')}</div><p>请先让家长确认。只用游戏里的名字，不要说出真实姓名、学校或地址。</p><p>${configOn('asr')?'语音会发给已设置的识别服务。':data.rec==='record'?'跟读录音只在本页临时回放。':'浏览器可能会联网处理语音。'}${configOn('llm')?'“问老师”会将对话、本课词句和练习进度摘要发给设置的服务。':''} 问老师的对话文字保存在本机，家长可在设置中管理。录音不保存。</p><div class="row">${button('close','暂不开启')+button('allow','允许本页使用','sky')}</div>`,'tiny');pendingMic=fn}
 function micUI(msg=''){
   const busy=decoding||recording;
   $$('#activity button:not(#listen):not(#recordAlt), .chatChoices button, .askPrompts button, #sendline [data-a=lang], #sendline [data-a=send], [data-a=sayPal], [data-a=sayMe]').forEach(btn=>{
@@ -101,14 +102,14 @@ r.onerror=e=>{if(id!==micSession||returned)return;returned=true;micFail(({'not-a
 r.onend=()=>{if(id===micSession&&!returned){returned=true;micFail('没听清，再说一遍吧。')}};
 r.start();recording=true;micUI(scene==='chat'&&chatLang==='zh'?'正在听，请用中文说…':'正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
 }catch{recog=null}}
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail(scene==='chat'?'这里不能录音，可以打字或点问题。':'这里不能录音。可以自己读完点「我读完了」，或直接点选答案。');return}
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail(scene==='chat'?'这里不能录音，可以打字提问。':'这里不能录音。可以自己读完点「我读完了」，或直接点选答案。');return}
 decoding=true;micUI('请允许使用麦克风…');
 navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{
 if(id!==micSession){s.getTracks().forEach(t=>t.stop());return}stream=s;let chunks=[],m=mediaRec=new MediaRecorder(s);
 m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 m.onstop=async()=>{if(id!==micSession)return;clearTimeout(recTimer);s.getTracks().forEach(t=>t.stop());let blob=new Blob(chunks,{type:m.mimeType||'audio/webm'});release();if(!blob.size){micFail('没有录到声音，再试一次吧。');return}
 blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
-if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字或选句发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
+if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
 decoding=true;micUI('正在识别…');let fd=new FormData();fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',data.asr.model);fd.append('language',scene==='chat'?chatLang:'en');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
 try{let result=presetActive()?await presetHear(blob,c.signal,aiKey,aiService,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}

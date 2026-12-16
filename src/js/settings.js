@@ -61,11 +61,11 @@ function parentGate(page){
 }
 function settings(page=1){
 parentOK=false;
-if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
+if(scene==='chat'&&thinking){abortChat();renderChat()}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
-<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录'],[4,'对话记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
@@ -85,6 +85,9 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>${bookLabel(i)}</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
 <p class="sub">每单元按小课堂进度点亮三颗星，学完全部内容点亮最后一颗。导出文件包含 12 个单元和 4 次复习的进度。</p>
 <div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></section>
+<section class="pane" hidden><h3>问老师 · 对话记录</h3>
+<p class="sub">只保存在本浏览器，包括打字和语音识别后的文字。不会保存录音或密钥，也不会随学习进度导出。删除立即生效。</p>
+<div id="teacherHistory" aria-live="polite"></div></section>
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
@@ -129,6 +132,8 @@ if(!parentOK&&['backup','restore','testPreset','clearPreset'].includes(k))return
 if(k==='tab')$('#parentGate').hidden=true;
 if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return clearPreset();
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
+if(k==='tab'&&i===4)loadTeacherHistory();
+if(k==='clearHistory'||k==='deleteHistory')return deleteTeacherHistory(k==='clearHistory',i);
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 if(k==='restore')$('#import').click()

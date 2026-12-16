@@ -59,7 +59,7 @@ for(const cn of [false,true])assert.equal(await presetSpeech(cn?'你好':'Hello'
 renderChat=()=>{};showLine(chatLine(0,0));
 await sendChat('Good morning.');
 assert.equal(chatLast[0],'Hello!');
-assert.equal(chatOptions[1],'Good morning.');
+assert.equal(parseTeacherReply('["","这是一个故事。"]')[1],'这是一个故事。');
 assert.throws(()=>parseTeacherReply('["Wrong!","你错了","A","B"]'));
 const followup="an eraser\\n\\n橡皮前面说 an，像说一块橡皮。\\n\\nan eraser\\n\\n橡皮前面加 an 怎么说？";
 assert.equal(parseTeacherReply(followup)[0],"an eraser");
@@ -67,6 +67,9 @@ assert.throws(()=>parseTeacherReply(followup.replace("橡皮前面说","你错�
 assert.throws(()=>parseTeacherReply(followup+"\\n多余内容"),/format/);
 assert.throws(()=>parseTeacherReply('[broken'),/format/);
 assert.throws(()=>parseTeacherReply('普通的一段文字'),/format/);
+assert.equal(parseTeacherReply('["","小兔把星星挂在了灯塔上。","然后呢？","再讲一个"]')[0],'');
+assert.equal(localTopic('3+4=?')[1].includes('7'),true);
+assert.ok(localTopic('讲个故事')[1].includes('小兔'));
 assert.ok(teacherPrompt().includes("已完成小节"));
 assert.equal(askContext().info.已完成小节,0);
 for(const u of schoolUnits.slice(0,3))data.year[u.id].counts[0]=u.parts[0].games.length;

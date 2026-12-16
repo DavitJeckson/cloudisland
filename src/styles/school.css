@@ -4,7 +4,7 @@
 .schoolBook .row:last-child{margin-top:1em}
 .vocabBtn{white-space:normal;flex:1;min-width:0;padding:.52em;gap:.2em;font-size:.94em;overflow-wrap:anywhere}
 .cardArt{width:1.28em;height:1.28em;display:inline-block;object-fit:contain;vertical-align:middle}
-.vocabBtn em,.pairField em,.catchCards em{font-style:normal;font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif;font-size:1.55em}
+.vocabBtn em,.pairField em,.catchCards em{font-style:normal;font-family:"Trebuchet MS",sans-serif;font-size:1.55em}
 .vocabBtn small{display:block;font-size:.85em}
 /* A full window scene with the guide on the left and a game board on the right. */
 .schoolStage{--size:min(1.51vw,2.62vh);position:absolute;inset:0;font-size:var(--size);background:linear-gradient(180deg,#103f683d,transparent 34%,#14547718);display:grid;grid-template-rows:auto 1fr;gap:1em;padding:1.1em 2.2% 1.7em}
@@ -96,23 +96,22 @@
   :where(html:not(.turn)) .schoolCard{width:95vw;height:62vh}
 }
 
-/* The mole peeks at different times. No timers or penalties for missing a turn. */
+/* The targets pop up at different times. No timers or penalties for missing a turn. */
 .burrows{display:flex;justify-content:center;gap:.25em 1em;flex-wrap:wrap;width:100%;padding:.35em .7em .64em;background:linear-gradient(#cbedbb,#91da98);box-shadow:inset 0 -.26em #5bbf84;border-radius:1.3em;border:2px solid #7dcf8a}
 .burrows button{position:relative;width:28%;height:6.1em;background:none;padding:0}
 .burrows button:before{content:"";position:absolute;bottom:0;left:4%;width:92%;height:20%;border-radius:50%;background:#795140;box-shadow:inset 0 .25em #5a3424,0 .18em #ffe197}
 .burrows button:disabled{opacity:1}
 .burrows .ic{width:2.8em;height:2.8em;animation:float 1.6s infinite}
 .burrow{position:absolute;inset:0 0 7%;overflow:hidden;border-radius:0 0 35% 35%}
-.visitor{display:flex;flex-direction:column;align-items:center;animation:peek 4.4s var(--delay) ease-in-out infinite}
-.visitor .mole{width:5.4em}
-.visitor b{position:relative;top:-1.1em;display:flex;align-items:center;justify-content:center;gap:.24em;background:#fff9d8;box-shadow:inset 0 -.13em #ffc562;border:.12em solid #ac6030;border-radius:.58em;width:90%;color:#713d1d;line-height:1.9}
-.visitor em{font-size:1.22em;font-style:normal}
-@keyframes peek{0%,67%,100%{transform:translateY(0)}76%,90%{transform:translateY(95%)}}
+.visitor{display:flex;flex-direction:column;align-items:center;height:100%;animation:peek 4.4s var(--delay) ease-in-out infinite}
+.visitor em{height:74%;display:grid;place-items:center;font:900 3.15em/1 "Trebuchet MS",sans-serif;color:#155681;text-shadow:0 2px white;filter:drop-shadow(0 .04em .04em #44260945)}
+.visitor em .cardArt{width:1.3em;height:1.3em;object-fit:contain}
+.visitor b{padding:.12em .83em;color:#693614;border-radius:1em;background:#fff6cb;border:2px solid #bf7635;font-size:.86em;line-height:1.2}
 .still .visitor,.burrows button:focus-visible .visitor,.burrows button:hover .visitor{animation:none}
 body:has(dialog[open]) .visitor{animation-play-state:paused}
 #activity:has(.pickLine){gap:.5em;padding:.33em 0}
 .pickLine{display:flex;justify-content:center;gap:.55em}
-.pickLine button{font:1.6em "Segoe UI Emoji","Apple Color Emoji",sans-serif;min-height:1.9em;min-width:2.2em;padding:.08em .55em .16em;border-radius:.62em}
+.pickLine button{font:1.6em "Trebuchet MS",sans-serif;min-height:1.9em;min-width:2.2em;padding:.08em .55em .16em;border-radius:.62em}
 .pickLine .selected{background:#ffedab;border-color:#ffa838;box-shadow:0 .12em #ec8e1c}
 #trophy.platter{font-size:1.9em;width:auto;padding:0 .3em;border-radius:1em}
 @media(prefers-reduced-motion:no-preference){
@@ -175,3 +174,9 @@ button[data-mic-busy]{opacity:.45;filter:grayscale(.85)}
   html:not(.turn) .catchCards button{min-width:26%}
   html:not(.turn) .schoolCard .btn{min-width:44px;min-height:44px}
 }
+.paintDot,.signLetter{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box}
+.paintDot{width:1.04em;height:1.04em;border-radius:50%;background:radial-gradient(ellipse 27% 16% at 33% 22%,#fff9,transparent),var(--ink);box-shadow:inset 0 -.1em .12em #481d1738,0 .04em .05em #502e2440;border:.04em solid #5a33184a}
+.signLetter{min-width:1.24em;padding:.1em .18em;font:bold .87em/1.14 "Trebuchet MS",sans-serif;background:#ffe88f;color:#744119;border:.06em solid #bb7938;border-radius:.4em;box-shadow:0 .08em #ce8936}
+#actionArt .sceneSign .cardArt{display:inline-block;position:static;width:1.32em;height:1.32em;object-fit:contain}
+#actionArt .sceneSign:has(:nth-child(3)){font-size:3.5em}
+#trophy.platter{display:flex;white-space:nowrap}

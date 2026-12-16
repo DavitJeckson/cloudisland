@@ -1,4 +1,4 @@
-// Each entry is an independent painted prop. Mirrors the 5 x 16 sprites in scripts/art.cjs.
+// Each entry is an independent painted prop. Mirrors the sprite sheets in scripts/art.cjs.
 const propsByName=[
   'bag','book','pencil','pencil-case','ruler','rubber','tooth','teddy bear',
   'plane','car','puzzle','train','scooter','skip rope','cap','watch',
@@ -9,17 +9,50 @@ const propsByName=[
   'house','sofa','bed','kitchen','washroom','desk','chair','door',
   'closet','sink','toilet','table','fridge','tv','doll','mirror',
   'grandpa','grandma','father','mother','brother','sister','baby','puppy',
-  'mr leo','miss gao','guest','bike','chicken','french fries','water','star'
+  'mr leo','miss gao','guest','bike','chicken','french fries','water','star',
+  'sunrise','afternoon','rainbow','rain','bridge','bus','shoes','box','picture','clock',
+  'open book','books','badge','magnifier','gift','medal','clap','thumbs up','yarn','lettuce',
+  'sleep','paw','music','hungry','chopsticks',
+  'hand up','me','point','look','scared','sorry','bored','can',
+  'wall','river','handshake','kite','palette','scales','heart','hourglass',
+  'run','walk','jump','swim','swing','fly','stand up','sit down',
+  'floor','wardrobe','high kite','tail','a yellow cat','a red dog','a blue eraser','a green book'
 ];
 const paintIndex=new Map(propsByName.map((name,i)=>[name,i]));
 function pictureFor(en){
   const name=en.toLowerCase();
-  return paintIndex.get(name)??({eraser:5,erasers:5,books:1,pencils:2,room:48,bedroom:50,'living-room':49,juice:37,'watch tv':61,'sit down':54})[name];
+  return paintIndex.get(name)??({eraser:5,erasers:5,pencils:2,here:105,'here!':105,i:106,"i'm":106,my:106,you:107,your:107,see:108,pet:101,feed:99,open:90,close:1,'have fun':79,'a house':48,'a plane':8,'a bird':24,'the bird':24,'on the bed':50,'under the desk':53,'behind the door':55,'in the pencil case':3,room:48,bedroom:50,'living-room':49,juice:37,'watch tv':61})[name];
+}
+// The curriculum keeps compact cue codes. Resolve them only for display.
+const cuePieces={
+  '🌅':80,'🙋':105,'👨‍🏫':72,'👩‍🏫':73,'🌤':81,'🚢':44,'🏷':92,'👉':107,'📛':92,'🚀':79,'👍':97,'👌':97,'🌟':79,'☀':81,
+  '🎒':0,'📘':1,'✏':2,'✨':79,'👝':3,'📏':4,'🧽':5,'📖':90,'📕':1,'🐶':17,'🧸':7,'🐱':16,'🎎':62,'🐾':101,'📚':91,'👀':108,'🐈':16,
+  '❤':119,'🌈':82,'📗':136,'🎈':47,'🙏':110,'🎨':117,'💚':119,'✈':8,'🚗':9,'🧩':10,'🚂':11,'🚌':85,'🛴':12,'➰':13,'🧢':14,'⌚':15,'🐒':19,
+  '🌧':83,'🙅':110,'🦁':18,'🐰':20,'🐘':21,'💪':112,'🐦':24,'🏃':121,'🚶':122,'🐟':23,'🏊':124,'🌉':84,'🌊':114,'🐇':20,
+  '👨':66,'👩':67,'👦':68,'👧':69,'👶':70,'👴':64,'👵':65,'👇':107,'🐭':26,'☝':105,'🏠':48,'🎁':94,'⚖':118,'🙈':19,'🤝':115,
+  '🛋':49,'🛏':50,'🍳':51,'🚿':52,'📥':87,'👣':122,'💤':100,'🍽':59,'🥘':51,'💦':57,'📺':61,'⏳':120,'😴':111,'🎉':95,'⭐':79,'📝':53,
+  '🚪':55,'🔎':93,'🧱':113,'🕰':89,'🕷':29,'📦':87,'🖼':88,'🚰':57,'🚽':58,'🧊':60,'😨':109,'🏡':48,'🦆':25,'🐸':27,'🐢':28,'🥬':99,
+  '🧶':98,'💬':25,'🎵':102,'🍇':32,'🍌':33,'🍎':34,'🍊':35,'🍰':36,'😋':103,'🧃':37,'🍵':39,'🥛':38,'💧':78,'🍪':40,'🍜':43,
+  '🍔':41,'🍦':42,'🍗':76,'🍟':77,'👟':86,'🥢':104,'⏰':89,'🏅':95,'👏':96,'🎭':10,'🧍':127,'风筝':116,'袋鼠':22,'椅子':54
+};
+const cuePaint={'🟣':'9750d1','🔵':'2686ed','🟢':'34bd58','🟡':'ffdb32','🟠':'ff8627','🔴':'ef3d3d','💗':'ff85bb','⚫':'292234','🟫':'ab6846'};
+const cueLetters={'🟰':'=','➕':'+','⬆':'↑','⬇':'↓','🆘':'SOS','✅':'✓','❌':'×','❓':'?','🔤':'ABC','↔':'⟷','➡':'→','↘':'&#8600;&#65038;','🔁':'↻','💭':'…'};
+function cueArt(value){
+  const combined={'🟡🐱':133,'🔴🐶':134,'🔵🧽':135,'🟢📗':136,'🧍⬆️':127,'椅子⬇️':128};
+  if(combined[value]!==undefined)return piece(combined[value],'cardArt');
+  return esc(String(value)).replace(/\uFE0F/g,'').replace(/👨‍🏫|👩‍🏫|风筝|袋鼠|椅子|\p{Extended_Pictographic}/gu,key=>{
+    if(cuePieces[key]!==undefined)return piece(cuePieces[key],'cardArt');
+    if(cuePaint[key])return '<span class="paintDot" style="--ink:#'+cuePaint[key]+'"></span>';
+    if(cueLetters[key])return '<span class="signLetter">'+cueLetters[key]+'</span>';
+    return sunny(key==='👋'?1:5,'cardArt');
+  });
 }
 function objectCard(en,icon){
-  if(en==='orange'&&icon==='🟠')return icon;
+  if(en==='orange'&&icon==='🟠')return cueArt(icon);
+  if(en==='Goodbye!'||en==='Hi!')return sunny(1,'cardArt');
+  if(/^[A-Z], /.test(en))return '<span class="signLetter">'+esc(en.replaceAll(', ',''))+'</span>';
   const i=pictureFor(en);
-  return i===undefined?icon:piece(i,'cardArt');
+  return i===undefined?cueArt(icon):piece(i,'cardArt');
 }
 function airForSet(i){
   const outdoor=[0,2,3,5,6,10,11].includes(i);
@@ -72,7 +105,7 @@ function narrateScene(t,fraction){
 function practiceArt(cue){
   if(typeof cue==='number')return propScene([cue]);
   if(Array.isArray(cue))return propScene(cue);
-  if(typeof cue==='string')return '<div class="sceneSign">'+esc(cue)+'</div>';
+  if(typeof cue==='string')return '<div class="sceneSign">'+cueArt(cue)+'</div>';
   if(cue.pos)return locationScene(cue.ref,cue.moving,cue.pos);
   if(cue.n)return countScene(cue.n,cue.id);
   if(cue.items)return propScene(cue.items,cue.action,cue.counts);

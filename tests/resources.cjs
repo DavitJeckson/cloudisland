@@ -40,7 +40,7 @@ for (const [i,[bank,examples]] of syllabus.entries()) {
   }
 }
 console.log('PASS grade-one core vocabulary, model sentences and listening sequences');
-assert.equal(new Set(art).size,113);
+assert.equal(new Set(art).size,170);
 const songs = require('../assets/music/playlist.json');
 assert.equal(new Set(songs.map(track=>track.file)).size,4);
 assert.ok(songs.filter(track=>track.lyrics?.length>=4).length>=2);

@@ -28,7 +28,13 @@ const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.f
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
 const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
-function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',1);r.onupgradeneeded=()=>r.result.createObjectStore('player');r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
+function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',2);
+r.onupgradeneeded=()=>{
+  const database=r.result;
+  if(!database.objectStoreNames.contains('player'))database.createObjectStore('player');
+  database.createObjectStore('teacherMessages',{autoIncrement:true}).createIndex('session','session');
+};
+r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
 function save(){
   if(!db)return;
   try{
@@ -46,7 +52,7 @@ function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){stopTeacherTimers();stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();
@@ -84,22 +90,17 @@ case 'review':return reviewSchool();
 case 'sample':return say(unitAt().title);
 case 'mapScreen':return toggleScreen();
 case 'setup':return settings();
-case 'recap':return chatRecap();
-case 'replayChat':{
-  const line=chat.slice(-12)[i];
-  return line.me?say(line.text,false,'Sunny'):speakAnswer(line);
-}
 case 'sound':
   stopSong();
   data.sound=!data.sound;save();
-  if(!data.sound){silence();stopMusic()}else{music();chime('pick')}
+  if(!data.sound){silence();stopMusic();if(scene==='chat')stopTeacherTimers()}else{music();chime('pick')}
   if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
     renderSchoolGame();playQuestion(board);
   }
   $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
-case 'listen':return listen();
+case 'listen':if(scene==='chat')stopTeacherTimers();return listen();
 case 'readback':return replayBlob();
 case 'record':return recordOnly();
 default:if(pop.open)return setupAction(k,i);if(scene==='chat')return chatAction(k,i);if(scene==='school')return schoolAction(k,i);

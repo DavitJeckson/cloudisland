@@ -8,6 +8,8 @@ for(const [i,u] of allCourses.entries()){
   const host=hosts[i<12?i:(i-12)*3+2].role;
   for(const p of u.parts){
     assert.ok(actorFiles[host][p.note]);
+    for(const [en,,cue] of p.words)assert.doesNotMatch(objectCard(en,cue),/\p{Extended_Pictographic}|undefined/u);
+    for(const [,,cue] of p.lines)assert.doesNotMatch(practiceArt(cue),/\p{Extended_Pictographic}|undefined/u);
     for(const [en] of p.words)assert.ok(actorFiles[host][en],host+' '+en);
     p.lines.forEach(([en],j)=>{
       const role=teacherLine(p,j)?host:'Sunny';

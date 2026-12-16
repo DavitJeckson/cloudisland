@@ -11,7 +11,8 @@ const masters = [
   ['stroll','岛上散步 · 四组动作'],
   ['atlas','全年地图'], ['logo','标题'], ['guides-a','老师 1–6'], ['guides-b','老师 7–12'], ['sunny-year','Sunny 的六个动作'],
   ...[1,2,3].map(i=>['sets-'+i,'课堂背景 '+(4*i-3)+'–'+4*i]),
-  ...[1,2,3,4,5].map(i=>['props-'+i,'道具 '+(16*i-16)+'–'+(16*i-1)])
+  ...[1,2,3,4,5].map(i=>['props-'+i,'道具 '+(16*i-16)+'–'+(16*i-1)]),
+  ['props-class','课堂道具 80–104'],['props-actions','动作与道具 105–120'],['props-verbs','动作与颜色词组 121–136']
 ];
 const picture = (set, ext) => ([key, desc]) => {
   const url = '../assets/' + set + '/' + key + ext;

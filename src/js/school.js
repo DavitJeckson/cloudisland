@@ -1,5 +1,5 @@
 const schoolGames={
-  mole:['听音打地鼠','听英语，点举着对应牌子的小地鼠。没赶上就等它再出来！'],
+  mole:['听音打地鼠','听英语，点从洞里冒出来的对应目标。没赶上就等它再出来！'],
   match:['词义连线','点英语和对应的图片，先点哪边都可以。'],
   hunt:['听音寻宝','听我说，点出对应的宝物，收齐这一组！'],
   build:['拼句小火车','听一听，按顺序点词块，把句子拼完整。'],
@@ -19,7 +19,7 @@ function notebook(index){
     <div class="tabs unitTabs">${schoolUnits.map((_,i)=>button('album:'+i,bookLabel(i),index===i?'active':'')).join('')}</div>
     <div class="row"><b>${u.place} · ${esc(u.title)}</b>${starLine(r.stars)}<small>${r.pos} / ${u.steps.length} 关</small></div>
     <div class="chapterList">${u.parts.map((p,j)=>button('schoolStudy:'+index+':'+j,
-      (donePart(u,r,j)?'🏅 ':'' )+(j+1)+' '+p.title+'<small>'+r.counts[j]+' / '+p.games.length+'</small>','chapterBtn')).join('')}</div>
+      (donePart(u,r,j)?piece(95,'cardArt'):'' )+(j+1)+' '+p.title+'<small>'+r.counts[j]+' / '+p.games.length+'</small>','chapterBtn')).join('')}</div>
     ${u.parts.map((p,j)=>`<h3>${j+1}　${p.title}</h3><div class="wordShelf">${p.words.map(([en,zh,icon])=>
       button('schoolWord:'+index+':'+n++,`<em>${objectCard(en,icon)}</em><span>${esc(en)}<small>${zh}</small></span>`,'vocabBtn')).join('')}</div>
       <details class="lessonNotes"><summary>听例句 · 共 ${p.lines.length} 句</summary>
@@ -170,7 +170,7 @@ function drawCollection(b){
   const [,zh]=b.part.words[b.order[hit]];
   const question=!data.auto||!data.sound||b.reveal||placing?b.prompt:'听听看';
   return schoolPrompt(question)+
-    `<div class="catchLine">${b.order.map((id,j)=>`<i>${j<hit?placing?ic('check'):b.part.words[id][2]:j+1}</i>`).join('')}</div>
+    `<div class="catchLine">${b.order.map((id,j)=>`<i>${j<hit?placing?ic('check'):cueArt(b.part.words[id][2]):j+1}</i>`).join('')}</div>
      <div class="catchCards">${b.cards.map(id=>{
        const [en,label,icon]=b.part.words[id];
        return `<button data-a="pick:${id}" ${!placing&&b.picked.includes(id)?'disabled':''}>
@@ -197,7 +197,7 @@ function renderSchoolGame(){
   const cue=()=>schoolPrompt(b.prompt,data.hints&&!t.check?lines[b.ask??t.ask][1]:'');
   const progress=()=>`<span class="turnCount">${b.turn>=b.total?'再试一次 · ':''}${b.turn+1} / ${(t.turns||b.rounds).length}</span>`;
   const choices=()=>`<div class="schoolChoices">${b.options.map((v,i)=>audibleChoice('pick','previewAnswer',v,i)).join('')}</div>`;
-  const situation=clue=>'<div class="situation">'+round('hearScene','sound','听题目','demo')+'<b>'+esc(clue)+'</b></div>';
+  const situation=clue=>'<div class="situation">'+round('hearScene','sound','听题目','demo')+'<b>'+cueArt(clue)+'</b></div>';
   let html;
   switch(t.type){
     case 'song':html=drawSong();break;
@@ -224,7 +224,7 @@ function renderSchoolGame(){
     }
     case 'speak':
       const options=t.choices?`<div class="pickLine">${t.choices.map(([id,icon])=>
-        button('pickLine:'+id,icon,b.choice===id?'selected':'',lines[id][1])).join('')}</div>`:'';
+        button('pickLine:'+id,cueArt(icon),b.choice===id?'selected':'',lines[id][1])).join('')}</div>`:'';
       html=((b.ask??t.ask)===undefined?'':cue())+options+`<div class="speakModel"><span>${t.turns?progress()+' ':''}请说　${esc(lines[b.choice??t.line][1])}</span>
         <div>${round('schoolModel','sound','听示范','demo')}
         <b id="answer" ${data.hints||b.reveal?'':'hidden'}>${esc(b.model)}</b>
@@ -342,11 +342,11 @@ function schoolWin(answer){
   const {last,star:newStar,finish}=b;
   const prize=b.game.prize||b.game.icon||(b.game.type==='build'?'🚂':b.part.words[b.picked.at(-1)]?.[2])||'⭐';
   const reward=b.game.choices?.find(([id])=>b.part.lines[id][0]===answer)?.[1]||prize;
-  $('#trophy').textContent=reward;
+  $('#trophy').innerHTML=cueArt(reward);
   $('#trophy').classList.toggle('platter',Array.from(reward).length>2);
   const revisited=b.game.check?b.rounds.length-b.total:0;
   $('#activity').innerHTML=`<div class="schoolWon"><div>${newStar?ic('star'):ic('check')}</div>
-    <h2>${newStar?'点亮一颗星！':last?'🏅 收到一枚贴纸！':'答对啦！'}</h2>
+    <h2>${newStar?'点亮一颗星！':last?piece(95,'cardArt')+' 收到一枚贴纸！':'答对啦！'}</h2>
     <b>${esc(answer)}</b>
     ${b.game.check?`<span>单元挑战 · ${b.total} 题全部完成${revisited?'，其中 '+revisited+' 题已重练':''}</span>`:''}
     ${button('schoolNext',finish?'领取奖励':b.back?'回到目录':last?'下一段讲解':'继续','primary')}</div>`;
@@ -360,7 +360,7 @@ function schoolResult(){
   const u=unitAt(),next=schoolUnits[data.unit+1],festival=revision<0&&(data.unit+1)%3===0;
   chime('win');confetti();
   app.innerHTML=backdrop()+`<section class="finish paper">${character(sel)}
-    <h1>${u.place} · 完成！</h1>${revision<0?starLine(yearProgress().stars):'<h2>🏅 阶段奖章</h2>'}
+    <h1>${u.place} · 完成！</h1>${revision<0?starLine(yearProgress().stars):'<h2>'+piece(95,'cardArt')+' 阶段奖章</h2>'}
     <p>学完 ${u.parts.length} 段小课堂，完成 ${u.steps.length} 关。去学习册听听例句吧！</p>
     <div class="row">${button('map','回到地图')+button('album',ic('book')+'学习册','sky')+
     (festival?button('revision:'+Math.floor(data.unit/3),'阶段复习','pink'):'')+
@@ -369,18 +369,6 @@ function schoolResult(){
 
 // The buttons stay in place so a learner can wait, freeze the moles or use Tab.
 function drawBurrows(b){
-  const mole=`<svg class="mole" viewBox="0 0 112 80" aria-hidden="true">
-    <g fill="#965138" stroke="#693526" stroke-width="3">
-      <circle cx="23" cy="20" r="11"/><circle cx="89" cy="20" r="11"/>
-      <path fill="#be7549" d="M12 79Q6 3 56 3T100 79"/>
-    </g>
-    <path fill="#ffe1ae" d="M27 79Q20 40 56 40T85 79"/>
-    <g fill="#3a2533"><ellipse cx="36" cy="31" rx="4" ry="6"/><ellipse cx="76" cy="31" rx="4" ry="6"/>
-      <path d="M47 40C44 31 68 31 65 40Q56 52 47 40"/></g>
-    <g fill="white"><circle cx="37" cy="29" r="1.5"/><circle cx="77" cy="29" r="1.5"/></g>
-    <g fill="#ffab89"><ellipse cx="26" cy="41" rx="7" ry="4"/><ellipse cx="86" cy="41" rx="7" ry="4"/></g>
-    <path fill="none" stroke="#703125" stroke-width="2.5" d="M45 46Q56 56 67 46"/>
-    </svg>`;
   const target=b.order[b.picked.length];
   const show=!data.sound||!data.auto||b.reveal;
   return schoolPrompt(show?b.prompt:'听听看')+
@@ -388,7 +376,7 @@ function drawBurrows(b){
       ${b.cards.map((id,i)=>{
         const [en,zh,icon]=b.part.words[id],done=b.picked.includes(id);
         return `<button data-a="pick:${id}" style="--delay:-${i*.93}s" ${done?'disabled':''} aria-label="${zh}">
-          ${done?ic('star'):`<span class="burrow"><span class="visitor">${mole}<b><em>${objectCard(en,icon)}</em>${zh}</b></span></span>`}
+          ${done?ic('star'):`<span class="burrow"><span class="visitor"><em>${objectCard(en,icon)}</em><b>${zh}</b></span></span>`}
         </button>`;
       }).join('')}</div>
       <div class="schoolTools">${button('schoolSlow',ic('ear')+'慢速','link')}

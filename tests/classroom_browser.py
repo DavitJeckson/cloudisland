@@ -417,6 +417,29 @@ def ask_teacher(browser):
     page.wait_for_selector("[data-a=begin]")
     page.evaluate("data.auto=false")
     click(page, "chat")
+    assert not page.locator("#teacherBubble").is_visible()
+    assert not page.locator(".askPrompts,.chatChoices,.askMenu").count()
+    page.fill('#msg','正在输入')
+    page.evaluate('inviteQuestion()')
+    assert not page.locator('#teacherBubble').is_visible()
+    page.fill('#msg','')
+    page.evaluate("inviteQuestion()")
+    assert "有问题可以问我" in page.locator("#teacherBubble").inner_text()
+    click(page, "sayPal")
+    page.fill("#msg","讲个故事")
+    click(page, "send")
+    assert "小兔" in page.locator(".teacherReply").inner_text()
+    page.fill("#msg","猜谜语")
+    click(page, "send")
+    assert "谜底" not in page.locator(".teacherReply").inner_text()
+    page.fill("#msg", "星星")
+    click(page, "send")
+    assert "谜底是星星" in page.locator(".teacherReply").inner_text()
+    page.fill("#msg","出一道数学题")
+    click(page, "send")
+    page.fill("#msg", "5")
+    click(page, "send")
+    assert "Five stars" in page.locator(".teacherReply").inner_text()
     click(page, "lang")
     assert page.evaluate("chatLang==='en'")
     click(page, "lang")
@@ -441,11 +464,15 @@ def ask_teacher(browser):
         window.fetch=async (_,opt)=>{
             const body=JSON.parse(opt.body);
             calls.push(body);
+            if(body.model===aliModels.llm && body.messages.at(-1).content==='讲个故事')
+                return {ok:true,json:()=>({choices:[{message:{content:JSON.stringify(
+                    ["","小船跟着星光回到了港口。","小船后来去了哪里？","再讲一个"]
+                )}}]})};
             if(body.model===aliModels.llm)
                 return {ok:true,json:()=>({choices:[{message:{content:JSON.stringify(
                     ["Morning, Sunny!", "好问题！早上见面，可以这样和朋友打招呼。","Morning!","还有别的说法吗？"]
                 )}}]})};
-            const data=monoWav(new Float32Array(3200)).split(',')[1];
+            const data=wavURI(monoWav(new Float32Array(3200))).split(',')[1];
             return {ok:true,json:()=>({output:{audio:{data}}})};
         };
     }""")
@@ -462,10 +489,15 @@ def ask_teacher(browser):
             en.input.language_hints[0]==='en' && zh.input.language_hints[0]==='zh' &&
             en.input.voice===zh.input.voice && !JSON.stringify(data).includes('老师，这个怎么用？');
     }""")
+    page.fill("#msg", "讲个故事")
+    click(page, "send")
+    page.wait_for_function("calls.length===5")
+    assert page.evaluate("chatLast[0]==='' && calls[4].input.text===chatLast[1] && !chatNotice")
     page.evaluate("""() => {window.fetch=(_,opt)=>new Promise((resolve,reject)=>{
         opt.signal.addEventListener('abort',()=>{window.cancelled=true;reject(Error('aborted'))})
     })}""")
-    click(page, "simpler")
+    page.fill("#msg","再简单一点")
+    click(page, "send")
     click(page, "returnTeacher")
     assert page.evaluate("window.cancelled && scene==='school' && board.current===0 && !thinking")
     click(page, "right:0")
@@ -473,6 +505,55 @@ def ask_teacher(browser):
     assert not errors, errors
     page.close()
     print("PASS ask teacher from map, cinema and puzzle, adaptive prompt, bilingual TTS and cancellation", flush=True)
+
+
+def teacher_history(browser):
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    page.context.set_offline(True)
+    page.set_default_timeout(5000)
+    page.goto(GAME)
+    page.wait_for_selector("[data-a=begin]")
+    # Recreate a version-one player in this isolated context.
+    page.evaluate("""async () => {
+        db.close();
+        await new Promise(resolve=>indexedDB.deleteDatabase('CloudIslandClub').onsuccess=resolve);
+        await new Promise(resolve=>{
+          const req=indexedDB.open('CloudIslandClub',1);
+          req.onupgradeneeded=()=>req.result.createObjectStore('player').put({...defaults(),unit:2,auto:false},'v1');
+          req.onsuccess=()=>{req.result.close();resolve()};
+        });
+    }""")
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    assert page.evaluate("data.unit===2 && db.version===2")
+    click(page, "chat")
+    page.evaluate("async()=>{for(let i=1;i<=12;i++)await sendChat(i+'+1')}")
+    click(page, "returnTeacher")
+    click(page, "chat")
+    page.fill("#msg", "讲个故事")
+    click(page, "send")
+    page.reload()
+    page.wait_for_selector("[data-a=begin]")
+    click(page, "setup")
+    click(page, "tab:4")
+    assert page.locator("#parentGate").is_visible()
+    assert not page.locator(".historySession").count()
+    page.fill("#gateAnswer", str(page.evaluate("parentProduct")))
+    click(page, "unlock")
+    page.wait_for_function("document.querySelectorAll('.historySession').length===2")
+    sessions = page.locator(".historySession")
+    assert sessions.nth(1).locator("p").count() == 24
+    assert "讲个故事" in sessions.first.text_content()
+    sessions.first.locator("summary").click()
+    page.on("dialog", lambda dialog: dialog.accept())
+    click(page, "deleteHistory:0")
+    page.wait_for_function("document.querySelectorAll('.historySession').length===1")
+    assert "讲个故事" not in page.locator("#teacherHistory").text_content()
+    click(page, "clearHistory")
+    page.wait_for_function("document.querySelector('#teacherHistory').textContent.includes('还没有')")
+    assert page.evaluate("data.unit===2")
+    page.close()
+    print("PASS history upgrade, long transcript, parent gate, reload and deletion", flush=True)
 
 
 def feedback_and_audio(browser):
@@ -515,6 +596,7 @@ def feedback_and_audio(browser):
             data.unit=schoolUnits.indexOf(u);
             const {p,g}=u.steps.find(s=>s.game.type===type);
             run={p,g}; yearProgress().seen=15; schoolView();
+            if(type==='mole' && ($('.visitor .mole') || !$('.visitor em')))throw Error('burrow');
             if(!$('#activity').textContent.includes('听听看'))throw Error(type);
             act('sound');
             if($('#activity').textContent.includes('听听看'))throw Error('muted '+type);
@@ -571,6 +653,7 @@ if __name__ == "__main__":
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
         ask_teacher(browser)
+        teacher_history(browser)
         feedback_and_audio(browser)
         tower_time(browser)
         local_preview(browser)

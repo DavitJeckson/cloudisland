@@ -75,7 +75,7 @@ dialog.cinema:modal{animation:none}
 .arrangement span:has(.itemCount){container-type:inline-size}
 .itemCount{position:absolute;bottom:90%;bottom:min(90%,94cqw);left:50%;translate:-50% 0;display:grid;place-items:center;width:1.7em;height:1.7em;border:.12em solid white;border-radius:50%;background:#ffdc64;color:#753b07;font-size:1.45em;box-shadow:0 .12em #dc882d,0 .18em .4em #562b1955}
 @keyframes dropProp{from{opacity:0;translate:0 -37%;scale:.65}}
-.sceneSign{font:5em/1.2 "Segoe UI Emoji","Apple Color Emoji",sans-serif;position:absolute;left:50%;bottom:8%;white-space:nowrap;transform:translateX(-50%);background:#fff8dcf2;padding:.1em .27em;border:.055em solid #fff;border-radius:.35em;box-shadow:0 .08em #ebb04b,0 .15em .25em #583c193d;animation:dropProp .6s both}
+.sceneSign{font:900 5em/1.2 "Trebuchet MS",sans-serif;position:absolute;left:50%;bottom:8%;white-space:nowrap;transform:translateX(-50%);background:#fff8dcf2;padding:.1em .27em;border:.055em solid #fff;border-radius:.35em;box-shadow:0 .08em #ebb04b,0 .15em .25em #583c193d;animation:dropProp .6s both}
 .liftUp span{animation:raiseProp .95s both}
 .setDown span{animation:raiseProp .95s reverse both}
 @keyframes raiseProp{from{translate:0 18%}to{translate:0 -20%}}
@@ -229,7 +229,7 @@ dialog.cinema:modal{animation:none}
 }
 .film header nav{gap:.65em}
 .askWorld{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1em;padding:1.15em 3% 1.6em;font-size:min(1.48vmax,2.48vmin);background:linear-gradient(#19628d44,#14527520,#14527560)}
-.askWorld header,.askStage,.askMenu,.myQuestion,.teacherReply>div,.askPrompts,.askTitle{display:flex;align-items:center;gap:.7em}
+.askWorld header,.askStage,.askTitle{display:flex;align-items:center;gap:.7em}
 .askWorld header{justify-content:space-between}
 .askWorld header .hud,.askWorld header nav .round{font-size:.95em}
 .askTitle,.askStage aside b{border:2px solid white;border-radius:2em;padding:.55em 1.1em;color:white;background:#124c74ed;box-shadow:0 3px #17547566}
@@ -237,18 +237,20 @@ dialog.cinema:modal{animation:none}
 .askStage{width:min(95%,60em);margin:auto;justify-content:center;min-height:0;max-height:100%;gap:2.4em}
 .askStage aside{display:grid;justify-items:center;gap:1em;width:26%}
 .askStage aside img{width:100%;height:36vmin;object-fit:contain;filter:drop-shadow(0 .35em .3em #4b322850)}
-.askCard{flex:1;max-height:100%;min-width:0;overflow:auto;padding:1em 1.5em 1.3em;scrollbar-width:thin;overflow-wrap:anywhere}
-.askMenu{font-size:.9em;border-bottom:2px dashed #edcd88;padding-bottom:.6em}
-.askMenu>span{margin-right:auto;color:#117977;background:#d9f5e8;border-radius:2em;padding:.35em .85em}
-.myQuestion{margin:.7em 0 0 auto;background:#ffedbb;border-radius:1.1em;padding:.36em .68em;width:fit-content;max-width:94%;color:#834910}
-.myQuestion img{height:2.5em;width:2.5em;object-fit:contain}
-.teacherReply{padding:1em .2em;line-height:1.5}
-.teacherReply b{font-size:1.55em;color:#10588b}
-.teacherReply p{margin:.45em 0 0;font-size:1.1em;color:#285274;font-weight:600}
-.askWorld .chatChoices{display:flex;gap:.65em;align-items:stretch}
-.askWorld .hearChoice .btn:not(.demo){white-space:normal;padding:.55em .65em;color:#146394}
-.askPrompts{justify-content:center;flex-wrap:wrap;margin-top:.95em}
-.askPrompts .btn,.askMenu .link{background:#ffefca;color:#875114;border-color:#ffe3a2;box-shadow:0 3px #eac276;font-size:.94em;padding:.4em .85em}
+.askStage aside b{display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.askStage aside b .round{font-size:.84em}
+.teacherReply{position:relative;max-width:64%;min-width:0;padding:1.25em 1.55em;border-radius:1.8em;background:#fffdf5;border:4px solid #ffda83;box-shadow:0 .32em #ba7025,0 .65em 1.2em #49271142;line-height:1.56;overflow-wrap:anywhere}
+.teacherReply::before{content:"";position:absolute;left:-.92em;top:38%;width:1.45em;height:1.45em;background:#fffdf5;border:solid #ffda83;border-width:0 0 4px 4px;transform:rotate(45deg)}
+.teacherReply b{font-size:1.48em;color:#10588b}
+.teacherReply p{margin:0;font-size:1.1em;color:#285274;font-weight:600;max-height:30vh;overflow-y:auto}
+.teacherReply b+p{margin-top:.45em}
+@media(prefers-reduced-motion:no-preference){.teacherReply:not([hidden]){animation:pop .25s}}
+.historySession{padding:.85em 1em;margin:.65em 0;background:#fff;border:2px solid #d6e9ef;border-radius:1em;overflow-wrap:anywhere}
+.historySession summary{cursor:pointer;color:#155681;font-weight:800}
+.historySession small{display:block;padding:.3em 0 0 1.25em}
+.historySession p{padding:.55em .75em;background:#eff9ff;border-radius:.75em;line-height:1.55;margin:.55em 0}
+.historySession p b{color:#117977}
+.historySession .btn,#teacherHistory .link{color:#993e23}
 .askDock{width:min(96%,58em);margin:auto;padding:.85em 1.25em;text-align:center}
 .askDock #sendline{font-size:1em}
 .askDock input{flex:1;min-width:0;border:2px solid #9acfe1;border-radius:1em;padding:.65em .9em;background:#f5fbff}
@@ -269,20 +271,28 @@ dialog.cinema:modal{animation:none}
  html:not(.turn) .askStage{flex-direction:column;gap:.5em;width:98%;height:100%}
  html:not(.turn) .askStage aside{width:auto;display:flex;align-items:center;gap:.5em}
  html:not(.turn) .askStage aside img{height:clamp(48px,9dvh,120px);width:auto}
- html:not(.turn) .askCard{width:100%;min-height:0;flex:0 1 auto;padding:.65em .8em 1em}
+ html:not(.turn) .teacherReply{max-width:96%;padding:.85em 1em;margin-top:.8em}
+ html:not(.turn) .teacherReply::before{top:-.76em;left:25%;transform:rotate(135deg);width:1em;height:1em}
+ html:not(.turn) .teacherReply p{max-height:25dvh}
+ html:not(.turn) .askStage:not(:has(.teacherReply:not([hidden]))) aside{flex-direction:column}
+ html:not(.turn) .askStage:not(:has(.teacherReply:not([hidden]))) aside img{height:30dvh}
  html:not(.turn) .askWorld .btn{min-width:44px;min-height:44px}
  html:not(.turn) .teacherReply b{font-size:1.22em}
- html:not(.turn) .askPrompts{gap:.45em;font-size:.96em}
- html:not(.turn) .askPrompts .btn{padding:.35em .5em}
  html:not(.turn) .askDock{width:98%;padding:.7em}
  html:not(.turn) .askDock #sendline{display:grid;grid-template-columns:1fr 1fr 1fr}
  html:not(.turn) .askDock input{grid-column:1/-1;width:100%;font-size:16px}
  html:not(.turn) .askDock .btn{padding:.35em}
 }
 @media(orientation:portrait) and (max-width:365px){
- html:not(.turn) .askWorld .chatChoices{display:grid;gap:.42em}
- html:not(.turn) .askCard{padding:.58em .68em .9em}
- html:not(.turn) .askPrompts{margin-top:.7em}
  html:not(.turn) .askStage aside img{height:46px}
  html:not(.turn) .teacherReply{padding:.5em 0}
+}
+.prefs .pane:has(#teacherHistory):not([hidden])~.savebar{display:none}
+.historySession summary{line-height:1.55}
+.historySession summary small{font-weight:500}
+@media(orientation:portrait){
+  html:not(.turn) .prefs .tabs [data-a="tab:4"]{grid-column:1/-1}
+  html:not(.turn) .askStage aside img{height:clamp(68px,15dvh,138px)}
+  html:not(.turn) .askStage aside b{padding:.3em .65em}
+  html:not(.turn) .teacherReply::before{left:20%}
 }

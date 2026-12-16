@@ -92,3 +92,13 @@ Row one, four poses of the same Sunny schoolgirl in reference 1: yellow aviator 
 Row two, four poses of the same little white fox postman in reference 2, blue hat and jacket, red scarf, carrying satchel with letter, WALKING TO THE RIGHT in 4 alternating poses, both strides and passing poses, fluffy white tail.
 Row three, four poses of the same little ginger kitten with stripes in reference 3, running to the RIGHT on all fours. Paws stretched in midair / landing on front paws / all paws gathered under the belly / hind legs pushing off. Different curve of tail in each.
 Row four, four poses of the yellow duckling in reference 4. Waddling towards the RIGHT with orange beak and feet, left foot forward / passing / right foot forward / passing while flapping wings. Equal sizing throughout the row. Strong silhouettes and adorable smiling faces, designed to work at small size.
+
+## 课堂插画补充
+
+以原有书包、小猫和小太阳角色为造型参考，使用暖棕轮廓、明亮的高光和柔和的绘本阴影。透明图集按行排列，格子之间留出空白，避免文字和边框。新素材的名称和顺序见 `src/js/direction.js`。
+
+| 原图 | 网格 | 用途 |
+| --- | --- | --- |
+| props-class.png | 5 × 5 | 早晨、天气、文具、食物、奖章和拍手等课堂提示 |
+| props-actions.png | 4 × 4 | 举手、指向、神态、河流、风筝等 |
+| props-verbs.png | 4 × 4 | 跑、走、跳、游泳、飞行、站坐和颜色词组 |

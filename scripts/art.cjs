@@ -30,7 +30,8 @@ function sheet(name,key,cols,rows,offset=0){
       const out=key+(key==='atlas'?'':offset+y*cols+x);
       const pad=key==='site'?4:0;
       const crop='crop='+(right-left-2*pad)+':'+(end-top-2*pad)+':'+(left+pad)+':'+(top+pad)+':exact=1';
-      execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',file,'-vf',crop,'-c:v','libwebp','-quality',key==='atlas'?'96':'92',path.join(dir,out+'.webp')]);
+      const filter=name==='props-verbs'?crop+",format=rgba,lut=a='if(lt(val,54),0,val)'":crop;
+      execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',file,'-vf',filter,'-c:v','libwebp','-quality',key==='atlas'?'96':'92',path.join(dir,out+'.webp')]);
     }
   }
   console.log(name+' -> '+cols*rows+' '+key);
@@ -45,4 +46,7 @@ sheet('guides-b','guide',3,2,6);
 sheet('sunny-year','sun',3,2);
 for(let i=0;i<3;i++)sheet('sets-'+(i+1),'site',2,2,4*i);
 for(let i=0;i<5;i++)sheet('props-'+(i+1),'piece',4,4,16*i);
+sheet('props-class','piece',5,5,80);
+sheet('props-actions','piece',4,4,105);
+sheet('props-verbs','piece',4,4,121);
 console.log('Review under work/year-art before copying into assets/art.');

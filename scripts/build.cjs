@@ -9,7 +9,7 @@ const read = file => bytes(file).toString('utf8').replace(/\r\n/g, '\n');
 // The last file calls init(). Preserve the order when adding a module.
 const modules = [
   'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wildlife', 'houses',
-  'direction', 'roles', 'teacher', 'school', 'songs', 'chat', 'settings'
+  'direction', 'roles', 'teacher', 'school', 'songs', 'history', 'chat', 'settings'
 ];
 const sheets = ['main', 'scene', 'school', 'cinema'];
 

@@ -13,7 +13,7 @@ vm.runInNewContext(source+`
 data.auto=data.sound=false;map();
 for(let i=0;i<schoolUnits.length;i++){
   selectUnit(i);
-  openChat();assert.equal(chat.length,1);sendChat(chatOptions[0]);assert.equal(chat.length,3);
+  openChat();assert.equal(chat.length,0);sendChat(chatLine(i)[2]);assert.equal(chat.length,2);
   map();
 }
 function learnFirst(){

@@ -8,7 +8,7 @@ function stopSong(){
 }
 function drawSong(){
   return '<div class="beatStrip">'+[1,2,3,4].map(i=>'<i>'+i+'</i>').join('')+'</div>'+
-    '<div class="lyrics"></div><div class="row">'+button('sing','跟着唱','sky')+button('clap','👏 拍手','primary')+
+    '<div class="lyrics"></div><div class="row">'+button('sing','跟着唱','sky')+button('clap',piece(96,'cardArt')+' 拍手','primary')+
     button('verse','下一句')+'</div>';
 }
 function lyric(b){
@@ -19,7 +19,7 @@ function lyric(b){
 function songAction(k,b){
   if(k==='clap'){
     notes([784,988],.055,.045);
-    $('#schoolFeedback').textContent='👏 × '+(++b.claps);
+    $('#schoolFeedback').innerHTML=piece(96,'cardArt')+' × '+(++b.claps);
     return;
   }
   const playing=!!songTimer;
