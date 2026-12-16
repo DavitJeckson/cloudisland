@@ -3,9 +3,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { root } = require('./build.cjs');
-const { pictures:art, collectLines } = require('./course.cjs');
-const include = new Set(collectLines());
-const lines = require('../assets/audio/prompts.json').map((text,i)=>[text,i]).filter(([text])=>include.has(text));
+const { pictures:art, speechPlan } = require('./course.cjs');
+const lines = speechPlan();
 const songs = require('../assets/music/playlist.json');
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const masters = [
@@ -43,7 +42,7 @@ button.entry{cursor:pointer;text-align:left;display:flex;align-items:center;gap:
 <h2 id="music">地图音乐 · assets/music</h2>
 <section>${songs.map(({title,en,file,lyrics})=>`<button class="entry" type="button" data-clip="../assets/music/${file}"><i>▶</i><span>${esc(title)}<br>${esc(en)}<br>${lyrics?'英语儿歌':'纯音乐'}</span><code>${file}</code></button>`).join('')}</section>
 <h2 id="voices">英语示范音与中文旁白 · assets/audio</h2>
-<section id="sounds">${lines.map(([s,i]) => `<button class="entry" type="button" data-clip="../assets/audio/${i}.mp3"><i>▶</i><span>${esc(s)}</span><code>${i}.mp3</code></button>`).join('\n')}</section>
+<section id="sounds">${lines.map(({text:s,file,role}) => `<button class="entry" type="button" data-clip="../assets/audio/${file}"><i>▶</i><span>${role} · ${esc(s)}</span><code>${file}</code></button>`).join('\n')}</section>
 <script>
 const box = document.querySelector('input'), statusText = document.querySelector('#notice');
 const entries = Array.from(document.querySelectorAll('.entry')), player = document.querySelector('audio');

@@ -193,8 +193,6 @@ dialog.cinema:modal{animation:none}
 .turn .schoolStage{font-size:min(1.51dvh,2.62vw)}
 .turn .schoolPlay{width:min(93dvh,153vw)}
 .turn .schoolCard{height:min(73vw,43dvh)}
-.turn .chatWorld{font-size:min(1.4dvh,2.5vw)}
-.turn .chatWorld aside img{height:38vw}
 #teacherBtns{gap:.46em}
 #teacherBtns .btn{padding:.4em .72em}
 #teacherBtns .skipCue{background:#e3f3ff;color:#1a618a;box-shadow:0 .14em #9ac6df}
@@ -228,4 +226,63 @@ dialog.cinema:modal{animation:none}
  html:not(.turn) #teacherBtns .btn{font-size:.9em;min-height:44px;padding:.3em .54em}
  html:not(.turn) .scriptPage{inset:4%;padding:1em}
  html:not(.turn) .scriptPage .scriptRow{min-height:44px}
+}
+.film header nav{gap:.65em}
+.askWorld{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1em;padding:1.15em 3% 1.6em;font-size:min(1.48vmax,2.48vmin);background:linear-gradient(#19628d44,#14527520,#14527560)}
+.askWorld header,.askStage,.askMenu,.myQuestion,.teacherReply>div,.askPrompts,.askTitle{display:flex;align-items:center;gap:.7em}
+.askWorld header{justify-content:space-between}
+.askWorld header .hud,.askWorld header nav .round{font-size:.95em}
+.askTitle,.askStage aside b{border:2px solid white;border-radius:2em;padding:.55em 1.1em;color:white;background:#124c74ed;box-shadow:0 3px #17547566}
+.askTitle span{color:#ffd962}
+.askStage{width:min(95%,60em);margin:auto;justify-content:center;min-height:0;max-height:100%;gap:2.4em}
+.askStage aside{display:grid;justify-items:center;gap:1em;width:26%}
+.askStage aside img{width:100%;height:36vmin;object-fit:contain;filter:drop-shadow(0 .35em .3em #4b322850)}
+.askCard{flex:1;max-height:100%;min-width:0;overflow:auto;padding:1em 1.5em 1.3em;scrollbar-width:thin;overflow-wrap:anywhere}
+.askMenu{font-size:.9em;border-bottom:2px dashed #edcd88;padding-bottom:.6em}
+.askMenu>span{margin-right:auto;color:#117977;background:#d9f5e8;border-radius:2em;padding:.35em .85em}
+.myQuestion{margin:.7em 0 0 auto;background:#ffedbb;border-radius:1.1em;padding:.36em .68em;width:fit-content;max-width:94%;color:#834910}
+.myQuestion img{height:2.5em;width:2.5em;object-fit:contain}
+.teacherReply{padding:1em .2em;line-height:1.5}
+.teacherReply b{font-size:1.55em;color:#10588b}
+.teacherReply p{margin:.45em 0 0;font-size:1.1em;color:#285274;font-weight:600}
+.askWorld .chatChoices{display:flex;gap:.65em;align-items:stretch}
+.askWorld .hearChoice .btn:not(.demo){white-space:normal;padding:.55em .65em;color:#146394}
+.askPrompts{justify-content:center;flex-wrap:wrap;margin-top:.95em}
+.askPrompts .btn,.askMenu .link{background:#ffefca;color:#875114;border-color:#ffe3a2;box-shadow:0 3px #eac276;font-size:.94em;padding:.4em .85em}
+.askDock{width:min(96%,58em);margin:auto;padding:.85em 1.25em;text-align:center}
+.askDock #sendline{font-size:1em}
+.askDock input{flex:1;min-width:0;border:2px solid #9acfe1;border-radius:1em;padding:.65em .9em;background:#f5fbff}
+.askDock small{display:block;margin-top:.75em;color:#47647c;font-size:.82em}
+.askDock .micbar{min-height:0;margin:0}
+.askDock .langBtn{color:#13678f;background:#e0f6ff}
+.askDock #heard:not(:empty){padding-top:.7em}
+@media(orientation:portrait){
+ html:not(.turn) .film header .hud{padding:.35em .6em;gap:.25em}
+ html:not(.turn) .film header .ic,html:not(.turn) .schoolStage header .hud:not(.round) .ic{display:none}
+ html:not(.turn) .filmTitle{left:42%;max-width:32%;padding:.25em .4em}
+ html:not(.turn) .schoolStage header .hud{padding:.45em .6em}
+ html:not(.turn) .askWorld{font-size:clamp(13px,3.65vw,19px);gap:.7em;padding:2.5% 2% 4%;overflow:auto;grid-template-rows:auto minmax(19em,1fr) auto}
+ html:not(.turn) .askTitle{padding:.38em .76em}
+ html:not(.turn) .askTitle span{display:none}
+ html:not(.turn) .askWorld header .hud{padding:.4em .68em}
+ html:not(.turn) .askWorld header nav .round{padding:0}
+ html:not(.turn) .askStage{flex-direction:column;gap:.5em;width:98%;height:100%}
+ html:not(.turn) .askStage aside{width:auto;display:flex;align-items:center;gap:.5em}
+ html:not(.turn) .askStage aside img{height:clamp(48px,9dvh,120px);width:auto}
+ html:not(.turn) .askCard{width:100%;min-height:0;flex:0 1 auto;padding:.65em .8em 1em}
+ html:not(.turn) .askWorld .btn{min-width:44px;min-height:44px}
+ html:not(.turn) .teacherReply b{font-size:1.22em}
+ html:not(.turn) .askPrompts{gap:.45em;font-size:.96em}
+ html:not(.turn) .askPrompts .btn{padding:.35em .5em}
+ html:not(.turn) .askDock{width:98%;padding:.7em}
+ html:not(.turn) .askDock #sendline{display:grid;grid-template-columns:1fr 1fr 1fr}
+ html:not(.turn) .askDock input{grid-column:1/-1;width:100%;font-size:16px}
+ html:not(.turn) .askDock .btn{padding:.35em}
+}
+@media(orientation:portrait) and (max-width:365px){
+ html:not(.turn) .askWorld .chatChoices{display:grid;gap:.42em}
+ html:not(.turn) .askCard{padding:.58em .68em .9em}
+ html:not(.turn) .askPrompts{margin-top:.7em}
+ html:not(.turn) .askStage aside img{height:46px}
+ html:not(.turn) .teacherReply{padding:.5em 0}
 }

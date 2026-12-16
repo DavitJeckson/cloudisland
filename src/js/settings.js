@@ -1,5 +1,5 @@
 
-const providers={llm:['LLM · 对话屋','chat/completions','对话模型'],tts:['TTS · 英语朗读','audio/speech','语音合成模型'],asr:['ASR · 语音识别','audio/transcriptions','语音识别模型']};
+const providers={llm:['LLM · 问老师','chat/completions','对话模型'],tts:['TTS · 中英朗读','audio/speech','语音合成模型'],asr:['ASR · 语音识别','audio/transcriptions','语音识别模型']};
 // Fullscreen belongs to the document so native dialogs remain available.
 let pageOnly=false,lockingScreen=false;
 function screenActive(){
@@ -72,13 +72,13 @@ modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fulls
 <section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
  ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测百炼语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
-<label>英语示范声音<select name="voice"><option value="">优先使用内置示范音</option><option value="builtin" ${selected(data.voice==='builtin')}>内置课程示范音（离线）</option>${options}</select></label>
+<label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
 <p class="sub">启用自定义 ASR 后会优先用它识别语音。默认使用内置示范音，也可选系统语音。百炼开启时，中英文都使用百炼合成。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
 <section class="pane" hidden><p class="sub">高级设置。填写百炼 Key 后会优先使用百炼。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
 ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><label><input name="${k}On" type="checkbox"${checked(data[k].enabled)}>${name}</label></legend>
-<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model)}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
-<p class="sub">启用后，对话文字、英文朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
+<label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
+<p class="sub">启用后，对话文字、本课词句、练习进度摘要、朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
 <label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
 <section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
 <h3>一年级口语</h3>
@@ -105,7 +105,7 @@ let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs
 const secret=val('aliKey');if(secret&&!validAliKey(secret)){setupAction('tab',0);return toast('请使用百炼按量付费 API Key。')}
 
 for(const k in providers){
-let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id');any||=enabled;
+let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id')||(k==='llm'?aliModels.llm:'');any||=enabled;
 if(enabled&&(!url||!model)){setupAction('tab',2);return toast('请填写 '+k.toUpperCase()+' 的完整地址和模型 ID。')}
 if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))||u.username||u.password||u.search||u.hash)throw Error()}catch{setupAction('tab',2);return toast('请使用无密码、无查询参数的 HTTPS 或本机地址。')}}
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')

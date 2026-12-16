@@ -29,6 +29,16 @@ function notebook(index){
     <div class="row"><small>点词卡或例句试听 · 每单元三颗星</small>${button('schoolStudy:'+index,r.pos===u.steps.length?'再玩一次':r.seen?'继续学习':'开始学习','primary')}</div>`,'schoolBook');
 }
 function reviewSchool(){teach(board.reviewPart??board.part,schoolCaption())}
+function answerRole(game){
+  return ['quiz','reply','speak'].includes(game.type)?'Sunny':hosts[sel].role;
+}
+function promptRole(b){
+  return b.prompt?hosts[sel].role:answerRole(b.game);
+}
+function playQuestion(b,echo=[]){
+  autoSpeak([...echo,...b.lines],i=>i<echo.length?answerRole(b.game):
+    b.lines[i-echo.length]===b.model?promptRole(b):hosts[sel].role);
+}
 function schoolView(){
   enter('school');
   const u=unitAt(),r=yearProgress();
@@ -42,7 +52,7 @@ function schoolView(){
     <header>${button('map',ic('home')+'回地图','hud')}
       <div class="schoolTrail"><b>${schoolCaption()} · ${u.place}</b>
       <span class="here">第 ${p+1} / ${u.parts.length} 段 · ${part.title}</span></div>
-      <nav>${button('review',ic('book')+'回看讲解','hud')}${round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')}</nav>
+      <nav>${button('chat',ic('chat')+'问老师','hud pink')}${button('review',ic('book')+'回看讲解','hud')}${round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')}</nav>
     </header>
     <div class="schoolPlay">
       <aside><div class="schoolTip"><b>${part.title}</b><div>${instruction}</div></div>
@@ -56,9 +66,9 @@ function schoolView(){
       </section>
     </div></section>`;
   renderSchoolGame();
-  const start=()=>{r.seen|=1<<p;r.marks[p]=null;save();autoSpeak(board.lines)};
+  const start=()=>{r.seen|=1<<p;r.marks[p]=null;save();playQuestion(board)};
   if(!(r.seen&(1<<p)))teach(part,schoolCaption(),start);
-  else autoSpeak(board.lines);
+  else playQuestion(board);
 }
 function initSchoolGame(){
   const b=board,{game:t,part:{lines,words}}=b;
@@ -134,7 +144,7 @@ function finishTurn(answer){
   renderSchoolGame();
   $('#schoolFeedback').textContent='✓ '+answer;
   const echo=t.type==='quiz'?[answer]:[];
-  autoSpeak([...echo,...b.lines]);
+  playQuestion(b,echo);
 }
 // These activities update only the board. The modal pauses sound without replacing the board.
 function schoolPrompt(en,zh=''){
@@ -226,6 +236,7 @@ function renderSchoolGame(){
   if(t.type==='song')lyric(b);
 }
 function schoolRetry(msg){
+  board.helpCount=(board.helpCount||0)+1;
   chime('no');
   $('#schoolFeedback').textContent=msg;
 }
@@ -250,15 +261,15 @@ function schoolAction(k,i){
   }
   if(correct||recording||decoding)return;
   if(t.type==='song')return songAction(k,b);
-  if(k==='previewAnswer')return say(b.options[i]);
+  if(k==='previewAnswer')return say(b.options[i],false,answerRole(t));
   if(k==='hearScene')return say(b.voice||t.clue);
-  if(k==='schoolHear')return say(b.prompt||b.model);
-  if(k==='schoolSlow')return say(t.type==='speak'?b.model:b.prompt||b.model,true);
-  if(k==='schoolModel')return say(b.model);
+  if(k==='schoolHear')return say(b.prompt||b.model,false,promptRole(b));
+  if(k==='schoolSlow')return say(t.type==='speak'?b.model:b.prompt||b.model,true,t.type==='speak'?'Sunny':promptRole(b));
+  if(k==='schoolModel')return say(b.model,false,'Sunny');
   if(k==='pickLine'){
     b.choice=i;b.model=lines[i][0];
     silence();renderSchoolGame();
-    if(data.sound)say(b.model);
+    if(data.sound)say(b.model,false,'Sunny');
     return;
   }
   if(k==='still'){
@@ -267,7 +278,7 @@ function schoolAction(k,i){
   }
   if(k==='showClue'){
     b.reveal=true;renderSchoolGame();
-    if(data.sound)say(t.type==='speak'?b.model:b.prompt||b.model,true);
+    if(data.sound)say(t.type==='speak'?b.model:b.prompt||b.model,true,t.type==='speak'?'Sunny':promptRole(b));
     return;
   }
   $('#schoolFeedback').textContent='';
@@ -298,7 +309,7 @@ function schoolAction(k,i){
     b.missed=true;
     const rows=t.type==='read'?words:t.rows||lines;
     const meaning=rows.find(([en])=>en===b.options[i])[1];
-    if(data.sound)say(b.options[i]);
+    if(data.sound)say(b.options[i],false,answerRole(t));
     return schoolRetry('你选的是“'+meaning+'”。再试一次吧！');
   }
   if(t.type==='reply'||t.type==='count'){
@@ -341,7 +352,7 @@ function schoolWin(answer){
     ${button('schoolNext',finish?'领取奖励':b.back?'回到目录':last?'下一段讲解':'继续','primary')}</div>`;
   $('#schoolFeedback').textContent='';
   if(data.sound&&b.game.type==='build')speakQueue(data.auto?[b.tiles.at(-1),answer]:[b.tiles.at(-1)]);
-  else if(data.sound&&data.auto)say(answer);
+  else if(data.sound&&data.auto)say(answer,false,b.game.type==='song'?lineRole(b.part,b.game.lyrics.at(-1)):answerRole(b.game));
   if(last)confetti();
 }
 function schoolResult(){

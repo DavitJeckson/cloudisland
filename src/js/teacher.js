@@ -10,7 +10,7 @@ function teach(part,caption,onReady=null){
     <div class="setAir" aria-hidden="true">${airForSet(sel)}</div>
     <header>${button('teachExit',onReady?ic('home')+'回地图':ic('close')+'返回练习','hud')}
       <div class="filmTitle"><small>${esc(caption)}</small><b>${esc(part.title)}</b></div>
-      ${button('script',ic('book')+'看台词','hud')}</header>
+      <nav>${button('script',ic('book')+'看台词','hud')}${button('chat',ic('chat')+'问老师','hud pink')}</nav></header>
     <div id="filmCast">
       <div class="performer guideActor">${character(sel)}<b>${hosts[sel].name}老师 · ${hosts[sel].role}</b></div>
       <div id="actionArt" aria-hidden="true"></div>
@@ -94,6 +94,7 @@ function playLecture(single=false){
     pauseLecture();toast('声音暂时没有播完。可以看动画，点下一句跟读。');
   }
   speakQueue(single?lines.slice(0,1):lines,false,{
+    role:i=>t.phase?rowRole(t,first+i):hosts[sel].role,
     bundled:!data.voice||data.voice==='builtin',
     progress:t.phase===0?fraction=>narrateScene(t,fraction):null,
     gap:t.phase===2?1050:300,
@@ -140,7 +141,7 @@ function lectureAction(k,i){
   }
   if(k==='teachHear'){
     if(!data.sound)return toast('声音已关，可以看文字跟读。');
-    return say(t.rows[i][0]);
+    return say(t.rows[i][0],false,rowRole(t,i));
   }
   if(k==='teachReplay'){const once=!t.playing;stopLecture();t.shot='';return playLecture(once)}
   if(k==='teachPlay')return t.playing?pauseLecture():playLecture();

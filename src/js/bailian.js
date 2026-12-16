@@ -1,7 +1,7 @@
 
-const aliModels=Object.freeze({llm:'qwen3.5-flash',asr:'qwen3-asr-flash',tts:'qwen3-tts-flash'});
+const aliModels=Object.freeze({llm:'deepseek-v4.1-flash-1214',asr:'qwen3-asr-flash',tts:'qwen-audio-3.1-tts-plus'});
 const aliHost={cn:'dashscope.aliyuncs.com',sg:'dashscope-intl.aliyuncs.com'};
-const aliPaths={llm:'/compatible-mode/v1/chat/completions',asr:'/compatible-mode/v1/chat/completions',tts:'/api/v1/services/aigc/multimodal-generation/generation'};
+const aliPaths={llm:'/compatible-mode/v1/chat/completions',asr:'/compatible-mode/v1/chat/completions',tts:'/api/v1/services/audio/tts/SpeechSynthesizer'};
 const localBridge=location.hostname==='127.0.0.1'&&document.querySelector('meta[name="cloud-bridge"]')?.content==='local-v2';
 let aliKey='',aliArea='cn',probeCtl=null;
 const readings=new Map();
@@ -14,7 +14,7 @@ async function aliCall(t,payload,signal,key=aliKey,area=aliArea){
 if(!key||!Object.hasOwn(aliHost,area)||!Object.hasOwn(aliPaths,t))throw Error('config');
 const url=localBridge?'/bailian/'+area+'/'+t:'https://'+aliHost[area]+aliPaths[t];
 let body={...payload,model:aliModels[t]};
-if(t==='llm'){body.enable_thinking=false;body.stream=false;body.max_tokens=250}
+if(t==='llm'){body.enable_thinking=false;body.stream=false;body.max_tokens=500}
 const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body),credentials:'omit',cache:'no-store',signal,referrerPolicy:'no-referrer',redirect:'error'});
 if(!r.ok)throw Object.assign(Error('service'),{status:r.status});
 return r
@@ -31,17 +31,19 @@ try{let ctx=new OfflineAudioContext(1,1,16000),decoded=await ctx.decodeAudioData
 const x=decoded.getChannelData(0),y=new Float32Array(x.length+3200);y.set(x,1600);
 if(decoded.numberOfChannels>1){let z=decoded.getChannelData(1);for(let i=0;i<z.length;i++)y[i+1600]=(x[i]+z[i])*.5}
 return monoWav(y)}catch{throw Error('audio')}}
-async function aliHear(blob,signal,key=aliKey,area=aliArea){
+async function aliHear(blob,signal,key=aliKey,area=aliArea,language='en'){
 const uri=await transcode(blob);
-const r=await aliCall('asr',{messages:[{role:'user',content:[{type:'input_audio',input_audio:{data:uri}}]}],stream:false,asr_options:{language:'en',enable_itn:false}},signal,key,area);
+const r=await aliCall('asr',{messages:[{role:'user',content:[{type:'input_audio',input_audio:{data:uri}}]}],stream:false,asr_options:{language,enable_itn:false}},signal,key,area);
 const text=(await r.json())?.choices?.[0]?.message?.content;
 if(typeof text!=='string')throw Error('format');return {text:text.trim().slice(0,240)}
 }
 async function aliSpeech(text,chinese,signal,key=aliKey,area=aliArea,test=false){
-const voice=chinese?'Cherry':([0,1,4,5,9,10].includes(sel)?'Aiden':'Jennifer');
-const id=area+voice+text,cached=readings.get(id);
+const [base,pitch,style]=teacherVoices[hosts[sel].role];
+const voice=base+'_v3.1',lang=chinese?'zh':'en';
+const instruction=(chinese?'用标准普通话，吐字清晰，语速舒缓。':'用标准美式英语，发音准确清晰，语速稍慢，适合儿童跟读。')+style+'。';
+const id=area+sel+lang+text,cached=readings.get(id);
 if(!test&&cached&&Date.now()-cached.when<3600000)return cached.src;
-const r=await aliCall('tts',{input:{text,voice,language_type:chinese?'Chinese':'English'}},signal,key,area);
+const r=await aliCall('tts',{input:{text,voice,pitch,seed:321,format:'wav',sample_rate:24000,language_hints:[lang],instruction}},signal,key,area);
 const audio=(await r.json())?.output?.audio;let src='';
 if(audio?.url){let u=new URL(audio.url);if(!u.hostname.endsWith('.aliyuncs.com')||u.port||u.username||u.password||!['https:','http:'].includes(u.protocol))throw Error('format');u.protocol='https:';src=u.href}
 else if(audio?.data){src='data:audio/wav;base64,'+audio.data}
@@ -52,8 +54,8 @@ return src
 function aliForm(){return `<div class="keyPanel"><div class="row"><b>阿里云百炼</b><small>${aliActive()?'本页已启用':'一个 Key 开启三项能力'}</small></div>
 <label>API Key<input id="aliSecret" name="aliKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="粘贴百炼 sk- 开头的按量付费 Key"></label>
 <label>服务地域<select name="aliArea"><option value="cn">北京（默认）</option><option value="sg" ${aliArea==='sg'?'selected':''}>新加坡</option></select></label>
-<div class="modelList">${Object.entries(aliModels).map(([k,name])=>`<div><b>${({llm:'情景对话',asr:'英语识别',tts:'中英朗读'})[k]}</b><span>${name}</span><small id="probe-${k}">待检测</small></div>`).join('')}</div>
-<p class="sub">请家长操作。启用后，朗读文本、英语录音和必要的对话内容会${localBridge?'经本机转发':'直接发送'}到百炼，按账户计费。只用受限、短期 Key，不要输入真实姓名或学校。Key 仅在此页面使用，刷新即清除。</p>
+<div class="modelList">${Object.entries(aliModels).map(([k,name])=>`<div><b>${({llm:'问老师',asr:'中英识别',tts:'中英朗读'})[k]}</b><span>${name}</span><small id="probe-${k}">待检测</small></div>`).join('')}</div>
+<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到百炼，按账户计费。只用受限、短期 Key，不要输入真实姓名或学校。Key 仅在此页面使用，刷新即清除。</p>
 <div class="row">${button('testAli','检测三项服务','link')+button('clearAli','清空并停用','link')}</div>
 <small id="probeHint">检测可选，会用内置样例各请求一次，无需打开麦克风。</small></div>`}
 function stopProbe(){probeCtl?.abort();probeCtl=null}

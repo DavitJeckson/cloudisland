@@ -225,7 +225,10 @@ def playback(page):
         const play = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function() {
             if (lecture) {
-                clips.push([lecture.phase, Object.keys(speechFiles).find(x => speechFiles[x] === this.getAttribute('src'))]);
+                clips.push([lecture.phase, Object.keys(speechFiles).find(x => {
+                    const actor = lecture.phase ? rowRole(lecture,lecture.index) : hosts[sel].role;
+                    return actorFiles[actor][x] === this.getAttribute('src');
+                })]);
                 if (!lecture.phase) this.addEventListener('timeupdate', () => {
                     if (lecture && lecture.beat !== beats.at(-1)) beats.push(lecture.beat);
                 });
@@ -251,6 +254,7 @@ def playback(page):
 
 def map_and_review(page, already_taught):
     assert page.locator(".spot").count() == 12
+    assert page.locator(".spot .label strong").all_text_contents() == [str(i) for i in range(1, 13)]
     assert page.title() == "云朵英语岛 · Cloud Island"
     assert page.locator(".logo").get_attribute("alt") == "云朵英语岛"
     page.wait_for_function("$('#towerClock').getAttribute('aria-label').endsWith(new Date().toTimeString().slice(0,8))")
@@ -337,6 +341,75 @@ def unit_challenge(page):
     assert page.evaluate("scene==='schoolResult'")
 
 
+def ask_teacher(browser):
+    """Exercise a real classroom with mock chat, speech and microphone services."""
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    page.context.set_offline(True)
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.set_default_timeout(5000)
+    page.goto(GAME)
+    page.wait_for_selector("[data-a=begin]")
+    page.evaluate("data.auto=false")
+    click(page, "chat")
+    click(page, "lang")
+    assert page.evaluate("chatLang==='en'")
+    click(page, "lang")
+    page.fill("#msg", "早上好怎么说？")
+    click(page, "send")
+    assert page.evaluate("chatLast[0]==='Good morning.'")
+    click(page, "returnTeacher")
+    click(page, "begin")
+    click(page, "phase:1")
+    click(page, "teachMove")
+    page.locator(".film [data-a=chat]").click()
+    assert page.evaluate("askContext().current===classroom.lecture.rows[1][0]")
+    click(page, "returnTeacher")
+    assert page.evaluate("lecture.phase===1 && lecture.index===1 && pop.open")
+    click(page, "teachSkip")
+    click(page, "left:0")
+    click(page, "right:1")
+    click(page, "chat")
+    page.evaluate("""() => {
+        window.calls=[];
+        aliKey='sk-mockonly'; data.auto=true;
+        window.fetch=async (_,opt)=>{
+            const body=JSON.parse(opt.body);
+            calls.push(body);
+            if(body.model===aliModels.llm)
+                return {ok:true,json:()=>({choices:[{message:{content:JSON.stringify(
+                    ["Morning, Sunny!", "好问题！早上见面，可以这样和朋友打招呼。","Morning!","还有别的说法吗？"]
+                )}}]})};
+            const data=monoWav(new Float32Array(3200)).split(',')[1];
+            return {ok:true,json:()=>({output:{audio:{data}}})};
+        };
+    }""")
+    page.fill("#msg", "老师，这个怎么用？")
+    click(page, "send")
+    page.wait_for_function("calls.length===3")
+    assert page.evaluate("""() => {
+        const [q,en,zh]=calls, prompt=q.messages[0].content;
+        return q.model==='deepseek-v4.1-flash-1214' &&
+            q.messages.at(-1).content==='老师，这个怎么用？' &&
+            prompt.includes('早安，老师') && prompt.includes('小步提示') &&
+            prompt.includes('洛洛') && !prompt.includes(aliKey) &&
+            en.input.text===chatLast[0] && zh.input.text===chatLast[1] &&
+            en.input.language_hints[0]==='en' && zh.input.language_hints[0]==='zh' &&
+            en.input.voice===zh.input.voice && !JSON.stringify(data).includes('老师，这个怎么用？');
+    }""")
+    page.evaluate("""() => {window.fetch=(_,opt)=>new Promise((resolve,reject)=>{
+        opt.signal.addEventListener('abort',()=>{window.cancelled=true;reject(Error('aborted'))})
+    })}""")
+    click(page, "simpler")
+    click(page, "returnTeacher")
+    assert page.evaluate("window.cancelled && scene==='school' && board.current===0 && !thinking")
+    click(page, "right:0")
+    assert page.evaluate("board.picked.length===1")
+    assert not errors, errors
+    page.close()
+    print("PASS ask teacher from map, cinema and puzzle, adaptive prompt, bilingual TTS and cancellation", flush=True)
+
+
 def feedback_and_audio(browser):
     """Listen before choosing, jump sections and stop a simulated recorder."""
     page = browser.new_page(viewport={"width": 1366, "height": 768})
@@ -366,9 +439,9 @@ def feedback_and_audio(browser):
     page.evaluate("while(!correct)act('pick:'+board.options.indexOf(board.model))")
     click(page, "schoolNext")
     click(page, "hearScene")
-    assert page.evaluate("audioObj.getAttribute('src')===speechFiles[board.voice]")
+    assert page.evaluate("audioObj.getAttribute('src')===actorFiles.Lolo[board.voice]")
     click(page, "previewAnswer:1")
-    assert page.evaluate("audioObj.getAttribute('src')===speechFiles[board.options[1]] && !correct && !board.turn")
+    assert page.evaluate("audioObj.getAttribute('src')===actorFiles.Sunny[board.options[1]] && !correct && !board.turn")
     click(page, "map")
     page.evaluate("""() => {
         data.auto=true;
@@ -432,6 +505,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="chrome", headless=True,
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
+        ask_teacher(browser)
         feedback_and_audio(browser)
         tower_time(browser)
         local_preview(browser)

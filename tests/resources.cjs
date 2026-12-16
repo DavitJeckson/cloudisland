@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { root } = require('../scripts/build.cjs');
-const { collectLines, schoolUnits, art } = require('../scripts/course.cjs');
+const { speechPlan, collectLines, schoolUnits, art } = require('../scripts/course.cjs');
 const prompts = require('../assets/audio/prompts.json');
 const read = f => fs.readFileSync(path.join(root, f));
 // Keep the grade-one vocabulary and sentence targets independent from the game definitions.
@@ -70,9 +70,18 @@ assert.doesNotMatch(page, /<style|<script>|data:|base64|\.\.\//i);
 assert.ok(!fs.existsSync(path.join(root, 'index.html')));
 const script = read('dist/game.js').toString();
 assert.doesNotMatch(script, /data:(?:image\/webp|audio\/mpeg)|base64,[A-Za-z0-9+/]{100}|radioSwitch|toggleSong/);
+const plan=speechPlan();
+const cast=require('../assets/audio/cast.json');
+assert.equal(Object.keys(cast).length,13);
+assert.equal(new Set(plan.map(row=>row.file)).size,plan.length);
+for(const {role,file} of plan){
+  assert.ok(cast[role],role);
+  const data=read('assets/audio/'+file);
+  assert.ok(data.length>2500 && data.toString('ascii',0,3)==='ID3',file);
+}
 const media = [
   ...art.map(key=>'art/'+key+'.webp'),
-  ...collectLines().map(line=>'audio/'+prompts.indexOf(line)+'.mp3'),
+  ...plan.map(({file})=>'audio/'+file),
   ...songs.map(({file})=>'music/'+file)
 ];
 for (const asset of media) {
@@ -88,6 +97,7 @@ for (const [method, url, expected, mime] of [
   ['GET', '/game.css', 200, 'text/css'], ['GET', '/art/atlas.webp', 200, 'image/webp'],
   ['HEAD', '/music/jump.mp3', 200, 'audio/mpeg'],
   ['GET', '/audio/'+prompts.indexOf('Good morning.')+'.mp3', 200, 'audio/mpeg'],
+  ['GET', '/audio/'+plan.find(x=>x.file.includes('-')).file, 200, 'audio/mpeg'],
   ['GET', '/.env', 404], ['GET', '/../src/js/main.js', 404], ['GET', '/dist/../src/js/main.js', 404],
   ['GET', '/music/missing.mp3', 404], ['GET', '/dist/index.html', 404], ['POST', '/', 404]
 ]) {

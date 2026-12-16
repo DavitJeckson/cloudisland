@@ -11,15 +11,15 @@ ROOT = Path(__file__).resolve().parents[1] / "dist"
 PAGE = (ROOT / "index.html").read_bytes().replace(
     b"<head>", b'<head><meta name="cloud-bridge" content="local-v2">', 1
 )
-STATIC = re.compile(r"/(?:game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+\.mp3|music/[\w-]+\.mp3)", re.ASCII)
+STATIC = re.compile(r"/(?:game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+(?:-[A-Za-z]+)?\.mp3|music/[\w-]+\.mp3)", re.ASCII)
 MIME = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".webp": "image/webp", ".mp3": "audio/mpeg"}
 HOSTS = {"cn": "dashscope.aliyuncs.com", "sg": "dashscope-intl.aliyuncs.com"}
 CHAT = "/compatible-mode/v1/chat/completions"
 TARGETS = {
-    "llm": (CHAT, "qwen3.5-flash"),
+    "llm": (CHAT, "deepseek-v4.1-flash-1214"),
     "asr": (CHAT, "qwen3-asr-flash"),
-    "tts": ("/api/v1/services/aigc/multimodal-generation/generation", "qwen3-tts-flash"),
+    "tts": ("/api/v1/services/audio/tts/SpeechSynthesizer", "qwen-audio-3.1-tts-plus"),
 }
 
 def relay(path, raw, auth):

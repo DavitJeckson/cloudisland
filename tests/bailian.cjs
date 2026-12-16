@@ -12,19 +12,22 @@ fetch:async(url,opt)=>{
  const d=JSON.parse(opt.body);
  const host="https://dashscope.aliyuncs.com";
  const chatApi=host+"/compatible-mode/v1/chat/completions";
- if(d.model==="qwen3.5-flash"){
+ if(d.model==="deepseek-v4.1-flash-1214"){
   assert.equal(url,chatApi);assert.equal(d.enable_thinking,false);assert.equal(d.stream,false);assert.equal(d.messages[0].role,'system');
+  if(d.messages.at(-1).content==='能换个例子吗？'){
+    assert.ok(d.messages[0].content.includes('"例句":["Hello!"]'));
+  }
   return {ok:true,json:()=>({choices:[{message:{content:'["Hello!","你好！","Hi!","Good morning."]'}}]})}
  }
  if(d.model==="qwen3-asr-flash"){
-  assert.equal(url,chatApi);assert.equal(d.asr_options.language,"en");assert.equal(d.asr_options.enable_itn,false);
+  assert.equal(url,chatApi);assert.ok(["en","zh"].includes(d.asr_options.language));assert.equal(d.asr_options.enable_itn,false);
   const r=d.messages[0].content[0].input_audio.data;assert.ok(r.startsWith("data:audio/wav;base64,"));
   const b=Buffer.from(r.split(",")[1],"base64");assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.readUInt32LE(24),16000);
   assert.equal(b.readUInt16LE(22),1);assert.equal(b.readUInt16LE(34),16);assert.equal(b.readUInt32LE(40),38400);assert.equal(b.readInt16LE(44+2*1600),6553);
   return {ok:true,json:()=>({choices:[{message:{content:" Hello, friend! "}}]})}
  }
- assert.equal(d.model,'qwen3-tts-flash');assert.equal(url,host+'/api/v1/services/aigc/multimodal-generation/generation');
- assert.equal(d.input.voice,d.input.language_type==="Chinese"?"Cherry":"Aiden");
+ assert.equal(d.model,'qwen-audio-3.1-tts-plus');assert.equal(url,host+'/api/v1/services/audio/tts/SpeechSynthesizer');
+ assert.equal(d.input.voice,"longanlingxin_v3.1");assert.ok(["zh","en"].includes(d.input.language_hints[0]));assert.ok(d.input.instruction);
  return {ok:true,json:()=>({output:{audio:{url:"http://bucket.oss-cn-beijing.aliyuncs.com/demo.wav"}}})}
 }};
 vm.runInNewContext(source+`
@@ -39,6 +42,29 @@ renderChat=()=>{};showLine(chatLine(0,0));
 await sendChat('Good morning.');
 assert.equal(chatLast[0],'Hello!');
 assert.equal(chatOptions[1],'Good morning.');
+assert.throws(()=>parseTeacherReply('["Wrong!","你错了","A","B"]'));
+assert.ok(teacherPrompt().includes("已完成小节"));
+assert.equal(askContext().info.已完成小节,0);
+for(const u of schoolUnits.slice(0,3))data.year[u.id].counts[0]=u.parts[0].games.length;
+assert.ok(askContext().info.练过的词.length>0);
+assert.ok(askContext().info.建议.includes('已练过'));
+await sendChat('我没听懂，能再简单一点吗？');
+assert.ok(askContext().info.建议.includes('小步'));
+assert.ok(teacherPrompt().includes('别复述上轮解释'));
+assert.equal(teacherMode("这个很简单！"),"ask");
+assert.equal(teacherMode("我要去公园，怎么用英语说？"),"translate");
+assert.equal(teacherMode("讲讲这一课，我该怎么说？"),"lesson");
+assert.equal(teacherMode("I don't understand."),"simplify");
+await sendChat('能换个例子吗？');
+assert.equal(chatNotice,'');
+assert.ok(askContext().info.建议.includes('已练过'));
+await sendChat('讲讲这一课，我该怎么说？');
+assert.ok(teacherPrompt().includes('回到当前词句'));
+await sendChat('I have a eraser.');
+assert.ok(teacherPrompt().includes('不复述有误的句子'));
+assert.equal(chatMode,'ask');
+assert.ok(!JSON.stringify(data).includes("没听懂"));
+await aliHear(new Blob(['fake']),signal,aliKey,aliArea,'zh');
 assert.ok(sensitive('My phone number is 1234567'));
 console.log('PASS browser model requests, key exclusion from storage, audio headers, English + Chinese TTS, chat');
 })()

@@ -44,7 +44,7 @@ function songAction(k,b){
   if(!data.sound)return;
   const first=b.verse;
   speakQueue(b.game.lyrics.slice(first).map(i=>b.part.lines[i][0]),false,{
-    bundled:true,gap:480,
+    bundled:true,gap:480,role:i=>lineRole(b.part,b.game.lyrics[first+i]),
     start(i){b.verse=first+i;lyric(b)},
     progress(f){
       const words=$$('.lyrics span');

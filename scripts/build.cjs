@@ -9,7 +9,7 @@ const read = file => bytes(file).toString('utf8').replace(/\r\n/g, '\n');
 // The last file calls init(). Preserve the order when adding a module.
 const modules = [
   'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wildlife', 'houses',
-  'direction', 'teacher', 'school', 'songs', 'chat', 'settings'
+  'direction', 'roles', 'teacher', 'school', 'songs', 'chat', 'settings'
 ];
 const sheets = ['main', 'scene', 'school', 'cinema'];
 
@@ -30,10 +30,11 @@ function build() {
   for (const folder of ['art', 'audio', 'music']) {
     fs.mkdirSync(path.join(root, 'dist', folder), { recursive: true });
   }
-  const {art, collectLines,schoolUnits,revisions} = require('./course.cjs');
+  const {art, speechPlan,schoolUnits,revisions} = require('./course.cjs');
   const images = Object.fromEntries(art.map(name => [name, publishAsset('art/' + name + '.webp')]));
   const audio = Object.create(null);
-  const include = new Set(collectLines());
+  const plan = speechPlan();
+  const actors = Object.create(null);
   const lines = JSON.parse(read('assets/audio/prompts.json'));
   const seen = new Set();
   lines.forEach((line, i) => {
@@ -41,14 +42,20 @@ function build() {
       throw new Error('Invalid or duplicated prompt at index ' + i);
     }
     seen.add(line);
-    if (include.has(line)) audio[line] = publishAsset('audio/' + i + '.mp3');
   });
-  if (Object.keys(audio).length !== include.size) throw Error('Missing voice clips. Run npm run assets:check.');
+  for (const {file,text,role} of plan) {
+    if (!seen.has(text)) throw Error('Missing prompt: '+text);
+    const url = publishAsset('audio/'+file);
+    audio[text] ??= url;
+    (actors[role] ??= Object.create(null))[text] = url;
+  }
   const songs = JSON.parse(read('assets/music/playlist.json')).map(({file}) => publishAsset('music/' + file));
   const styles = sheets.map(f => read('src/styles/' + f + '.css')).join('\n');
   const script = [
     "'use strict';",
     'const lessonData='+JSON.stringify({schoolUnits,revisions},(k,v)=>k==='steps'?undefined:v)+';',
+    'const teacherVoices=' + read('assets/audio/cast.json') + ';',
+    'const actorFiles=' + JSON.stringify(actors) + ';',
     'const speechFiles=' + JSON.stringify(audio) + ';',
     'const img=' + JSON.stringify(images) + ';',
     'const islandSongs=' + JSON.stringify(songs) + ';',
@@ -58,7 +65,7 @@ function build() {
   fs.writeFileSync(path.join(root, 'dist/game.js'), script);
   fs.writeFileSync(path.join(root, 'dist/game.css'), styles);
   fs.copyFileSync(path.join(root, 'src/template.html'), path.join(root, 'dist/index.html'));
-  console.log('dist/index.html', art.length, 'images,', include.size, 'speech clips and', songs.length, 'songs');
+  console.log('dist/index.html', art.length, 'images,', plan.length, 'speech clips and', songs.length, 'songs');
 }
 module.exports = { build, root };
 if (require.main === module) build();

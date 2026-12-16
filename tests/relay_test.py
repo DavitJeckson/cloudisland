@@ -23,6 +23,7 @@ class LauncherTests(unittest.TestCase):
             ("game.js", "text/javascript; charset=utf-8"),
             ("game.css", "text/css; charset=utf-8"),
             ("art/atlas.webp", "image/webp"),
+            ("audio/" + next((game.ROOT / "audio").glob("*-*.mp3")).name, "audio/mpeg"),
             ("music/jump.mp3", "audio/mpeg"),
         ]:
             handler.path = "/" + file + "?v=1"
@@ -58,7 +59,7 @@ class LauncherTests(unittest.TestCase):
     @patch.object(game, "HTTPSConnection")
     def test_rejects_invalid_input(self, client):
         auth = 'Bearer sk-sampleonly'
-        data = b'{"model":"qwen3.5-flash"}'
+        data = b'{"model":"deepseek-v4.1-flash-1214"}'
         for req in [
             ('/other', data, auth), ('/bailian/xx/llm', data, auth),
             ('/bailian/cn/llm', data, ''), ('/bailian/cn/llm', b'{}', auth),
@@ -70,7 +71,7 @@ class LauncherTests(unittest.TestCase):
     @patch.object(game, "HTTPSConnection")
     def test_no_redirects(self, client):
         client.return_value.getresponse.return_value.status = 302
-        self.assertEqual(game.relay('/bailian/cn/llm', b'{"model":"qwen3.5-flash"}',
+        self.assertEqual(game.relay('/bailian/cn/llm', b'{"model":"deepseek-v4.1-flash-1214"}',
                                     'Bearer sk-sampleonly'), (502, b'{}'))
         self.assertEqual(client.call_count, 1)
 

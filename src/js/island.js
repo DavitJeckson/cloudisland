@@ -7,11 +7,12 @@ const hosts=[
 const piece=(i,cls='')=>`<img class="piece ${cls}" src="${img['piece'+i]}" alt="" draggable="false">`;
 const sunny=(i,cls='')=>`<img class="sunnyYear ${cls}" src="${img['sun'+i]}" alt="Sunny" draggable="false">`;
 function map(){
+  if(scene==='chat')clearChat();
   revision=-1;enter('map');
   app.innerHTML=`<div class="world islandYear">
     <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
       <nav>${button('album',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
-      button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'对话屋','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
+      button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'问老师','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
     </header>
     <div class="mapField">
     <img class="island" id="atlas" src="${img.atlas}" alt="云朵英语岛，十二个学习地点" draggable="false">
@@ -26,8 +27,8 @@ function map(){
 
     <section class="stops" aria-label="一年级十二单元">${schoolUnits.map((unit,i)=>{
       const {x,y}=hosts[i],r=data.year[unit.id];
-      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="${bookLabel(i)} ${unit.place}，已获 ${r.stars} 星">
-        <span class="hit"></span><span class="label"><strong>${i<6?'上':'下'}${i%6+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
+      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="${i+1} ${unit.place}，已获 ${r.stars} 星">
+        <span class="hit"></span><span class="label"><strong>${i+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
         ${r.stars?starLine(r.stars):''}</button>`;
     }).join('')}</section>
     </div>

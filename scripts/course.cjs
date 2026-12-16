@@ -5,29 +5,55 @@ const vm = require('node:vm');
 const { root } = require('./build.cjs');
 const source = name => fs.readFileSync(path.join(root, 'src/js', name + '.js'), 'utf8');
 const lessonData=require('./compile.cjs');
-const {schoolUnits,revisions,hosts,propsByName}=vm.runInNewContext(
-  ['curriculum','island','direction'].map(source).join('\n')+'\n;({schoolUnits,revisions,hosts,propsByName})',
+const {schoolUnits,revisions,hosts,propsByName,teacherLine}=vm.runInNewContext(
+  ['curriculum','island','roles','direction'].map(source).join('\n')+'\n;({schoolUnits,revisions,hosts,propsByName,teacherLine})',
   {lessonData},{timeout:1500});
-function collectLines(){
-  const lines=new Set(['See you soon!','Good morning.','How are you?',"I'm Sunny.",'Great!','Good!','Super!']);
+function speechPlan(){
+  const ids=new Map(require('../assets/audio/prompts.json').map((s,i)=>[s,i]));
+  const entries=new Map(),primary=new Set();
+  function add(role,text){
+    const id=ids.get(text);
+    if(!text)throw Error('Missing line in '+role);
+    const key=role+':'+text;
+    if(entries.has(key))return;
+    const file=primary.has(text)?id+'-'+role+'.mp3':id+'.mp3';
+    entries.set(key,{role,text,file});
+    primary.add(text);
+  }
+  const child=text=>add('Sunny',text);
   for(const [i,u] of [...schoolUnits,...revisions].entries()){
+    const teacher=text=>add(hosts[i<12?i:(i-12)*3+2].role,text);
     if(u.chat){
-      lines.add(u.title);lines.add("I'm "+hosts[i].role+".");
-      for(const [q,,a,b] of Object.values(u.chat))for(const en of [q,a,b])lines.add(en);
+      teacher(u.title);teacher("I'm "+hosts[i].role+".");
+      teacher('See you soon!');teacher('Great!');
+      ['Good morning.','How are you?', "I'm Sunny.",'Good!','Super!'].forEach(child);
+      for(const [q,,a,b] of Object.values(u.chat)){teacher(q);child(a);child(b)}
     }
-    for(const [en] of u.extra)lines.add(en);
+    for(const [en] of u.extra)teacher(en);
     for(const p of u.parts){
-      lines.add(p.note);
-      for(const [en] of [...p.words,...p.lines])lines.add(en);
+      teacher(p.note);
+      for(const [en] of p.words)teacher(en);
+      p.lines.forEach(([en],line)=>(teacherLine(p,line)?teacher:child)(en));
       for(const g of p.games){
-        for(const en of [...g.wrong||[],...g.alts||[],...g.tiles||[]])lines.add(en);
-        if(g.clue)lines.add(g.clue);
-        for(const r of g.rounds||[])lines.add(r[5]);
+        for(const en of [...g.wrong||[],...g.alts||[]])child(en);
+        for(const en of g.tiles||[])teacher(en);
+        if(g.clue)teacher(g.clue);
+        if(g.type==='count')for(const n of 'one two three four five six seven eight nine ten'.split(' '))teacher(n);
+        if(g.type==='speak'||g.type==='reply'){
+          for(const turn of g.turns||[g.line])child(p.lines[Array.isArray(turn)?turn[1]:turn][0]);
+        }
+        for(const r of g.rounds||[]){
+          teacher(r[5]);
+          const rows=g.rows||p.lines;
+          if(r[4]!=null)teacher(rows[r[4]][0]);
+          for(const id of r.slice(1,4))child(rows[id][0]);
+        }
       }
     }
   }
-  return [...lines];
+  return [...entries.values()];
 }
+const collectLines=()=>[...new Set(speechPlan().map(t=>t.text))];
 const poses=['待机','打招呼','回答','指物','看书','庆祝'];
 const pictures=[['logo','游戏标题'],['atlas','全年十二单元地图'],['stroll','岛上散步 · 四组动作'],
   ...hosts.map(({name,role},i)=>['guide'+i,name+'老师 · '+role]),
@@ -35,12 +61,14 @@ const pictures=[['logo','游戏标题'],['atlas','全年十二单元地图'],['s
   ...poses.map((pose,i)=>['sun'+i,'Sunny · '+pose]),
   ...propsByName.map((word,i)=>['piece'+i,word])];
 const art=pictures.map(([key])=>key);
-module.exports={schoolUnits,revisions,hosts,collectLines,art,pictures};
+module.exports={speechPlan,schoolUnits,revisions,hosts,collectLines,art,pictures};
 if (require.main === module) {
   const prompts = require('../assets/audio/prompts.json');
   const lines = collectLines();
   const missing = lines.filter(x => !prompts.includes(x));
+  const files=speechPlan().map(item=>item.file);
+  const missingFiles=files.filter(file=>!fs.existsSync(path.join(root,'assets/audio',file)));
   const unused = prompts.filter(x => !lines.includes(x));
-  console.log(JSON.stringify({ covered: lines.length - missing.length, missing, archived: unused.length }, null, 2));
-  if (missing.length) process.exitCode = 1;
+  console.log(JSON.stringify({ covered: lines.length - missing.length, clips:files.length, missingFiles, missing, archived: unused.length }, null, 2));
+  if (missing.length||missingFiles.length) process.exitCode = 1;
 }

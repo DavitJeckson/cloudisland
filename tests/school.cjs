@@ -3,6 +3,21 @@ assert.equal(schoolUnits.length,12);
 assert.equal(new Set(schoolUnits.map(u=>u.id)).size,12);
 assert.equal(hosts.length,12);
 assert.equal(new Set(hosts.map(h=>h.x+','+h.y)).size,12);
+assert.notEqual(courseClip("Hello, I'm Andy.",'Sunny'),courseClip("Hello, I'm Andy.",'Lolo'));
+for(const [i,u] of allCourses.entries()){
+  const host=hosts[i<12?i:(i-12)*3+2].role;
+  for(const p of u.parts){
+    assert.ok(actorFiles[host][p.note]);
+    for(const [en] of p.words)assert.ok(actorFiles[host][en],host+' '+en);
+    p.lines.forEach(([en],j)=>{
+      const role=teacherLine(p,j)?host:'Sunny';
+      assert.ok(actorFiles[role][en],role+' '+en);
+    });
+  }
+  for(const [q,,a,b] of Object.values(u.chat||{})){
+    assert.ok(actorFiles[host][q] && actorFiles.Sunny[a] && actorFiles.Sunny[b]);
+  }
+}
 const backup={app:'CloudIsland-v1',progress:Array.from({length:6},()=>({pos:4}))};
 assert.equal(readProgress(backup),null);
 const old=migrate({lessons:backup.progress,book:1,unit:4,year:{'2-5':{pos:3,taught:1,stars:1,finished:0}}});

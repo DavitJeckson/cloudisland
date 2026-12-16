@@ -26,7 +26,7 @@ const character=(i,cls='')=>`<img class="pal ${cls}" draggable="false" src="${im
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
-const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{},tts:{},asr:{},rec:'auto'});
+const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
 function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',1);r.onupgradeneeded=()=>r.result.createObjectStore('player');r.onerror=()=>bad(r.error);r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};const g=db.transaction('player').objectStore('player').get('v1');g.onsuccess=()=>ok(g.result);g.onerror=()=>bad(g.error)}})}
 function save(){
@@ -60,6 +60,7 @@ let confettiTimer=0;
 function confetti(){clearTimeout(confettiTimer);let fx=$('#fx');fx.innerHTML=Array.from({length:45},(_,i)=>`<i style="left:${Math.random()*100}%;--d:${Math.random()*.7}s;--x:${Math.random()*180-90}px;background:${['#ffbc23','#ff597f','#47dcbd','#a490f5','#fff288'][i%5]}"></i>`).join('');confettiTimer=setTimeout(()=>fx.replaceChildren(),3000)}
 function act(a){
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
+if(k==='chat')return openChat();
 if(lecture)return lectureAction(k,i);
 switch(k){
 case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
@@ -70,24 +71,32 @@ case 'festivals':return revisionMenu();
 case 'revision':return beginRevision(i);
 case 'advanceUnit':revision=-1;if(data.unit+1<schoolUnits.length){data.unit++;return beginSchool()}return map();
 case 'schoolStudy':closePop(false);revision=-1;data.unit=i;return beginSchool(j);
-case 'schoolWord':return say(unitAt(i).parts.flatMap(p=>p.words)[j][0]);
-case 'schoolExtra':return say(unitAt(i).extra[j][0]);
-case 'schoolLine':return say(unitAt(i).parts.flatMap(p=>p.lines)[j][0]);
+case 'schoolWord':return say(unitAt(i).parts.flatMap(p=>p.words)[j][0],false,hosts[i].role);
+case 'schoolExtra':return say(unitAt(i).extra[j][0],false,hosts[i].role);
+case 'schoolLine':{
+  for(const p of unitAt(i).parts){
+    if(j<p.lines.length)return say(p.lines[j][0],false,lineRole(p,j,i));
+    j-=p.lines.length;
+  }
+  return;
+}
 case 'review':return reviewSchool();
 case 'sample':return say(unitAt().title);
 case 'mapScreen':return toggleScreen();
 case 'setup':return settings();
 case 'recap':return chatRecap();
-case 'replayChat':return say(chat.slice(-12)[i].text);
+case 'replayChat':{
+  const line=chat.slice(-12)[i];
+  return line.me?say(line.text,false,'Sunny'):speakAnswer(line);
+}
 case 'sound':
   stopSong();
   data.sound=!data.sound;save();
   if(!data.sound){silence();stopMusic()}else{music();chime('pick')}
   if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
-    renderSchoolGame();autoSpeak(board.lines);
+    renderSchoolGame();playQuestion(board);
   }
   $$('[data-a=sound]').forEach(el=>{el.innerHTML=ic(data.sound?'sound':'mute');el.title=data.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)});return;
-case 'chat':return openChat();
 case 'close':return closePop();
 case 'allow':{const f=pendingMic;micAllowed=true;closePop();return f?.()}
 case 'listen':return listen();
@@ -104,7 +113,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(!e.repeat&&scene==='map')music();
-  if(pop.open||e.target.closest('input,select,textarea'))return;if(e.key==='Escape'){if(scene!=='map')map()}if(e.key.toLowerCase()==='v'&&!e.repeat&&$('#listen')&&!$('#listen').disabled){e.preventDefault();unlockAudio();listen()}});
+  if(pop.open||e.target.closest('input,select,textarea'))return;if(e.key==='Escape'){if(scene==='chat')leaveTeacher();else if(scene!=='map')map()}if(e.key.toLowerCase()==='v'&&!e.repeat&&$('#listen')&&!$('#listen').disabled){e.preventDefault();unlockAudio();listen()}});
 function migrate(saved){
   if(!saved)return defaults();
   const state={...defaults(),...saved};

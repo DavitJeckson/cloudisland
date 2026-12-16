@@ -82,7 +82,7 @@ function playMoment(part,phase,line,[en,,cue]){
   if(phase===3)return ['together',5,propScene([79,79,79],'prizeBurst')];
   if(!phase)return ['teacherSpeaks',3,practiceArt(part.lines[0][2])];
   const word=line<0,lower=en.toLowerCase();
-  const guide=word||/\?$|^(Show|Look|Come|Put|Swim|Fly|Jump|Sunny)\b/.test(en);
+  const guide=teacherLine(part,line);
   let pose=/^(Hi|Good|Hello|Here)/.test(en)?1:/jump|fun|love|great/i.test(en)?5:guide?0:2;
   let art=practiceArt(word?(pictureFor(en)??cue):cue);
   if(/^good morning/i.test(en))art=practiceArt('🌅');

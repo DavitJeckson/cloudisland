@@ -4,8 +4,8 @@
 
 项目使用原生 HTML、CSS 和 JavaScript。`scripts/build.cjs` 将模块按清单拼接成一段经典脚本，最后由 `settings.js` 调用 `init()`。通过 `npm test` 从 `src/template.html` 生成 `dist/index.html`，同时更新 `dist/game.js`、`dist/game.css` 和 `dist/` 下的媒体文件。页面使用相对路径，可直接打开或在子目录部署。只修改源码。
 
-- `src/curriculum/` 定义 12 个单元和 4 次独立的阶段复习，详见[课程对照表](GRADE-ONE.md)。`data.unit` 和 `sel` 使用全年索引 0–11，地图和学习册分上下册，各自显示 U1–U6。
-- `island.js` 的 `hosts` 按单元给出老师中英文名和地图百分比坐标。地图复用同一幅世界画，选课仅更新地标状态和下方面板。每个单元用各自的 `guideN`、`siteN` 进入动画、练习和对话屋。
+- `src/curriculum/` 定义 12 个单元和 4 次独立的阶段复习，详见[课程对照表](GRADE-ONE.md)。`data.unit` 和 `sel` 使用全年索引 0–11，地图地标连续编号 1–12，课程详情和学习册按上下册各显示 U1–U6。
+- `island.js` 的 `hosts` 按单元给出老师中英文名和地图百分比坐标。地图复用同一幅世界画，选课仅更新地标状态和下方面板。每个单元用各自的 `guideN`、`siteN` 进入动画、练习和「问老师」。
 - `startIsland()` 将海面、水花、河流和蒸汽绘制在 1672 × 941 的透明 Canvas 上。`seaBands` 标出海面能容纳波浪的区域，`drawBreakers()` 叠加三排近岸浪花，河水在两座桥面处分段。云、帆船、热气球和光照由 `scene.css` 控制。触控设备或 CPU 逻辑核心数不超过 4 时，绘制间隔从 32 毫秒调到 63 毫秒，并减少涟漪和浪花。更换地图需对照新图检查水路、灯光及 12 个点击区域。
 - `wildlife.js` 的 `footpath()` 以脚底位置为锚点，将道路坐标插值后按距离取样。`islandWalk()` 根据角色行进距离选择步态，小鸭共用路线并保持间距。`islandFish()` 以 42 秒为一轮，在四处安排跳跃、落水和涟漪。所有动作与海浪共用地图动画帧。开启减少动态效果时只绘制静止的居民。
 - `houses.js` 的 `islandHouses()` 在进入地图时加载现有课程道具，返回每帧使用的绘制函数。第 2、4 至 12 单元依次展示翻书、气球升降、玩具飞机起飞、小猴荡秋千、家人在窗前露面、开门迎客、整理书包、奶酪后找小鼠、小狗探头和毛毛虫变蝴蝶。第 1、3 单元继续使用原有灯光和时钟。
@@ -20,7 +20,7 @@
 
 1. 在 `words` 中按 ID 写英文、释义和图标，在 `lines` 中按 ID 写英文、中文和演示动作或道具。修改顺序时保持已有 ID 稳定。
 2. 在 `stages` 中设置小节标题、中文讲解 `note` 和有序的词句 ID。为 `games` 引用相应的词句。情境题的 `clue` 用于显示，`voice` 用于中文语音。单元挑战可引用整个单元的句子。
-3. `chat` 的 `start`、`first`、`second` 各有老师台词、中文意思和两条英文建议。`extra` 收录学习册的拓展试听。阶段复习独立计分，无需编排对话屋。
+3. `chat` 的 `start`、`first`、`second` 各有老师台词、中文意思和两条英文建议。`extra` 收录学习册的拓展试听。阶段复习独立计分，复习时沿用所在单元的老师。
 4. `scripts/compile.cjs` 校验引用、道具编号、配对选项、题目答案和拼句长度，在构建时把 ID 转为游戏运行时使用的索引。`scripts/course.cjs` 收集旁白、备选句、词块和对话等语音。构建脚本把课程数据写入 `dist/game.js`，本地打开时无需额外请求 JSON。
 
 ## 动画和任务
@@ -29,7 +29,7 @@
 
 `teacher.js` 在全屏弹窗播放讲解，暂停背后的题目。中文旁白、仔细听、跟着读、去闯关对应 `phase` 0–3。音频播完自动推进，第二遍加长停顿。可跳过、切换阶段或逐句操作。回看时保留当前题目和已选答案。`direction.js` 根据课程中的演示信息安排说话人、Sunny 姿态和舞台道具。旁白取首句、中间句和末句演示。改变词句时需核对图像、数量和方位。
 
-`songs.js` 使用 Web Audio 合成伴奏，按示范音播放进度估算词语高亮时机。静音或无法自动播放时可手动逐句练习。`media.js` 负责语音、回听、录音和识别。长句匹配允许遗漏部分虚词，主要词语、数字和否定词仍需正确。识别只用于练习。`chat.js` 按第一轮答案选择追问，在线服务不可用时回到本地分支。
+`songs.js` 使用 Web Audio 合成伴奏，按示范音播放进度估算词语高亮时机。静音或无法自动播放时可手动逐句练习。`media.js` 负责语音、回听、录音和识别。长句匹配允许遗漏部分虚词，主要词语、数字和否定词仍需正确。识别只用于练习。`chat.js` 的「问老师」从地图、讲解和练习进入。课堂暂存在内存中，返回时还原题目与讲解位置。模型接收最近 8 条消息、当前课程内容、已完成小节的部分例句和词汇、重试与提示使用情况。只用这些信息决定示例和难度，不给孩子打分。服务未配置、超时或回复不符合格式时，回到课内词句或本地分支对话。
 
 ## 存档
 
@@ -41,7 +41,7 @@
 
 ## 素材制作
 
-先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 113 幅 WebP、846 条语音和 4 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
+先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 113 幅 WebP、1,023 段角色语音（846 条不同文本）和 4 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
 
 | 素材 | 用途 |
 | --- | --- |
@@ -62,12 +62,16 @@
 2. 安装 FFmpeg、Python 3.10 或更高版本及 numpy、scipy、praat-parselmouth。用 `python -B scripts/music.py` 渲染四首曲目，或在命令后加 `jump.mp3` 只渲染《一起跳》。脚本合成乐器，并依照旋律调整每个单词的音高和长度。改变歌词时须同步核对音符与单词的数量。
 3. 试听 `work/music/` 里的混音，确认后复制 MP3 到 `assets/music/`，再运行 `npm run assets:catalog` 和 `npm test`。离线浏览器测试 `python -B tests/classroom_browser.py` 会检查自动播放、浏览器拦截后的重试、曲终轮播、静音、刷新和点读时暂停。
 
-### 添加示范音或旁白
+### 制作课程角色语音
 
-1. 修改课程或对话后，运行 `npm run assets:check` 查看尚未收录的台词。模型即兴回复不在检查范围内。
-2. 在 `assets/audio/prompts.json` 末尾追加新句子。保留原有拼写、标点和顺序，数组下标对应 MP3 文件名。原版占 0 至 278，一年级和阶段讲解占 279 至 600，老师英文自我介绍占 601 至 612。
-3. 可录制同名 MP3。Windows 本地 SAPI 与 FFmpeg 可通过 PowerShell 7 的 `.\scripts\voices.ps1 -Ids 279,280` 合成中英文。英文也可用启用 Flite 的 FFmpeg 运行 `npm run assets:audio -- 601`。省略编号会重做全部英文。读音替换见 `pronunciations.json`。
-4. 试听 `work/audio/` 的结果，确认后复制到 `assets/audio/`，重跑 `npm run assets:check`、`npm run assets:catalog` 和 `npm test`。
+游戏使用百炼 `qwen-audio-3.1-tts-plus` 预先合成的本地 MP3。地图音乐、麦克风回放和在线即兴对话仍走各自的播放流程。默认优先播放课程音频，开通在线对话后也不会逐句重新请求已有示范。
+
+- `assets/audio/cast.json` 为每个角色指定基础音色、音高倍率和表演提示。13 个角色共用四种基础音色。英文使用美式英语提示，中文使用普通话提示。语速由游戏控制。
+- `src/js/roles.js` 决定讲解时由谁开口。台词本、学习册和歌谣使用相同规则。闯关时老师读提示，Sunny 示范回答。复习沿用该阶段最后一位老师。
+- `scripts/course.cjs` 的 `speechPlan()` 按角色和原文去重。原文索引来自 `assets/audio/prompts.json`，新台词追加到末尾。第一次遇到的角色使用数字文件名，其他角色带英文名后缀。更改角色分配或课程顺序后需重新核对整份计划。
+- 制作环境需要 Node.js、Python 3.10+、requests、numpy 和带 libmp3lame 的 FFmpeg。脚本使用北京地域。密钥可通过隐藏输入提供，或仅在进程中设置 `DASHSCOPE_API_KEY`。只运行生成命令会产生接口费用。请勿将密钥写进任何文件。
+- 执行 `python -B scripts/bailian_speech.py sample` 生成少量样音，在 `work/bailian/` 试听。确认后用 `python -B scripts/bailian_speech.py generate` 合成完整课程。相同参数的原始音频缓存在 `work/bailian/cache/`，中断后可续作。清空缓存或在新机器执行可能产生全量费用。
+- 抽听人名、字母、短词和双语提示后，运行 `python -B scripts/bailian_speech.py install`。这一步离线编码并逐条解码检查时长、音量和削波，全部通过后更新 `assets/audio/`。随后执行 `npm run assets:check`、`npm run assets:catalog` 和 `npm test`，同步素材索引和发布目录。
 
 ## 模型和验证
 
