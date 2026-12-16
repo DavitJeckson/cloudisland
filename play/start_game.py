@@ -22,21 +22,50 @@ TARGETS = {
     "tts": ("/api/v1/services/audio/tts/SpeechSynthesizer", "qwen-audio-3.1-tts-plus"),
 }
 
-def relay(path, raw, auth):
-    match = re.fullmatch(r"/bailian/(cn|sg)/(tts|asr|llm)", path)
-    if not match or not re.fullmatch(r"Bearer sk-[A-Za-z0-9_~.=-]{6,220}", auth):
+DEEPSEEK = {"llm": "/chat/completions", "asr": "/v1/tools/asr", "tts": "/v1/tools/tts"}
+
+
+def relay(path, raw, auth, content_type="application/json"):
+    ali = re.fullmatch(r"/bailian/(cn|sg)/(tts|asr|llm)", path)
+    deep = re.fullmatch(r"/deepseek/(tts|asr|llm)", path)
+    if not (ali or deep) or not re.fullmatch(r"Bearer sk-[A-Za-z0-9_~.=-]{6,220}", auth):
         return 400, b"{}"
-    area, task = match.groups()
-    dest, model = TARGETS[task]
-    try:
-        content = json.loads(raw)
-        if not isinstance(content, dict) or content.get("model") != model:
+    if deep:
+        task = deep[1]
+        host, dest = "api.deepseek.com", DEEPSEEK[task]
+        model = "deepseek-flash"
+    else:
+        area, task = ali.groups()
+        host = HOSTS[area]
+        dest, model = TARGETS[task]
+
+    if deep and task == "asr":
+        boundary = re.fullmatch(r"multipart/form-data; boundary=([A-Za-z0-9_-]{1,70})", content_type)
+        if not boundary or not raw.startswith(b"--" + boundary[1].encode() + b"\r\n"):
             return 400, b"{}"
-    except (ValueError, RecursionError):
-        return 400, b"{}"
-    conn = HTTPSConnection(HOSTS[area], timeout=19)
+        fields, _, wav = raw.partition(b"\r\n\r\n")
+        if b'name="file"' not in fields or not wav.startswith(b"RIFF") or wav[8:12] != b"WAVE":
+            return 400, b"{}"
+    else:
+        if content_type != "application/json":
+            return 400, b"{}"
+        try:
+            content = json.loads(raw)
+        except (ValueError, RecursionError):
+            return 400, b"{}"
+        if not isinstance(content, dict):
+            return 400, b"{}"
+        if deep and task == "tts":
+            if (set(content) != {"text", "voice_id", "format"} or
+                    content["format"] != "wav" or content["voice_id"] not in ("stella", "tide") or
+                    not isinstance(content["text"], str) or not 0 < len(content["text"]) <= 1000):
+                return 400, b"{}"
+        elif content.get("model") != model:
+            return 400, b"{}"
+
+    conn = HTTPSConnection(host, timeout=19)
     try:
-        conn.request("POST", dest, raw, {"Content-Type":"application/json", "Authorization":auth})
+        conn.request("POST", dest, raw, {"Content-Type":content_type, "Authorization":auth})
         resp = conn.getresponse()
         if resp.status != 200:
             return (resp.status if 400 <= resp.status < 600 else 502), b"{}"
@@ -87,9 +116,12 @@ class Handler(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             return self.answer(400)
-        if not 0 < n < 1_500_000 or self.headers.get_content_type() != "application/json":
+        if not 0 < n < 1_500_000:
             return self.answer(400)
-        self.answer(*relay(self.path, self.rfile.read(n), self.headers.get("Authorization", "")))
+        code, body = relay(self.path, self.rfile.read(n), self.headers.get("Authorization", ""),
+                           self.headers.get("Content-Type", ""))
+        mime = "audio/wav" if code == 200 and self.path == "/deepseek/tts" else "application/json"
+        self.answer(code, body, mime)
 
 def run():
     for port in range(18539, 18550):

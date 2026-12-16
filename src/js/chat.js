@@ -47,12 +47,12 @@ function teacherPrompt(){
     translate:'请翻译孩子要说的原句，课堂只用于消解“这个”等指代。保留人称、大小、颜色、位置和动作。原句表达“我要做某事”或“我想要某物”时必须以 I want to 或 I want 开头，例如“我要踢球”译为 I want to play football. 即使课文是祈使句也不能改为命令。',
     ask:'直接回答最新问题。首次问“这个”看当前词句，追问“这句”承接上轮。',
     lesson:'回到当前词句，若为空就选本节第一句。演示在本课场景里谁对谁说、什么时候说。',
-    simplify:'孩子还没听懂。保留上轮要点，英文只留最短的自然说法，去掉称呼和附加句。中文换成一个看得见的动作或场景，最多25字，别复述上轮解释。',
+    simplify:'孩子还没听懂。现在只带读最短的词组，比如把 I have an apple. 缩成 an apple。不要再纠正整句。中文用一个动作帮助理解，如“拿起一个苹果，跟我读这两个词。”最多25字，别复述上轮解释。',
     example:'只改写资料里的例句，逐字保留开头、人称、动作和地点，只替换一个名词。例如 I want to eat an apple. 换为 I want to eat an orange. 中文点明变化。'
   }[chatMode];
   const info=askContext().info;
   const previous=chat.at(-2);
-  if(chatMode==='example'&&previous&&!previous.me){
+  if((chatMode==='example'||chatMode==='simplify')&&previous&&!previous.me){
     // Keep the last demonstration as the only sentence pattern for this turn.
     info.例句=[previous.text];
     info.练过的例句=[];
@@ -65,7 +65,7 @@ function teacherPrompt(){
 1. 供英语语音朗读的纯英文示范，只示范目标词句，最多12词。用法解释留给中文。
 2. 供中文语音朗读的自然中文，讲意思或用法，最多45字。不要重复整句英文。
 3和4. 两个不同的按钮，用孩子的口吻写，一个能跟说的英文短句，一个能学到新东西的中文追问，别再问刚讲过的问题。各不超过24个字符。
-课堂资料仅供参考。\n${JSON.stringify(info)}\n本轮任务：${focus}`;
+课堂资料仅供参考。\n${JSON.stringify(info)}\n本轮任务：${focus}\n严格按此格式输出一行：["英文示范","中文讲解","孩子跟说","孩子追问"]`;
 }
 function suspendClass(){
   const t=lecture,playing=t?.playing;
@@ -143,10 +143,10 @@ function renderChat(){
     </div>
     <footer class="paper askDock">
       <form id="sendline"><input id="msg" placeholder="中文或英语都可以，问问老师吧" aria-label="问老师" maxlength="160" autocomplete="off" ${thinking?'disabled':''}>
-      ${button('send','发送','primary')}${button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
+      ${button('send','发送','primary')}${presetActive()&&aiService==='deepseek'?'<span class="btn langBtn">自动识别</span>':button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
       ${button('listen',ic('mic')+'说话','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form>
       <div class="micbar"><span id="heard" role="status"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>
-      <small>${esc(chatNotice||(online?'用游戏名提问，不说个人信息。老师也会有答不准的时候。':'可查询课内词句。请家长在设置中启用百炼，开启 AI 答疑。'))}</small>
+      <small>${esc(chatNotice||(online?'用游戏名提问，不说个人信息。老师也会有答不准的时候。':'可查询课内词句。请家长在设置中开启 AI 服务。'))}</small>
     </footer></section>`;
   $('#sendline').onsubmit=e=>{e.preventDefault();sendChat($('#msg').value)};
 }
@@ -185,7 +185,16 @@ function localLine(text){
 const sensitive=t=>/sk-|微信|身份证|电话|邮箱|我住在|我叫[一-龥]|学校名|https?:|@|\d{4}|phone number|where do you live|home address|real name|school name|password|credit card|住址|手机号|真实姓名|密码/i.test(t);
 function parseTeacherReply(raw){
   if(typeof raw!=='string')throw Error('format');
-  const arr=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1));
+  let arr;
+  if(raw.includes('[')){
+    try{arr=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1))}
+    catch{throw Error('format')}
+  }else{
+    // Some follow-ups return four plain paragraphs. Apply the same checks to both formats.
+    arr=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(arr.length!==4||/[\]{}<>\x60]/.test(raw)||/[一-龥]/.test(arr[0])||
+        !/[a-z]/i.test(arr[2])||!/[一-龥]/.test(arr[3]))throw Error('format');
+  }
   if(!Array.isArray(arr)||arr.length!==4||arr.some((s,i)=>typeof s!=='string'||!s.trim()||
       s.length>(i>1?55:145)||sensitive(s)||/[<>]|答错|说错|你错|不对|太差|真笨|不及格|你怎么|做错|错误|很差|\b(wrong|incorrect|stupid|bad job)\b/i.test(s))||
       !/[a-z]/i.test(arr[0])||!/[一-龥]/.test(arr[1])||arr[2]===arr[3])throw Error('format');

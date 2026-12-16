@@ -133,6 +133,6 @@ function migrate(saved){
   return state;
 }
 async function init(){
-  try{data=migrate(await openDB());aliArea=data.aliArea==='sg'?'sg':'cn'}catch(e){db=null}
+  try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:data.aliArea==='sg'?'sg':'cn'}catch(e){db=null}
   map();
 }

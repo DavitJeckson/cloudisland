@@ -169,28 +169,50 @@ function revisionMenu(){
 const aliModels=Object.freeze({llm:'deepseek-v4.1-flash-1214',asr:'qwen3-asr-flash',tts:'qwen-audio-3.1-tts-plus'});
 const aliHost={cn:'dashscope.aliyuncs.com',sg:'dashscope-intl.aliyuncs.com'};
 const aliPaths={llm:'/compatible-mode/v1/chat/completions',asr:'/compatible-mode/v1/chat/completions',tts:'/api/v1/services/audio/tts/SpeechSynthesizer'};
+const deepPaths={llm:'/chat/completions',asr:'/v1/tools/asr',tts:'/v1/tools/tts'};
+const deepModels={llm:'deepseek-flash',asr:'自动识别语种',tts:'海星 / 暗潮'};
+const aiServices={cn:'阿里云百炼（北京）',deepseek:'DeepSeek',sg:'阿里云百炼（新加坡）'};
 const localBridge=location.hostname==='127.0.0.1'&&document.querySelector('meta[name="cloud-bridge"]')?.content==='local-v2';
-let aliKey='',aliArea='cn',probeCtl=null;
+let aiKey='',aiService='cn',probeCtl=null;
 const readings=new Map();
-const aliActive=()=>Boolean(aliKey);
+const presetActive=()=>Boolean(aiKey);
 function apiMessage(err){
 const code=err?.status;
-return code===401?'Key 或地域不匹配':code===403?'无权调用此模型':code===429?'请求限流或额度不足':code===402?'账户余额不足':code===400?'模型参数或输入不被接受':code===404?'该地域未找到模型':err?.name==='AbortError'?'请求超时':code?'服务返回 '+code:err?.message==='audio'?'无法解码音频':err?.message==='format'?'返回格式异常':'网络或浏览器跨域限制'
+return code===401?'Key 与所选服务不匹配':code===403?'无权调用此模型':code===429?'请求限流或额度不足':code===402?'账户余额不足':code===400?'模型参数或输入不被接受':code===404?'服务或模型不可用':err?.name==='AbortError'?'请求超时':code?'服务返回 '+code:err?.message==='audio'?'无法解码音频':err?.message==='format'?'返回格式异常':'网络或浏览器跨域限制'
 }
-async function aliCall(t,payload,signal,key=aliKey,area=aliArea){
-if(!key||!Object.hasOwn(aliHost,area)||!Object.hasOwn(aliPaths,t))throw Error('config');
-const url=localBridge?'/bailian/'+area+'/'+t:'https://'+aliHost[area]+aliPaths[t];
-let body={...payload,model:aliModels[t]};
-if(t==='llm'){body.enable_thinking=false;body.stream=false;body.max_tokens=500}
-const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body),credentials:'omit',cache:'no-store',signal,referrerPolicy:'no-referrer',redirect:'error'});
-if(!r.ok)throw Object.assign(Error('service'),{status:r.status});
-return r
+async function presetCall(t,payload,signal,key=aiKey,service=aiService){
+  if(!key||!Object.hasOwn(aiServices,service)||!Object.hasOwn(aliPaths,t))throw Error('config');
+  const deep=service==='deepseek';
+  const url=deep
+    ?(localBridge?'/deepseek/'+t:'https://api.deepseek.com'+deepPaths[t])
+    :(localBridge?'/bailian/'+service+'/'+t:'https://'+aliHost[service]+aliPaths[t]);
+  const headers={Authorization:'Bearer '+key};
+  let body;
+  if(deep&&t==='asr'){
+    body=new FormData();
+    body.append('file',new Blob([payload],{type:'audio/wav'}),'speech.wav');
+  }else{
+    headers['Content-Type']='application/json';
+    const params=deep?{...payload}:{...payload,model:aliModels[t]};
+    if(t==='llm'){
+      if(deep){params.model=deepModels.llm;params.thinking={type:'disabled'}}
+      else params.enable_thinking=false;
+      params.stream=false;params.max_tokens=500;
+    }
+    body=JSON.stringify(params);
+  }
+  const r=await fetch(url,{method:'POST',headers,body,credentials:'omit',cache:'no-store',signal,referrerPolicy:'no-referrer',redirect:'error'});
+  if(!r.ok)throw Object.assign(Error('service'),{status:r.status});
+  return r;
 }
 function monoWav(samples,rate=16000){
 const b=new ArrayBuffer(44+samples.length*2),v=new DataView(b);
 const put=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};
 put(0,'RIFF');v.setUint32(4,b.byteLength-8,true);put(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);put(36,'data');v.setUint32(40,b.byteLength-44,true);
 for(let i=0;i<samples.length;i++)v.setInt16(44+2*i,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);
+return b
+}
+function wavURI(b){
 let str='',bytes=new Uint8Array(b);for(let k=0;k<bytes.length;k+=8192)str+=String.fromCharCode(...bytes.subarray(k,k+8192));return 'data:audio/wav;base64,'+btoa(str)
 }
 async function transcode(blob){
@@ -198,61 +220,106 @@ try{let ctx=new OfflineAudioContext(1,1,16000),decoded=await ctx.decodeAudioData
 const x=decoded.getChannelData(0),y=new Float32Array(x.length+3200);y.set(x,1600);
 if(decoded.numberOfChannels>1){let z=decoded.getChannelData(1);for(let i=0;i<z.length;i++)y[i+1600]=(x[i]+z[i])*.5}
 return monoWav(y)}catch{throw Error('audio')}}
-async function aliHear(blob,signal,key=aliKey,area=aliArea,language='en'){
-const uri=await transcode(blob);
-const r=await aliCall('asr',{messages:[{role:'user',content:[{type:'input_audio',input_audio:{data:uri}}]}],stream:false,asr_options:{language,enable_itn:false}},signal,key,area);
-const text=(await r.json())?.choices?.[0]?.message?.content;
-if(typeof text!=='string')throw Error('format');return {text:text.trim().slice(0,240)}
+async function presetHear(blob,signal,key=aiKey,service=aiService,language='en'){
+  const wav=await transcode(blob);
+  const deep=service==='deepseek';
+  const payload=deep?wav:{messages:[{role:'user',content:[{type:'input_audio',input_audio:{data:wavURI(wav)}}]}],stream:false,asr_options:{language,enable_itn:false}};
+  const r=await presetCall('asr',payload,signal,key,service);
+  const result=await r.json();
+  const text=deep?result?.text:result?.choices?.[0]?.message?.content;
+  if(typeof text!=='string')throw Error('format');
+  return {text:text.trim().slice(0,240)};
 }
-async function aliSpeech(text,chinese,signal,key=aliKey,area=aliArea,test=false){
-const [base,pitch,style]=teacherVoices[hosts[sel].role];
-const voice=base+'_v3.1',lang=chinese?'zh':'en';
-const instruction=(chinese?'用标准普通话，吐字清晰，语速舒缓。':'用标准美式英语，发音准确清晰，语速稍慢，适合儿童跟读。')+style+'。';
-const id=area+sel+lang+text,cached=readings.get(id);
-if(!test&&cached&&Date.now()-cached.when<3600000)return cached.src;
-const r=await aliCall('tts',{input:{text,voice,pitch,seed:321,format:'wav',sample_rate:24000,language_hints:[lang],instruction}},signal,key,area);
-const audio=(await r.json())?.output?.audio;let src='';
-if(audio?.url){let u=new URL(audio.url);if(!u.hostname.endsWith('.aliyuncs.com')||u.port||u.username||u.password||!['https:','http:'].includes(u.protocol))throw Error('format');u.protocol='https:';src=u.href}
-else if(audio?.data){src='data:audio/wav;base64,'+audio.data}
-else throw Error('format');
-if(!test&&!signal.aborted&&key===aliKey){if(readings.size>120)readings.delete(readings.keys().next().value);readings.set(id,{src,when:Date.now()})}
-return src
+async function presetSpeech(text,chinese,signal,key=aiKey,service=aiService,test=false){
+  const [base,pitch,style]=teacherVoices[hosts[sel].role];
+  const lang=chinese?'zh':'en',deep=service==='deepseek';
+  const id=service+sel+lang+text,cached=readings.get(id);
+  if(!test&&cached&&Date.now()-cached.when<3600000)return cached.src;
+  let src;
+  if(deep){
+    const voice_id=base==='xunanchuan'?'tide':'stella';
+    const r=await presetCall('tts',{text,voice_id,format:'wav'},signal,key,service);
+    const wav=await r.arrayBuffer();
+    const ascii=i=>String.fromCharCode(...new Uint8Array(wav,i,4));
+    if(wav.byteLength<=44||wav.byteLength>4194304||ascii(0)!=='RIFF'||ascii(8)!=='WAVE')throw Error('audio');
+    src=wavURI(wav);
+  }else{
+    const voice=base+'_v3.1';
+    const instruction=(chinese?'用标准普通话，吐字清晰，语速舒缓。':'用标准美式英语，发音准确清晰，语速稍慢，适合儿童跟读。')+style+'。';
+    const r=await presetCall('tts',{input:{text,voice,pitch,seed:321,format:'wav',sample_rate:24000,language_hints:[lang],instruction}},signal,key,service);
+    const audio=(await r.json())?.output?.audio;
+    if(audio?.url){
+      const u=new URL(audio.url);
+      if(!u.hostname.endsWith('.aliyuncs.com')||u.port||u.username||u.password||!['https:','http:'].includes(u.protocol))throw Error('format');
+      u.protocol='https:';src=u.href;
+    }else if(audio?.data)src='data:audio/wav;base64,'+audio.data;
+    else throw Error('format');
+  }
+  if(!test&&!signal.aborted&&key===aiKey&&service===aiService){
+    if(readings.size>=(deep?16:120))readings.delete(readings.keys().next().value);
+    readings.set(id,{src,when:Date.now()});
+  }
+  return src;
 }
-function aliForm(){return `<div class="keyPanel"><div class="row"><b>阿里云百炼</b><small>${aliActive()?'本页已启用':'一个 Key 开启三项能力'}</small></div>
-<label>API Key<input id="aliSecret" name="aliKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="粘贴百炼 sk- 开头的按量付费 Key"></label>
-<label>服务地域<select name="aliArea"><option value="cn">北京（默认）</option><option value="sg" ${aliArea==='sg'?'selected':''}>新加坡</option></select></label>
-<div class="modelList">${Object.entries(aliModels).map(([k,name])=>`<div><b>${({llm:'问老师',asr:'中英识别',tts:'中英朗读'})[k]}</b><span>${name}</span><small id="probe-${k}">待检测</small></div>`).join('')}</div>
-<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到百炼，按账户计费。只用受限、短期 Key，不要输入真实姓名或学校。Key 仅在此页面使用，刷新即清除。</p>
-<div class="row">${button('testAli','检测三项服务','link')+button('clearAli','清空并停用','link')}</div>
-<small id="probeHint">检测可选，会用内置样例各请求一次，无需打开麦克风。</small></div>`}
+const probeNote='检测可选。使用内置样例各请求一次，可能产生费用，无需麦克风。';
+function presetModels(service){
+  return Object.entries(service==='deepseek'?deepModels:aliModels).map(([k,name])=>
+    `<div><b>${({llm:'问老师',asr:'中英识别',tts:'中英朗读'})[k]}</b><span>${name}</span><small id="probe-${k}">待检测</small></div>`).join('');
+}
+function presetForm(){return `<div class="keyPanel">
+<label>AI 服务<select name="aiService">${Object.entries(aiServices).map(([id,name])=>`<option value="${id}" ${id===aiService?'selected':''}>${name}</option>`).join('')}</select></label>
+<label>API Key<input id="aiSecret" name="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="粘贴所选服务的 API Key"></label>
+<small id="keyStatus">${presetActive()?aiServices[aiService]+' 已启用':'只需一个 Key，模型和声音已配好。'}</small>
+<div class="modelList">${presetModels(aiService)}</div>
+<p class="sub">请家长操作。启用后，朗读文本、录音、对话、本课词句和练习进度摘要会${localBridge?'经本机转发':'直接发送'}到所选服务，按账户计费。请使用短期、限额 Key。Key 仅在本页使用，刷新即清除。</p>
+<div class="row">${button('testPreset','检测三项服务','link')+button('clearPreset','清空并停用','link')}</div>
+<small id="probeHint" role="status">${probeNote}</small></div>`}
+function bindPreset(){
+  const input=$('#aiSecret'),select=$('#prefs').elements.aiService;
+  input.value=aiKey;
+  function reset(){
+    stopProbe();
+    $('[data-a="testPreset"]').disabled=false;
+    $('.modelList').innerHTML=presetModels(select.value);
+    $('#probeHint').textContent=probeNote;
+    $('#keyStatus').textContent=input.value?'保存设置后启用。':'只需一个 Key，模型和声音已配好。';
+  }
+  input.oninput=reset;
+  select.onchange=()=>{
+    // Never carry a credential to another provider or region.
+    input.value='';reset();
+    input.placeholder='粘贴'+aiServices[select.value]+'的 API Key';
+  };
+}
 function stopProbe(){probeCtl?.abort();probeCtl=null}
-async function probeAli(){
-const key=$('#aliSecret').value.trim(),area=$('#prefs').elements.aliArea.value;
-if(!validAliKey(key))return toast('请先粘贴百炼 API Key。');
+async function probePreset(){
+const key=$('#aiSecret').value.trim(),service=$('#prefs').elements.aiService.value;
+if(!validPresetKey(key))return toast('请先粘贴所选服务的 API Key。');
 stopProbe();const c=probeCtl=new AbortController(),timer=setTimeout(()=>c.abort(),20000);
-const btn=$('[data-a="testAli"]');btn.disabled=true;
+const btn=$('[data-a="testPreset"]');btn.disabled=true;
 const results=await Promise.all(Object.keys(aliModels).map(async t=>{
 let el=$('#probe-'+t);el.textContent='检测中…';el.className='';
 try{
-if(t==='llm'){const p=await aliCall(t,{messages:[{role:'user',content:'Reply with the English word hello.'}]},c.signal,key,area);if(!(await p.json()).choices?.[0]?.message?.content)throw Error('format')}
-if(t==='tts'){const url=await aliSpeech('Hello, friend!',false,c.signal,key,area,true);
+if(t==='llm'){const p=await presetCall(t,{messages:[{role:'user',content:'Reply with the English word hello.'}]},c.signal,key,service);if(!(await p.json()).choices?.[0]?.message?.content)throw Error('format')}
+if(t==='tts'){const url=await presetSpeech('Hello, friend!',false,c.signal,key,service,true);
+if(c.signal.aborted)return false;
 await new Promise((resolve,reject)=>{const a=new Audio();const end=(ok)=>{a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');ok?resolve():reject(Error('audio'))};c.signal.addEventListener('abort',()=>end(false),{once:true});a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.preload='metadata';a.src=url})}
 if(t==='asr'){
   if(location.protocol==='file:'){el.className='issue';el.textContent='请用本机启动器检测';return false}
   const response=await fetch(speechFiles['Good morning.'],{signal:c.signal});
   if(!response.ok)throw Error('audio');
-  const sample=await aliHear(await response.blob(),c.signal,key,area);
+  const sample=await presetHear(await response.blob(),c.signal,key,service);
   if(!sample.text)throw Error('format')
 }
 if(probeCtl===c){el.textContent='可用';el.className='fine'}return true
 }catch(e){if(probeCtl===c){el.className='issue';el.textContent=apiMessage(e)}return false}
 }));
-clearTimeout(timer);if(probeCtl!==c)return;btn.disabled=false;probeCtl=null;$('#probeHint').textContent=results.every(Boolean)?'三项检测通过。点击下方「保存设置」即可启用。':'请检查地域、模型权限或网络。受跨域限制时，可用电脑本地启动包。'
+clearTimeout(timer);if(probeCtl!==c)return;btn.disabled=false;probeCtl=null;$('#probeHint').textContent=results.every(Boolean)?'三项检测通过。点击下方「保存设置」即可启用。':'请检查服务、Key、权限或网络。受跨域限制时，可用电脑本地启动包。'
 }
-const validAliKey=s=>/^sk-[A-Za-z0-9_~.=-]{6,220}$/.test(s);
-function clearAli(){
-stopProbe();aliKey='';readings.clear();$('#aliSecret').value='';micAllowed=false;$('#probeHint').textContent='本页 Key 已清除，百炼已停用。';
-$$('.modelList small').forEach(el=>el.textContent='未启用');$('.keyPanel .row small').textContent='未启用';$$('[data-a="testAli"]').forEach(el=>el.disabled=false)
+const validPresetKey=s=>/^sk-[A-Za-z0-9_~.=-]{6,220}$/.test(s);
+function clearPreset(){
+stopProbe();aiKey='';readings.clear();$('#aiSecret').value='';micAllowed=false;$('#probeHint').textContent='本页 Key 已清除，预设服务已停用。';
+$$('.modelList small').forEach(el=>el.textContent='未启用');$('#keyStatus').textContent='未启用';$$('[data-a="testPreset"]').forEach(el=>el.disabled=false)
 }
 
 
@@ -261,9 +328,9 @@ const keys={llm:'',tts:'',asr:''};
 function unlockAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
 function notes(arr,d=.115,vol=.055){if(!data.sound||!ac)return;arr.forEach((hz,i)=>{if(!hz)return;let t=ac.currentTime+i*d,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.43);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)})}
 function chime(type){notes(({pick:[620,830],yes:[660,880,1109],no:[350,277],start:[523,659,784,1046],win:[523,659,784,1046,880,1046,1318,1568]})[type]||[670])}
-function configOn(t){return aliActive()||!!(data[t]?.enabled&&data[t].url&&data[t].model)}
+function configOn(t){return presetActive()||!!(data[t]?.enabled&&data[t].url&&data[t].model)}
 async function request(t,payload,signal){
-if(aliActive())return aliCall(t,payload,signal);
+if(presetActive())return presetCall(t,payload,signal);
 let opt=data[t],headers={},body=payload;if(keys[t])headers.Authorization='Bearer '+keys[t];
 if(t!=='asr'){headers['Content-Type']='application/json';body=JSON.stringify(payload)}
 const r=await fetch(opt.url,{method:'POST',headers,body,signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
@@ -311,11 +378,11 @@ u.onend=()=>once(complete);u.onerror=()=>once(bundled);speechSynthesis.speak(u)
 // Keep the cast even when online conversation or recognition is enabled.
 if(scene==='chat'&&Object.hasOwn(actorFiles[role||hosts[sel].role]||{},line))return bundled();
 if(scene!=='chat'&&Object.hasOwn(speechFiles,line)&&(hooks.bundled||chinese||!data.voice||data.voice==='builtin'))return bundled();
-if(aliActive()){
+if(presetActive()){
 const c=controller=new AbortController(),timer=setTimeout(()=>c.abort(),10000);
 const fallback=e=>{if(seq!==voiceSeq)return;if(audioObj){audioObj.pause();audioObj=null}
-if(Date.now()-warnAt>15000){toast('百炼朗读未完成（'+apiMessage(e)+'），本次使用本地声音。');warnAt=Date.now()}native()};
-aliSpeech(line,chinese,c.signal).then(src=>{if(seq!==voiceSeq)return;let a=audioObj=new Audio(src);a.playbackRate=rate;a.onended=()=>{if(seq===voiceSeq){audioObj=null;complete()}};return playClip(a)}).catch(fallback).finally(()=>clearTimeout(timer))
+if(Date.now()-warnAt>15000){toast(aiServices[aiService]+'朗读未完成（'+apiMessage(e)+'），本次使用本地声音。');warnAt=Date.now()}native()};
+presetSpeech(line,chinese,c.signal).then(src=>{if(seq!==voiceSeq)return;let a=audioObj=new Audio(src);a.playbackRate=rate;a.onended=()=>{if(seq===voiceSeq){audioObj=null;complete()}};return playClip(a)}).catch(fallback).finally(()=>clearTimeout(timer))
 }else if(configOn('tts')&&(!chinese||scene==='chat')){const c=controller=new AbortController(),timer=setTimeout(()=>c.abort(),12500);
 request('tts',{model:data.tts.model,voice:data.tts.voice||'alloy',input:line,speed:rate,response_format:'mp3'},c.signal).then(r=>r.blob()).then(blob=>{
 if(seq!==voiceSeq)return;let src=URL.createObjectURL(blob),a=audioObj=new Audio(src);a.onended=()=>{URL.revokeObjectURL(src);if(seq!==voiceSeq)return;audioObj=null;complete()};return a.play()
@@ -368,8 +435,8 @@ blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
 if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字或选句发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
 decoding=true;micUI('正在识别…');let fd=new FormData();fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',data.asr.model);fd.append('language',scene==='chat'?chatLang:'en');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
-try{let result=aliActive()?await aliHear(blob,c.signal,aliKey,aliArea,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
-catch(e){if(id===micSession)micFail(aliActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
+try{let result=presetActive()?await presetHear(blob,c.signal,aiKey,aiService,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
+catch(e){if(id===micSession)micFail(presetActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
 };
 m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点「说完了」。':'录音回听模式，说完请点「说完了」。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)
 }).catch(()=>{if(id===micSession)micFail('请允许麦克风权限，或用跟读和文字练习。')})}
@@ -577,7 +644,7 @@ function migrate(saved){
   return state;
 }
 async function init(){
-  try{data=migrate(await openDB());aliArea=data.aliArea==='sg'?'sg':'cn'}catch(e){db=null}
+  try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:data.aliArea==='sg'?'sg':'cn'}catch(e){db=null}
   map();
 }
 
@@ -2037,12 +2104,12 @@ function teacherPrompt(){
     translate:'请翻译孩子要说的原句，课堂只用于消解“这个”等指代。保留人称、大小、颜色、位置和动作。原句表达“我要做某事”或“我想要某物”时必须以 I want to 或 I want 开头，例如“我要踢球”译为 I want to play football. 即使课文是祈使句也不能改为命令。',
     ask:'直接回答最新问题。首次问“这个”看当前词句，追问“这句”承接上轮。',
     lesson:'回到当前词句，若为空就选本节第一句。演示在本课场景里谁对谁说、什么时候说。',
-    simplify:'孩子还没听懂。保留上轮要点，英文只留最短的自然说法，去掉称呼和附加句。中文换成一个看得见的动作或场景，最多25字，别复述上轮解释。',
+    simplify:'孩子还没听懂。现在只带读最短的词组，比如把 I have an apple. 缩成 an apple。不要再纠正整句。中文用一个动作帮助理解，如“拿起一个苹果，跟我读这两个词。”最多25字，别复述上轮解释。',
     example:'只改写资料里的例句，逐字保留开头、人称、动作和地点，只替换一个名词。例如 I want to eat an apple. 换为 I want to eat an orange. 中文点明变化。'
   }[chatMode];
   const info=askContext().info;
   const previous=chat.at(-2);
-  if(chatMode==='example'&&previous&&!previous.me){
+  if((chatMode==='example'||chatMode==='simplify')&&previous&&!previous.me){
     // Keep the last demonstration as the only sentence pattern for this turn.
     info.例句=[previous.text];
     info.练过的例句=[];
@@ -2055,7 +2122,7 @@ function teacherPrompt(){
 1. 供英语语音朗读的纯英文示范，只示范目标词句，最多12词。用法解释留给中文。
 2. 供中文语音朗读的自然中文，讲意思或用法，最多45字。不要重复整句英文。
 3和4. 两个不同的按钮，用孩子的口吻写，一个能跟说的英文短句，一个能学到新东西的中文追问，别再问刚讲过的问题。各不超过24个字符。
-课堂资料仅供参考。\n${JSON.stringify(info)}\n本轮任务：${focus}`;
+课堂资料仅供参考。\n${JSON.stringify(info)}\n本轮任务：${focus}\n严格按此格式输出一行：["英文示范","中文讲解","孩子跟说","孩子追问"]`;
 }
 function suspendClass(){
   const t=lecture,playing=t?.playing;
@@ -2133,10 +2200,10 @@ function renderChat(){
     </div>
     <footer class="paper askDock">
       <form id="sendline"><input id="msg" placeholder="中文或英语都可以，问问老师吧" aria-label="问老师" maxlength="160" autocomplete="off" ${thinking?'disabled':''}>
-      ${button('send','发送','primary')}${button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
+      ${button('send','发送','primary')}${presetActive()&&aiService==='deepseek'?'<span class="btn langBtn">自动识别</span>':button('lang',chatLang==='zh'?'中文 ⇄':'英语 ⇄','langBtn','切换提问语言')}
       ${button('listen',ic('mic')+'说话','sky').replace('<button','<button id="listen" '+(thinking?'disabled':''))}</form>
       <div class="micbar"><span id="heard" role="status"></span>${button('readback','回听录音','link').replace('<button','<button hidden id="hearMine"')}</div>
-      <small>${esc(chatNotice||(online?'用游戏名提问，不说个人信息。老师也会有答不准的时候。':'可查询课内词句。请家长在设置中启用百炼，开启 AI 答疑。'))}</small>
+      <small>${esc(chatNotice||(online?'用游戏名提问，不说个人信息。老师也会有答不准的时候。':'可查询课内词句。请家长在设置中开启 AI 服务。'))}</small>
     </footer></section>`;
   $('#sendline').onsubmit=e=>{e.preventDefault();sendChat($('#msg').value)};
 }
@@ -2175,7 +2242,16 @@ function localLine(text){
 const sensitive=t=>/sk-|微信|身份证|电话|邮箱|我住在|我叫[一-龥]|学校名|https?:|@|\d{4}|phone number|where do you live|home address|real name|school name|password|credit card|住址|手机号|真实姓名|密码/i.test(t);
 function parseTeacherReply(raw){
   if(typeof raw!=='string')throw Error('format');
-  const arr=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1));
+  let arr;
+  if(raw.includes('[')){
+    try{arr=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1))}
+    catch{throw Error('format')}
+  }else{
+    // Some follow-ups return four plain paragraphs. Apply the same checks to both formats.
+    arr=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(arr.length!==4||/[\]{}<>\x60]/.test(raw)||/[一-龥]/.test(arr[0])||
+        !/[a-z]/i.test(arr[2])||!/[一-龥]/.test(arr[3]))throw Error('format');
+  }
   if(!Array.isArray(arr)||arr.length!==4||arr.some((s,i)=>typeof s!=='string'||!s.trim()||
       s.length>(i>1?55:145)||sensitive(s)||/[<>]|答错|说错|你错|不对|太差|真笨|不及格|你怎么|做错|错误|很差|\b(wrong|incorrect|stupid|bad job)\b/i.test(s))||
       !/[a-z]/i.test(arr[0])||!/[一-龥]/.test(arr[1])||arr[2]===arr[3])throw Error('format');
@@ -2295,17 +2371,17 @@ if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
-<div class="tabs">${[[1,'声音与练习'],[0,'阿里云百炼'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
-<section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
- ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测百炼语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
+<section class="pane">${presetForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+ ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测在线语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
 <label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
-<p class="sub">启用自定义 ASR 后会优先用它识别语音。默认使用内置示范音，也可选系统语音。百炼开启时，中英文都使用百炼合成。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
-<section class="pane" hidden><p class="sub">高级设置。填写百炼 Key 后会优先使用百炼。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
+<p class="sub">优先使用课程角色配音。启用 AI 服务后，会用所选服务识别语音，朗读新生成的中英文回答。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
+<section class="pane" hidden><p class="sub">高级设置。「AI 服务」中填入的 Key 优先。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
 ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><label><input name="${k}On" type="checkbox"${checked(data[k].enabled)}>${name}</label></legend>
 <label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
 <p class="sub">启用后，对话文字、本课词句、练习进度摘要、朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
@@ -2318,9 +2394,7 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
-setupAction('tab',page);$('#aliSecret').value=aliKey;
-function resetProbe(){stopProbe();$('[data-a="testAli"]').disabled=false;$$('.modelList small').forEach(el=>{el.textContent='待检测';el.className=''})}
-$('#aliSecret').oninput=resetProbe;$('#prefs').elements.aliArea.onchange=resetProbe;
+setupAction('tab',page);bindPreset();
 for(const k in providers)$('#prefs').elements[k+'Key'].value=keys[k];
 $('#prefs').onsubmit=e=>{e.preventDefault();saveSettings()};
 $('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
@@ -2332,7 +2406,7 @@ else if(confirm('导入会替换当前学习进度，确定继续吗？')){data.
 }
 function saveSettings(){
 let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs={},any=false;
-const secret=val('aliKey');if(secret&&!validAliKey(secret)){setupAction('tab',0);return toast('请使用百炼按量付费 API Key。')}
+const secret=val('aiKey');if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
 
 for(const k in providers){
 let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id')||(k==='llm'?aliModels.llm:'');any||=enabled;
@@ -2341,15 +2415,15 @@ if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
-const micChanged=secret!==aliKey||(!!secret&&val('aliArea')!==aliArea)||val('rec')!==data.rec||
+const micChanged=secret!==aiKey||(!!secret&&val('aiService')!==aiService)||val('rec')!==data.rec||
   configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==val('asrKey'));
-if(secret!==aliKey||aliArea!==val('aliArea'))readings.clear();aliKey=secret;aliArea=val('aliArea');data.aliArea=aliArea;
+if(secret!==aiKey||aiService!==val('aiService'))readings.clear();aiKey=secret;aiService=val('aiService');data.aiService=aiService;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
 for(const k in providers)keys[k]=val(k+'Key');
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
 if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
-toast(aliActive()?'百炼已启用 · Key 仅在本页有效':'设置已保存')
+toast(presetActive()?aiServices[aiService]+' 已启用 · Key 仅在本页有效':'设置已保存')
 }
 function setupAction(k,i){
 if(k==='unlock'){
@@ -2357,9 +2431,9 @@ if(k==='unlock'){
   parentOK=true;return setupAction('tab',pendingPage);
 }
 if(!parentOK&&k==='tab'&&i!==1)return parentGate(i);
-if(!parentOK&&['backup','restore','testAli','clearAli'].includes(k))return;
+if(!parentOK&&['backup','restore','testPreset','clearPreset'].includes(k))return;
 if(k==='tab')$('#parentGate').hidden=true;
-if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
+if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return clearPreset();
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

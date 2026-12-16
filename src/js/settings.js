@@ -65,17 +65,17 @@ if(scene==='chat'&&thinking){abortChat();showLine(localLine(chat.at(-1).text))}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
-<div class="tabs">${[[1,'声音与练习'],[0,'阿里云百炼'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
-<section class="pane">${aliForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
- ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测百炼语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
+<section class="pane">${presetForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+ ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测在线语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
 <label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
 <label>默认口语模式<select name="rec"><option value="auto">浏览器识别（可能联网）</option><option value="record" ${selected(data.rec==='record')}>仅录音回听（本页临时使用）</option></select></label>
-<p class="sub">启用自定义 ASR 后会优先用它识别语音。默认使用内置示范音，也可选系统语音。百炼开启时，中英文都使用百炼合成。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
-<section class="pane" hidden><p class="sub">高级设置。填写百炼 Key 后会优先使用百炼。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
+<p class="sub">优先使用课程角色配音。启用 AI 服务后，会用所选服务识别语音，朗读新生成的中英文回答。识别只比较听到的语句和示范，不能评定发音水平。</p></section>
+<section class="pane" hidden><p class="sub">高级设置。「AI 服务」中填入的 Key 优先。此处仅用于其他 OpenAI 兼容服务。请使用允许浏览器跨域访问的完整接口地址，优先使用自管网关或短期、限额密钥。密钥仅保留在当前页面，刷新后需重填。</p>
 ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><label><input name="${k}On" type="checkbox"${checked(data[k].enabled)}>${name}</label></legend>
 <label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="仅本页有效"></label></div></fieldset>`).join('')}
 <p class="sub">启用后，对话文字、本课词句、练习进度摘要、朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
@@ -88,9 +88,7 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
-setupAction('tab',page);$('#aliSecret').value=aliKey;
-function resetProbe(){stopProbe();$('[data-a="testAli"]').disabled=false;$$('.modelList small').forEach(el=>{el.textContent='待检测';el.className=''})}
-$('#aliSecret').oninput=resetProbe;$('#prefs').elements.aliArea.onchange=resetProbe;
+setupAction('tab',page);bindPreset();
 for(const k in providers)$('#prefs').elements[k+'Key'].value=keys[k];
 $('#prefs').onsubmit=e=>{e.preventDefault();saveSettings()};
 $('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
@@ -102,7 +100,7 @@ else if(confirm('导入会替换当前学习进度，确定继续吗？')){data.
 }
 function saveSettings(){
 let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs={},any=false;
-const secret=val('aliKey');if(secret&&!validAliKey(secret)){setupAction('tab',0);return toast('请使用百炼按量付费 API Key。')}
+const secret=val('aiKey');if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
 
 for(const k in providers){
 let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id')||(k==='llm'?aliModels.llm:'');any||=enabled;
@@ -111,15 +109,15 @@ if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
-const micChanged=secret!==aliKey||(!!secret&&val('aliArea')!==aliArea)||val('rec')!==data.rec||
+const micChanged=secret!==aiKey||(!!secret&&val('aiService')!==aiService)||val('rec')!==data.rec||
   configs.asr.enabled!==!!data.asr.enabled||configs.asr.enabled&&(configs.asr.url!==data.asr.url||configs.asr.model!==data.asr.model||keys.asr!==val('asrKey'));
-if(secret!==aliKey||aliArea!==val('aliArea'))readings.clear();aliKey=secret;aliArea=val('aliArea');data.aliArea=aliArea;
+if(secret!==aiKey||aiService!==val('aiService'))readings.clear();aiKey=secret;aiService=val('aiService');data.aiService=aiService;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
 for(const k in providers)keys[k]=val(k+'Key');
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
 if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map')map();else if(scene==='chat')renderChat();
-toast(aliActive()?'百炼已启用 · Key 仅在本页有效':'设置已保存')
+toast(presetActive()?aiServices[aiService]+' 已启用 · Key 仅在本页有效':'设置已保存')
 }
 function setupAction(k,i){
 if(k==='unlock'){
@@ -127,9 +125,9 @@ if(k==='unlock'){
   parentOK=true;return setupAction('tab',pendingPage);
 }
 if(!parentOK&&k==='tab'&&i!==1)return parentGate(i);
-if(!parentOK&&['backup','restore','testAli','clearAli'].includes(k))return;
+if(!parentOK&&['backup','restore','testPreset','clearPreset'].includes(k))return;
 if(k==='tab')$('#parentGate').hidden=true;
-if(k==='fullscreen')return toggleScreen();if(k==='testAli')return probeAli();if(k==='clearAli')return clearAli();
+if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return clearPreset();
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

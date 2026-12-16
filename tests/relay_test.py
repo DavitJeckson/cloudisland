@@ -61,11 +61,16 @@ class LauncherTests(unittest.TestCase):
         auth = 'Bearer sk-sampleonly'
         data = b'{"model":"deepseek-v4.1-flash-1214"}'
         for req in [
+            ('/deepseek/llm', data, auth), ('/deepseek/asr', data, auth),
+            ('/deepseek/tts', b'{"text":"Hello","voice_id":"unknown","format":"wav"}', auth),
+            ('/deepseek/test', data, auth), ('/deepseek/llm', b'{"model":"deepseek-flash"}', ''),
             ('/other', data, auth), ('/bailian/xx/llm', data, auth),
             ('/bailian/cn/llm', data, ''), ('/bailian/cn/llm', b'{}', auth),
             ('/bailian/cn/tts', data, auth)
         ]:
             self.assertEqual(game.relay(*req)[0], 400)
+        self.assertEqual(game.relay('/deepseek/asr', b'--test', auth,
+                                    'multipart/form-data; boundary=test')[0], 400)
         client.assert_not_called()
 
     @patch.object(game, "HTTPSConnection")

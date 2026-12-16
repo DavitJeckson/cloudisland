@@ -4,9 +4,9 @@ const keys={llm:'',tts:'',asr:''};
 function unlockAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
 function notes(arr,d=.115,vol=.055){if(!data.sound||!ac)return;arr.forEach((hz,i)=>{if(!hz)return;let t=ac.currentTime+i*d,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.43);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)})}
 function chime(type){notes(({pick:[620,830],yes:[660,880,1109],no:[350,277],start:[523,659,784,1046],win:[523,659,784,1046,880,1046,1318,1568]})[type]||[670])}
-function configOn(t){return aliActive()||!!(data[t]?.enabled&&data[t].url&&data[t].model)}
+function configOn(t){return presetActive()||!!(data[t]?.enabled&&data[t].url&&data[t].model)}
 async function request(t,payload,signal){
-if(aliActive())return aliCall(t,payload,signal);
+if(presetActive())return presetCall(t,payload,signal);
 let opt=data[t],headers={},body=payload;if(keys[t])headers.Authorization='Bearer '+keys[t];
 if(t!=='asr'){headers['Content-Type']='application/json';body=JSON.stringify(payload)}
 const r=await fetch(opt.url,{method:'POST',headers,body,signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
@@ -54,11 +54,11 @@ u.onend=()=>once(complete);u.onerror=()=>once(bundled);speechSynthesis.speak(u)
 // Keep the cast even when online conversation or recognition is enabled.
 if(scene==='chat'&&Object.hasOwn(actorFiles[role||hosts[sel].role]||{},line))return bundled();
 if(scene!=='chat'&&Object.hasOwn(speechFiles,line)&&(hooks.bundled||chinese||!data.voice||data.voice==='builtin'))return bundled();
-if(aliActive()){
+if(presetActive()){
 const c=controller=new AbortController(),timer=setTimeout(()=>c.abort(),10000);
 const fallback=e=>{if(seq!==voiceSeq)return;if(audioObj){audioObj.pause();audioObj=null}
-if(Date.now()-warnAt>15000){toast('百炼朗读未完成（'+apiMessage(e)+'），本次使用本地声音。');warnAt=Date.now()}native()};
-aliSpeech(line,chinese,c.signal).then(src=>{if(seq!==voiceSeq)return;let a=audioObj=new Audio(src);a.playbackRate=rate;a.onended=()=>{if(seq===voiceSeq){audioObj=null;complete()}};return playClip(a)}).catch(fallback).finally(()=>clearTimeout(timer))
+if(Date.now()-warnAt>15000){toast(aiServices[aiService]+'朗读未完成（'+apiMessage(e)+'），本次使用本地声音。');warnAt=Date.now()}native()};
+presetSpeech(line,chinese,c.signal).then(src=>{if(seq!==voiceSeq)return;let a=audioObj=new Audio(src);a.playbackRate=rate;a.onended=()=>{if(seq===voiceSeq){audioObj=null;complete()}};return playClip(a)}).catch(fallback).finally(()=>clearTimeout(timer))
 }else if(configOn('tts')&&(!chinese||scene==='chat')){const c=controller=new AbortController(),timer=setTimeout(()=>c.abort(),12500);
 request('tts',{model:data.tts.model,voice:data.tts.voice||'alloy',input:line,speed:rate,response_format:'mp3'},c.signal).then(r=>r.blob()).then(blob=>{
 if(seq!==voiceSeq)return;let src=URL.createObjectURL(blob),a=audioObj=new Audio(src);a.onended=()=>{URL.revokeObjectURL(src);if(seq!==voiceSeq)return;audioObj=null;complete()};return a.play()
@@ -111,8 +111,8 @@ blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
 if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字或选句发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
 decoding=true;micUI('正在识别…');let fd=new FormData();fd.append('file',blob,'clip.'+(blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',data.asr.model);fd.append('language',scene==='chat'?chatLang:'en');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
-try{let result=aliActive()?await aliHear(blob,c.signal,aliKey,aliArea,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
-catch(e){if(id===micSession)micFail(aliActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
+try{let result=presetActive()?await presetHear(blob,c.signal,aiKey,aiService,scene==='chat'?chatLang:'en'):await (await request('asr',fd,c.signal)).json();if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
+catch(e){if(id===micSession)micFail(presetActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
 };
 m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点「说完了」。':'录音回听模式，说完请点「说完了」。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)
 }).catch(()=>{if(id===micSession)micFail('请允许麦克风权限，或用跟读和文字练习。')})}

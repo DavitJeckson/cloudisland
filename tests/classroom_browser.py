@@ -1,6 +1,9 @@
 """Optional offline end-to-end checks with Python Playwright and local Chrome."""
 from pathlib import Path
 import sys
+import io
+import wave
+from unittest.mock import Mock, patch
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -41,11 +44,11 @@ def mobile_screen(browser):
         }""")
         click(page, "setup")
         click(page, "tab:0")
-        assert not page.locator("#aliSecret").is_visible()
+        assert not page.locator("#aiSecret").is_visible()
         assert page.locator("#parentGate").is_visible()
         page.locator("#gateAnswer").fill(str(page.evaluate("parentProduct")))
         click(page, "unlock")
-        assert page.locator("#aliSecret").is_visible()
+        assert page.locator("#aiSecret").is_visible()
         assert page.evaluate("document.querySelector('.savebar').getBoundingClientRect().bottom <= innerHeight")
         assert page.evaluate("['setup','mapScreen','sample'].every(k=>{const r=document.querySelector('[data-a='+k+']').getBoundingClientRect();return r.width>=44&&r.height>=44})")
         click(page, "close")
@@ -87,6 +90,67 @@ def tower_time(browser):
     print("PASS local clock, midnight rollover and reduced motion", flush=True)
 
 
+def preset_settings(page):
+    with io.BytesIO() as buf:
+        with wave.open(buf, "wb") as audio:
+            audio.setparams((1, 2, 24000, 0, 'NONE', ''))
+            audio.writeframes(bytes(12000))
+        wav = buf.getvalue()
+
+    def open_services():
+        click(page, "setup")
+        click(page, "tab:0")
+        page.fill("#gateAnswer", str(page.evaluate("parentProduct")))
+        click(page, "unlock")
+
+    open_services()
+    key = page.locator("#aiSecret")
+    select = page.locator('[name="aiService"]')
+    assert select.input_value() == 'cn'
+    key.fill('sk-samplealiyun')
+    select.select_option('deepseek')
+    assert key.input_value() == ''
+    assert 'deepseek-flash' in page.locator('.modelList').inner_text()
+    key.fill('sk-sampledeepseek')
+    # Run a real browser multipart upload through the local relay, mocking only HTTPS.
+    calls = []
+
+    def connection(host, timeout):
+        client = Mock()
+
+        def post(method, dest, body, headers):
+            calls.append((host, dest, headers["Authorization"]))
+            response = client.getresponse.return_value
+            response.status = 200
+            response.read.return_value = {
+                '/chat/completions': b'{"choices":[{"message":{"content":"Hello"}}]}',
+                '/v1/tools/asr': b'{"text":"Good morning."}',
+                '/v1/tools/tts': wav
+            }[dest]
+        client.request.side_effect = post
+        return client
+
+    with patch.object(start_game, "HTTPSConnection", side_effect=connection):
+        click(page, "testPreset")
+        page.wait_for_function("document.querySelectorAll('.modelList .fine').length===3", timeout=6500)
+        assert sorted(calls) == sorted(('api.deepseek.com', dest, 'Bearer sk-sampledeepseek')
+                                       for dest in start_game.DEEPSEEK.values())
+        click(page, "save")
+        assert page.evaluate("aiService==='deepseek' && presetActive() && !JSON.stringify(data).includes(aiKey)")
+        click(page, "chat")
+        assert page.locator(".langBtn").inner_text() == "自动识别"
+        click(page, "returnTeacher")
+        open_services()
+        select.select_option("sg")
+        assert not key.input_value()
+        click(page, "close")
+        assert page.evaluate("aiService==='deepseek' && presetActive()")
+        page.reload()
+        page.wait_for_selector("[data-a=begin]")
+        assert page.evaluate("aiService==='deepseek' && !presetActive()")
+    print("PASS DeepSeek preset, three-service probe, switching and key privacy", flush=True)
+
+
 def local_preview(browser):
     # Browsers allow drawing local file images, but only same-origin HTTP permits
     # reading those pixels back. Use the local launcher's actual asset routes.
@@ -103,6 +167,7 @@ def local_preview(browser):
             animated_houses(page)
             click(page, "sample")
             page.wait_for_function("audioObj && audioObj.currentTime > 0")
+            preset_settings(page)
             assert not failed, failed
         finally:
             page.close()
@@ -372,7 +437,7 @@ def ask_teacher(browser):
     click(page, "chat")
     page.evaluate("""() => {
         window.calls=[];
-        aliKey='sk-mockonly'; data.auto=true;
+        aiKey='sk-mockonly'; data.auto=true;
         window.fetch=async (_,opt)=>{
             const body=JSON.parse(opt.body);
             calls.push(body);
@@ -392,7 +457,7 @@ def ask_teacher(browser):
         return q.model==='deepseek-v4.1-flash-1214' &&
             q.messages.at(-1).content==='老师，这个怎么用？' &&
             prompt.includes('早安，老师') && prompt.includes('小步提示') &&
-            prompt.includes('洛洛') && !prompt.includes(aliKey) &&
+            prompt.includes('洛洛') && !prompt.includes(aiKey) &&
             en.input.text===chatLast[0] && zh.input.text===chatLast[1] &&
             en.input.language_hints[0]==='en' && zh.input.language_hints[0]==='zh' &&
             en.input.voice===zh.input.voice && !JSON.stringify(data).includes('老师，这个怎么用？');
