@@ -42,8 +42,23 @@ for (const [i,[bank,examples]] of syllabus.entries()) {
 console.log('PASS grade-one core vocabulary, model sentences and listening sequences');
 assert.equal(new Set(art).size,170);
 const songs = require('../assets/music/playlist.json');
-assert.equal(new Set(songs.map(track=>track.file)).size,4);
-assert.ok(songs.filter(track=>track.lyrics?.length>=4).length>=2);
+assert.equal(songs.length,10);
+assert.equal(new Set(songs.map(track=>track.file)).size,songs.length);
+assert.equal(songs.filter(track=>track.lyrics?.length>=4).length,8);
+const rhymes=songs.filter(track=>track.units);
+assert.equal(rhymes.length,6);
+assert.deepEqual(rhymes.flatMap(track=>track.units),schoolUnits.map((_,i)=>i+1));
+const plan=speechPlan();
+for(const {file,units,lyrics,dialogue} of rhymes){
+  assert.equal(lyrics.length,8,file);
+  assert.equal(dialogue.length,2,file);
+  for(const [role,text] of dialogue)
+    assert.ok(plan.some(v=>v.role===role && v.text===text),file+' '+role+' '+text);
+  for(const unit of units){
+    const lines=schoolUnits[unit-1].parts.flatMap(p=>p.lines.map(row=>row[0]));
+    assert.ok(lines.some(s=>s.length>6 && lyrics.join(' ').includes(s)),file+' missing unit '+unit);
+  }
+}
 for(const {file} of songs){
   const bytes=read('assets/music/'+file);
   assert.ok(bytes.length>100000 && bytes.toString('ascii',0,3)==='ID3',file);
@@ -70,7 +85,6 @@ assert.doesNotMatch(page, /<style|<script>|data:|base64|\.\.\//i);
 assert.ok(!fs.existsSync(path.join(root, 'index.html')));
 const script = read('dist/game.js').toString();
 assert.doesNotMatch(script, /data:(?:image\/webp|audio\/mpeg)|base64,[A-Za-z0-9+/]{100}|radioSwitch|toggleSong/);
-const plan=speechPlan();
 const cast=require('../assets/audio/cast.json');
 assert.equal(Object.keys(cast).length,13);
 assert.equal(new Set(plan.map(row=>row.file)).size,plan.length);

@@ -31,14 +31,20 @@
 
 进入地图后音乐自动播放。如果浏览器限制有声自动播放，点击地图或按键后会重试。地图上不显示播放器。原有的静音和音乐偏好会保留，单独关闭音乐可到「设置 → 声音与练习」。
 
-四首原创音乐按下表循环播放。两首英语儿歌使用合成歌声。点读、打开学习册、进入课堂或切到其他标签页时，音乐会暂停。回到地图后接着播放。
+主地图按下表循环播放 8 首英语儿歌和 2 首纯音乐。儿歌使用合成歌声，其中 6 首串起了第 1–12 单元的句型。可以听老师和 Sunny 在两段歌声之间对话，再跟着第二段换词唱。点读、打开学习册、进入课堂或切到其他标签页时，音乐会暂停。回到地图后接着播放。
 
 | 曲目 | 可以跟着做什么 |
 | --- | --- |
+| [早安，打开书 · Good Morning, Look Look Look](assets/music/morning.mp3) | 第 1–2 单元，唱 “How are you?”，跟着 “Open your book!” 和 “Close your book!” 做动作 |
 | [一起跳 · Jump With Me](assets/music/jump.mp3) | 边数数边拍手、踏脚，学小动物跳跃 |
+| [数数小猫 · How Many Cats?](assets/music/count.mp3) | 第 3–4 单元，数一数 “How many cats?”，再唱出喜欢的颜色 “I like blue!” |
 | [小帆船 · Paper Sails](assets/music/sails.mp3) | 跟着三拍子的纯音乐轻轻摇摆 |
+| [小火车，嘟嘟嘟 · Choo, Choo, Choo!](assets/music/train.mp3) | 第 5–6 单元，模仿火车和飞机的声音，接唱 “Can you run? Yes, I can!” |
+| [咚咚，谁来啦 · Knock, Knock! Come In!](assets/music/knock.mp3) | 第 7–8 单元，敲两下门，和家人轮流唱 “Who's this? My mother! Come in!” |
 | [彩色风筝 · My Red Kite](assets/music/colors.mp3) | 跟唱颜色词，再回答 “What do you like?” |
 | [海岛集市 · Market Day](assets/music/market.mp3) | 听木琴与簧管的纯音乐，跟着节拍拍手 |
+| [小老鼠藏在哪 · Where Is the Mouse?](assets/music/mouse.mp3) | 第 9–10 单元，唱 “Where is the mouse?”，指着椅子答 “It's under the chair.” |
+| [小鸭的下午茶 · What Do You Want?](assets/music/snack.mp3) | 第 11–12 单元，扮演小鸭和小猫，轮流点餐 “Water, please!” 和 “Milk, please!” |
 
 ## 从源码运行
 

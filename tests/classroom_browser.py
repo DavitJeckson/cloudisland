@@ -309,10 +309,10 @@ def animated_houses(page):
 
 def map_music(page):
     assert not page.locator("#radioSwitch, .musicBox, [data-a=nextSong], [data-a=toggleSong]").count()
-    assert page.evaluate("!!radio && islandSongs.length === 4")
+    assert page.evaluate("!!radio && islandSongs.length === 10")
     page.wait_for_function("!radio.paused && radio.currentTime > 0")
     # Observe actual end-of-track events, including wraparound, without any manual controls.
-    for i in range(4):
+    for i in range(page.evaluate("islandSongs.length")):
         page.wait_for_function(f"songIndex === {i} && !radio.paused && radio.currentTime > 0")
         assert page.evaluate("radio.getAttribute('src') === islandSongs[songIndex]")
         page.evaluate("radio.currentTime = radio.duration - .15")
@@ -328,7 +328,7 @@ def map_music(page):
     assert page.evaluate("radio.paused")
     toggle_map_sound(page)
     assert page.evaluate("!radio.paused")
-    print("PASS autoplay, four offline songs, loop and speech priority", flush=True)
+    print("PASS autoplay, ten offline tracks, loop and speech priority", flush=True)
 
 
 def restricted_playback(browser):

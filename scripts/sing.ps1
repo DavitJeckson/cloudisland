@@ -7,15 +7,22 @@ $voice = New-Object -ComObject SAPI.SpVoice
 $english = $voice.GetVoices('Language=409')
 if (!$english.Count) { throw 'English SAPI voice required.' }
 $voice.Voice = $english.Item(0)
+foreach ($v in $english) {
+    if ($v.GetDescription() -like '*Zira*') { $voice.Voice = $v; break }
+}
 $voice.Rate = -1
-$words = ($tracks.lyrics -join ' ').ToLowerInvariant() -split '[^a-z]+' | Sort-Object -Unique
+# Use the unstressed article before consonants. Isolated words otherwise
+# get the dictionary reading ("ay", "thee"), and "choo" can sound like "shoe".
+$context = @{ a = 'a book'; the = 'the book'; choo = 'choo choo' }
+$words = ($tracks.lyrics -join ' ').ToLowerInvariant() -split "[^a-z']+" | Sort-Object -Unique
 foreach ($word in $words) {
     if (!$word) { continue }
     $stream = New-Object -ComObject SAPI.SpFileStream
     $stream.Open((Join-Path $dir.FullName "$word.wav"), 3, $false)
     try {
         $voice.AudioOutputStream = $stream
-        $null = $voice.Speak($word, 16)
+        $spoken = if ($context.ContainsKey($word)) { $context[$word] } else { $word }
+        $null = $voice.Speak($spoken, 16)
     } finally {
         $stream.Close()
     }

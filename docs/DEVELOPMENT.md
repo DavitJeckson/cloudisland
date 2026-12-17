@@ -43,7 +43,7 @@
 
 ## 素材制作
 
-先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 170 幅 WebP、1,023 段角色语音（846 条不同文本）和 4 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
+先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 170 幅 WebP、1,023 段角色语音（846 条不同文本）和 10 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
 
 | 素材 | 用途 |
 | --- | --- |
@@ -60,8 +60,8 @@
 
 [曲目表](../assets/music/playlist.json) 保存播放顺序、标题、节拍与英文歌词。构建直接使用同目录的 MP3。以下步骤仅在重新制作音乐时需要。
 
-1. 在有美式英语 SAPI 语音的 Windows 上运行 `./scripts/sing.ps1`，将歌词拆成单词，在 `work/syllables/` 生成 WAV。
-2. 安装 FFmpeg、Python 3.10 或更高版本及 numpy、scipy、praat-parselmouth。用 `python -B scripts/music.py` 渲染四首曲目，或在命令后加 `jump.mp3` 只渲染《一起跳》。脚本合成乐器，并依照旋律调整每个单词的音高和长度。改变歌词时须同步核对音符与单词的数量。
+1. 在有美式英语 SAPI 语音的 Windows 上运行 `./scripts/sing.ps1`，在 `work/syllables/` 生成 WAV。优先使用 Microsoft Zira。换音色时需复核 `music.py` 中 a、the 和 choo 的短语切分时间。
+2. 安装 FFmpeg、Python 3.10 或更高版本及 numpy、scipy、praat-parselmouth。用 `python -B scripts/music.py` 渲染全部 10 首曲目，或在命令后加 `train.mp3` 只渲染《小火车，嘟嘟嘟》。脚本合成乐器，依照旋律调整单词的音高和长度，并通过 Node.js 读取 `speechPlan()`，将曲目表中 `dialogue` 对应的课程录音插入两段歌声之间。改变歌词时须同步核对音符与单词的数量。
 3. 试听 `work/music/` 里的混音，确认后复制 MP3 到 `assets/music/`，再运行 `npm run assets:catalog` 和 `npm test`。离线浏览器测试 `python -B tests/classroom_browser.py` 会检查自动播放、浏览器拦截后的重试、曲终轮播、静音、刷新和点读时暂停。
 
 ### 制作课程角色语音
