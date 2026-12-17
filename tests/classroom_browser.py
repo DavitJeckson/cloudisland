@@ -474,6 +474,63 @@ def unit_challenge(page):
     assert page.evaluate("scene==='schoolResult'")
 
 
+def burrow_game(browser):
+    """Exercise real timed waves, then finish in untimed keyboard mode."""
+    for width, height, motion in [(1366,768,"no-preference"),(1920,1080,"no-preference"),(390,844,"reduce")]:
+        page=browser.new_page(viewport={"width":width,"height":height},reduced_motion=motion)
+        page.context.set_offline(True)
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.set_default_timeout(5500)
+        page.goto(GAME)
+        page.wait_for_selector("[data-a=begin]")
+        page.evaluate("""() => {
+            data.unit=5;data.auto=false;
+            const {p,g}=unitAt().steps.find(s=>s.game.type==='mole');
+            yearProgress().seen=15;run={p,g};schoolView();
+        }""")
+        target=page.evaluate("board.order[0]")
+        if motion=="no-preference":
+            page.wait_for_function("!burrowButton(board.order[0]).disabled")
+            first=page.evaluate("board.lastHole")
+            page.wait_for_function("burrowButton(board.order[0]).disabled")
+            page.evaluate("act('pick:'+board.order[0])")
+            assert page.evaluate("board.hits===0 && !board.picked.length")
+            page.wait_for_function("!burrowButton(board.order[0]).disabled")
+            assert page.evaluate("board.lastHole")!=first
+            click(page,"pick:"+str(target))
+            page.evaluate("act('pick:'+board.order[0])")
+            assert page.evaluate("board.hits===1 && !board.picked.length")
+            click(page,"review")
+            assert page.evaluate("!burrowTimer")
+            click(page,"teachExit")
+            page.wait_for_function("!!burrowTimer && !burrowButton(board.order[0]).disabled")
+            click(page,"pick:"+str(target))
+            click(page,"chat")
+            assert page.evaluate("!burrowTimer")
+            click(page,"returnTeacher")
+            assert page.evaluate("board.hits===2 && !!burrowTimer")
+            click(page,"still")
+            assert page.evaluate("board.still && !burrowTimer")
+            click(page,"pick:"+str(page.evaluate("board.order[1]")))
+            assert page.evaluate("board.hits===2")
+        else:
+            assert page.evaluate("board.still && !burrowTimer && !$('.burrows button:disabled')")
+            click(page,"pick:"+str(target))
+            click(page,"pick:"+str(target))
+        page.locator(f'[data-a="pick:{target}"]').press("Enter")
+        assert page.evaluate("board.hits===0 && board.picked.length===1 && board.prompt===board.part.words[board.order[1]][0]")
+        assert page.locator("#moleMeter b").inner_text()=="0 / 3"
+        if motion=="no-preference":
+            click(page,"still")
+            assert page.evaluate("!!burrowTimer")
+        click(page,"map")
+        assert page.evaluate("!burrowTimer")
+        assert not errors, errors
+        page.close()
+    print("PASS timed burrows, hidden and repeated hits, pause, resume, keyboard and reduced motion", flush=True)
+
+
 def learning_support(browser):
     page = browser.new_page(viewport={"width":1366,"height":768})
     page.context.set_offline(True)
@@ -549,6 +606,8 @@ def ask_teacher(browser):
     assert "洛洛" in page.locator("#teacherBubble").inner_text()
     assert not page.locator("#msg").is_visible()
     assert page.locator(".quickAnswers > div").count() == 2
+    click(page,"imitate")
+    assert page.evaluate("audioObj.playbackRate===Number(data.rate) && audioObj.getAttribute('src')===courseClip(openingLine().text)")
     click(page,"hearReply:0")
     assert page.evaluate("!chat.length && audioObj && !audioObj.paused")
     click(page,"chooseReply:0")
@@ -875,6 +934,7 @@ if __name__ == "__main__":
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
         ask_teacher(browser)
+        burrow_game(browser)
         learning_support(browser)
         teacher_history(browser)
         upgrade_credentials(browser)

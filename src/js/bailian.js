@@ -64,6 +64,11 @@ async function presetHear(blob,signal,key=aiKey,service=aiService,language){
   if(typeof text!=='string')throw Error('format');
   return {text:text.trim().slice(0,240)};
 }
+// Both DeepSeek voices sometimes spell lowercase "it" as I-T. Title case
+// disambiguates the pronoun without merging words or changing the transcript.
+function deepseekSpeechText(text){
+  return text.replace(/\bit\b(?!['’](?:s|ll|d)\b)/g,'It');
+}
 async function presetSpeech(text,chinese,signal,key=aiKey,service=aiService,test=false){
   const [base,pitch,style]=teacherVoices[hosts[sel].role];
   const lang=chinese?'zh':'en',deep=service==='deepseek';
@@ -72,14 +77,15 @@ async function presetSpeech(text,chinese,signal,key=aiKey,service=aiService,test
   let src;
   if(deep){
     const voice_id=base==='xunanchuan'?'tide':'stella';
-    const r=await presetCall('tts',{text,voice_id,format:'wav'},signal,key,service);
+    const r=await presetCall('tts',{text:deepseekSpeechText(text),voice_id,format:'wav'},signal,key,service);
     const wav=await r.arrayBuffer();
     const ascii=i=>String.fromCharCode(...new Uint8Array(wav,i,4));
     if(wav.byteLength<=44||wav.byteLength>4194304||ascii(0)!=='RIFF'||ascii(8)!=='WAVE')throw Error('audio');
     src=wavURI(wav);
   }else{
     const voice=base+'_v3.1';
-    const instruction=(chinese?'用标准普通话，吐字清晰，语速舒缓。':'用标准美式英语，发音准确清晰，语速稍慢，适合儿童跟读。')+style+'。';
+    const instruction=(chinese?'用标准普通话，吐字清晰，语速舒缓。':'用标准美式英语，发音准确清晰，语速自然，适合儿童跟读。')+
+      '英文单词按语义自然连读，代词 it 读 /ɪt/，am、us 等普通单词不要拼读字母。只有字母练习或确实需要逐字母读的缩写才拼读。'+style+'。';
     const r=await presetCall('tts',{input:{text,voice,pitch,seed:321,format:'wav',sample_rate:24000,language_hints:[lang],instruction}},signal,key,service);
     const audio=(await r.json())?.output?.audio;
     if(audio?.url){

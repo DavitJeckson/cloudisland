@@ -125,6 +125,25 @@ for(let cycle=0;cycle<2;cycle++){
           if(cycle){act('pickLine:'+id);act('self')}else handleVoice([part.lines[id][0]]);
           assert.equal($('#trophy').textContent,icon);
         }else if(cycle)act('self');else handleVoice([board.model]);
+      }else if(goal==='mole'){
+        // Stop the waves for deterministic keyboard play in the simulated DOM.
+        act('still');assert.ok(board.still);
+        for(const [j,id] of board.order.entries()){
+          const other=board.order[(j+1)%board.order.length];
+          assert.equal(board.hits,0);
+          assert.equal(board.prompt,part.words[id][0]);
+          act('pick:'+id);
+          act('pick:'+other);
+          assert.equal(board.hits,1);
+          act('showClue');checkReview();
+          act('pick:'+id);
+          assert.equal(board.hits,2);
+          assert.equal(board.picked.length,j);
+          assert.equal(correct,false);
+          act('pick:'+id);
+          assert.equal(board.picked.length,j+1);
+          assert.equal(correct,j+1===board.order.length);
+        }
       }else {
         act('pick:'+board.order[1]);assert.equal(board.picked.length,0);
         act('showClue');

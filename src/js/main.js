@@ -47,14 +47,16 @@ function save(){
     tr.commit?.();
   }catch(e){toast('当前无法存档，请检查浏览器权限。')}
 }
-document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();stopSong();silence();cancelMic();stopMusic() }else music()});
-window.addEventListener('pagehide',()=>{pauseLecture();stopSong();save();cancelMic();silence();stopMusic()});
+document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();stopSong();stopBurrows();silence();cancelMic();stopMusic()}else{startBurrows();music()}});
+window.addEventListener('pagehide',()=>{pauseLecture();stopSong();stopBurrows();save();cancelMic();silence();stopMusic()});
+window.addEventListener('pageshow',e=>{if(e.persisted)startBurrows()});
+pop.addEventListener('close',()=>{if(!burrowTimer)startBurrows()});
 function toast(v){let el=$('#toasts');if(!el)return;if(pop.open){pop.append(el)}else document.body.append(el);el.textContent=v;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
 function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document.body.append($('#toasts'));pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0}
 function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
-function stopAction(){stopSong();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
+function stopAction(){stopSong();stopBurrows();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
 function enter(name){
   stopIsland();
   stopAction();

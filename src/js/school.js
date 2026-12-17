@@ -1,5 +1,5 @@
 const schoolGames={
-  mole:['听音打地鼠','听英语，点从洞里冒出来的对应目标。没赶上就等它再出来！'],
+  mole:['听音打地鼠','听英语，打中同一个目标 3 次就换下一个。它会换洞哦！'],
   match:['词义连线','点英语，再点对应的图片或中文。也可以反过来！'],
   hunt:['听音寻宝','听我说，点出对应的宝物，收齐这一组！'],
   build:['拼句小火车','听一听，按顺序点词块，把句子拼完整。'],
@@ -130,6 +130,7 @@ function initSchoolGame(){
   const b=board,{game:t,part:{lines,words}}=b;
   const ids=t.words||Array.from({length:b.part.base},(_,i)=>i);
   if(t.type==='song'){b.verse=0;b.claps=0;return}
+  if(t.type==='mole'){b.hits=0;b.still=!motionOK}
   b.cards=mix(ids);
   b.order=mix(ids);
   b.model=lines[t.line]?.[0];
@@ -291,6 +292,7 @@ function renderSchoolGame(){
   }
   $('#activity').innerHTML=html;
   if(t.type==='song')lyric(b);
+  if(t.type==='mole')startBurrows();
 }
 function guideCard(b){
   const {game:t,part:{words}}=b;
@@ -351,8 +353,10 @@ function schoolAction(k,i){
     if(data.sound)say(b.model,false,'Sunny');
     return;
   }
-  if(k==='still'){
-    b.still=!b.still;renderSchoolGame();
+  if(k==='still'&&t.type==='mole'&&motionOK){
+    b.still=!b.still;
+    $('[data-a=still]').textContent=b.still?'动起来':'停一下';
+    startBurrows();
     return;
   }
   if(k==='showClue'){
@@ -361,6 +365,7 @@ function schoolAction(k,i){
     if(data.sound)say(t.type==='speak'?b.model:b.prompt||b.model,true,t.type==='speak'?'Sunny':promptRole(b));
     return;
   }
+  if(k==='pick'&&t.type==='mole')return hitBurrow(b,i);
   $('#schoolFeedback').textContent='';
   if(k==='self'&&t.type==='speak')return finishTurn(b.model);
   if(k==='tick'){
@@ -417,7 +422,7 @@ function schoolAction(k,i){
     return;
   }
   b.reveal=false;
-  if(t.type==='hunt'||t.type==='mole')b.prompt=words[b.order[j+1]][0];
+  if(t.type==='hunt')b.prompt=words[b.order[j+1]][0];
   if(t.type==='place')b.prompt=lines[b.order[j+1]][0];
   b.lines=[b.prompt];
   renderSchoolGame();
@@ -458,16 +463,96 @@ function schoolResult(){
     (next?button('advanceUnit','下一单元','primary'):'')}</div></section>`;
 }
 
-// The buttons stay in place so a learner can wait, freeze the moles or use Tab.
+// Keep a single clock for the whole field. Only raised buttons accept hits.
+let burrowTimer=0;
+const burrowButton=id=>$('#activity [data-a="pick:'+id+'"]');
+function stopBurrows(){
+  clearTimeout(burrowTimer);burrowTimer=0;
+}
+function startBurrows(){
+  if(scene!=='school'||correct||board.game?.type!=='mole'||pop.open||document.hidden)return;
+  stopBurrows();
+  const b=board,target=b.order[b.picked.length];
+  if(b.still){
+    for(const id of b.cards){
+      const btn=burrowButton(id);
+      btn.style.order='';btn.disabled=false;
+      btn.classList.remove('struck');
+    }
+    return;
+  }
+  // Every wave contains the target. Move it to a different hole on each visit.
+  const slots=mix(b.cards);
+  const pos=slots.indexOf(target);
+  if(pos===b.lastHole){
+    const other=(pos+1+Math.floor(Math.random()*(slots.length-1)))%slots.length;
+    [slots[pos],slots[other]]=[slots[other],slots[pos]];
+  }
+  b.lastHole=slots.indexOf(target);
+  slots.forEach((id,i)=>{
+    const btn=burrowButton(id);
+    btn.disabled=true;btn.style.order=i;
+    btn.classList.remove('struck');
+  });
+  const others=mix(b.cards.filter(id=>id!==target)).slice(0,Math.random()<.5?1:2);
+  const visitors=mix([target,...others]);
+  function rise(){
+    burrowButton(visitors.pop()).disabled=false;
+    burrowTimer=visitors.length
+      ?setTimeout(rise,130+Math.random()*170)
+      :setTimeout(()=>lowerBurrows(b),1550+Math.random()*550);
+  }
+  rise();
+}
+function lowerBurrows(b){
+  stopBurrows();
+  for(const id of b.cards)burrowButton(id).disabled=true;
+  burrowTimer=setTimeout(startBurrows,380+Math.random()*240);
+}
+function hitBurrow(b,id){
+  const btn=burrowButton(id);
+  if(!btn||btn.disabled||pop.open||document.hidden)return;
+  if(id!==b.order[b.picked.length]){
+    if(!b.still)btn.disabled=true;
+    return schoolRetry('再听听，找找另一个。小星星还在哦！');
+  }
+  b.hits++;
+  b.misses=0;btn.classList.remove('tryThis');
+  if(b.hits<3){
+    chime('pick');
+    $('#moleMeter').innerHTML=moleMeter(b);
+    $('#schoolFeedback').textContent='打中了！再打 '+(3-b.hits)+' 次。';
+    if(!b.still){
+      btn.classList.add('struck');
+      lowerBurrows(b);
+    }
+    return;
+  }
+  stopBurrows();
+  b.picked.push(id);
+  if(b.picked.length===b.order.length)return schoolWin(b.prompt);
+  b.hits=0;b.reveal=false;
+  b.prompt=b.part.words[b.order[b.picked.length]][0];
+  b.lines=[b.prompt];
+  chime('yes');
+  renderSchoolGame();
+  $('#schoolFeedback').textContent='集齐 3 颗星！换下一个目标啦！';
+  playQuestion(b);
+}
+function moleMeter(b){
+  return '<span>目标 '+(b.picked.length+1)+' / '+b.order.length+'</span>'+starLine(b.hits)+'<b>'+b.hits+' / 3</b>';
+}
 function drawBurrows(b){
   const target=b.order[b.picked.length];
   const show=!data.sound||!data.auto||b.reveal;
-  return schoolPrompt(show?b.prompt:'听听看')+
-    `<div class="burrows ${b.still?'still':''}">
-      ${b.cards.map((id,i)=>{
-        const [en,zh,icon]=b.part.words[id],done=b.picked.includes(id);
-        return `<button data-a="pick:${id}" style="--delay:-${i*.93}s" ${done?'disabled':''} aria-label="${zh}">
-          ${done?ic('star'):`<span class="burrow"><span class="visitor"><em>${objectCard(en,icon)}</em><b>${zh}</b></span></span>`}
+  return `<div class="moleHead">${schoolPrompt(show?b.prompt:'听听看')}
+      <div id="moleMeter" role="status">${moleMeter(b)}</div></div>
+    <div class="burrows">
+      ${b.cards.map(id=>{
+        const [en,zh,icon]=b.part.words[id];
+        return `<button data-a="pick:${id}" disabled aria-label="${esc(zh)}">
+          <span class="burrow"><span class="visitor"><em>${objectCard(en,icon)}</em><b>${esc(zh)}</b></span></span>
+          ${ic('star')}
         </button>`;
       }).join('')}</div>
       <div class="schoolTools">${button('schoolSlow',ic('ear')+'慢速','link')}

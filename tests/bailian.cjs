@@ -2,6 +2,7 @@ const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/st
 const samples=new Float32Array(16000).fill(.2);
 const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/game.js'),"utf8").replace(/\ninit\(\);/,'\n');
 const languages=[];
+const expectedSpeech=['你好','Yes, I like It!','喜欢呀！这个名字让我想起找线索的乐趣。你呢，你喜欢自己的名字吗？'];
 const auth='sk-dummysample';
 const node={addEventListener(){},setAttribute(){},close(){},classList:{remove(){},add(){},toggle(){}}};
 const ctx={languages,window:{addEventListener(){}},Image:class{},matchMedia:()=>({matches:false}),location:{hostname:'test'},document:{querySelector:()=>node,querySelectorAll:()=>[],addEventListener(){},body:node},btoa,performance,console,URL,Blob,AbortController,setTimeout,clearTimeout,clearInterval,assert,Buffer,
@@ -26,7 +27,7 @@ fetch:async(url,opt)=>{
  }
  if(url==='https://api.deepseek.com/v1/tools/tts'){
   if(d.text==='fail')return {ok:false,status:401};
-  assert.deepEqual(d,{text:'你好',voice_id:'stella',format:'wav'});
+  assert.deepEqual(d,{text:expectedSpeech.shift(),voice_id:'stella',format:'wav'});
   return {ok:true,arrayBuffer:async()=>vm.runInNewContext('monoWav(new Float32Array(1200))',ctx)};
  }
  const host="https://dashscope.aliyuncs.com";
@@ -47,6 +48,7 @@ fetch:async(url,opt)=>{
  }
  assert.equal(d.model,'qwen-audio-3.1-tts-plus');assert.equal(url,host+'/api/v1/services/audio/tts/SpeechSynthesizer');
  assert.equal(d.input.voice,"longanlingxin_v3.1");assert.ok(["zh","en"].includes(d.input.language_hints[0]));assert.ok(d.input.instruction);
+ assert.ok(d.input.instruction.includes('代词 it 读 /ɪt/'));
  return {ok:true,json:()=>({output:{audio:{url:"http://bucket.oss-cn-beijing.aliyuncs.com/demo.wav"}}})}
 }};
 vm.runInNewContext(source+`
@@ -111,6 +113,13 @@ assert.equal((await presetHear(new Blob(['fake']),signal)).text,'Hello Sunny!');
 await sendChat('早上好');
 assert.equal(chatLast[0],'Hi, Sunny!');
 assert.ok((await presetSpeech('你好',true,signal)).startsWith('data:audio/wav;base64,UklGR'));
+const example='Yes, I like it!',explanation='喜欢呀！这个名字让我想起找线索的乐趣。你呢，你喜欢自己的名字吗？';
+assert.equal(deepseekSpeechText(example),'Yes, I like It!');
+assert.equal(deepseekSpeechText('Is it OK? Take it, please.'),'Is It OK? Take It, please.');
+assert.equal(deepseekSpeechText("It's IT, I-T, it’s, it'll, sit, kitten. I am with us."),"It's IT, I-T, it’s, it'll, sit, kitten. I am with us.");
+assert.equal(deepseekSpeechText(explanation),explanation);
+await presetSpeech(example,false,signal);
+await presetSpeech(explanation,true,signal);
 await assert.rejects(presetSpeech('fail',false,signal),e=>e.status===401);
 await assert.rejects(presetCall('llm',{},signal,aiKey,'invalid'),/config/);
 assert.ok(!JSON.stringify(data).includes(aiKey));
