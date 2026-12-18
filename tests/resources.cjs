@@ -40,7 +40,9 @@ for (const [i,[bank,examples]] of syllabus.entries()) {
   }
 }
 console.log('PASS grade-one core vocabulary, model sentences and listening sequences');
-assert.equal(new Set(art).size,171);
+assert.equal(new Set(art).size,173);
+assert.ok(art.includes('grade1'));
+assert.ok(art.includes('wish-tree'));
 assert.ok(art.includes('cards'));
 const songs = require('../assets/music/playlist.json');
 assert.deepEqual(songs.map(track=>track.unit),schoolUnits.map((_,i)=>i+1));

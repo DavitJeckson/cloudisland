@@ -23,8 +23,8 @@ function map(){
   if(unitLocked(data.unit))data.unit=firstIncomplete();
   revision=-1;enter('map');
   app.innerHTML=`<div class="world islandYear">
-    <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
-      <nav>${button('album',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
+    <header class="tophud"><div class="islandBrand"><img class="logo" src="${img.logo}" alt="云朵英语岛"><img class="gradeLogo" src="${img.grade1}" alt="一年级"></div>
+      <nav>${button('wishTree',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
       button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'问老师','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
     </header>
     ${phoneUnits()}

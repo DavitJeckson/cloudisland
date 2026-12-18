@@ -8,6 +8,8 @@ const lines = speechPlan();
 const songs = require('../assets/music/playlist.json');
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const masters = [
+  ['grade1','一年级标题小字'],
+  ['wish-tree','星星灯愿望树'],
   ['stroll','岛上散步 · 四组动作'],
   ['atlas','全年地图'], ['logo','标题'], ['guides-a','老师 1–6'], ['guides-b','老师 7–12'], ['sunny-year','Sunny 的六个动作'],
   ...[1,2,3].map(i=>['sets-'+i,'课堂背景 '+(4*i-3)+'–'+4*i]),

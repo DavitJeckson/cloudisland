@@ -494,6 +494,7 @@ function schoolResult(){
     <p>学完 ${u.parts.length} 段小课堂，完成 ${u.steps.length} 关。去学习册听听例句吧！</p>
     ${revision<0?'<small>家长可在「设置 → 学习记录」查看单元报告。</small>':''}
     <div class="row">${button('map','回到地图')+button('album',ic('book')+'学习册','sky')+
+    (revision<0&&stars()===36?button('wishTree',ic('star')+'愿望树','primary'):'')+
     (festival?button('revision:'+Math.floor(data.unit/3),'阶段复习','pink'):'')+
     (next?button('advanceUnit','下一单元','primary'):'')}</div></section>`;
 }

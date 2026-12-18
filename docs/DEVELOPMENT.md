@@ -47,7 +47,7 @@
 
 ## 素材制作
 
-先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 171 幅 WebP、1,023 段角色语音（846 条不同文本）和 12 首儿歌（每首含 Ogg 和 MP3 两个版本）分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
+先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 173 幅 WebP、1,023 段角色语音（846 条不同文本）和 12 首儿歌（每首含 Ogg 和 MP3 两个版本）分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
 
 更新 `assets/art/piece*.webp` 后，用安装了 FFmpeg 的环境运行 `node scripts/card-sheet.cjs`。它按道具编号打包 12 × 12 格的备用图集 `assets/art/cards.webp`。贴纸和词卡的单独图片加载失败时，`restoreCard` 按同一编号取图。
 

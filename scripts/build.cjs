@@ -8,10 +8,10 @@ const read = file => bytes(file).toString('utf8').replace(/\r\n/g, '\n');
 // These files form one classic script, with shared top-level bindings.
 // The last file calls init(). Preserve the order when adding a module.
 const modules = [
-  'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wildlife', 'houses',
+  'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wishes', 'wildlife', 'houses',
   'direction', 'roles', 'teacher', 'school', 'songs', 'history', 'credentials', 'chat', 'reports', 'settings'
 ];
-const sheets = ['main', 'scene', 'school', 'cinema'];
+const sheets = ['main', 'scene', 'school', 'cinema', 'wishes'];
 
 // Paths are relative to index.html so the same release works over file:// and HTTP.
 function publishAsset(file) {

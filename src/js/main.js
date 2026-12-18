@@ -53,8 +53,8 @@ window.addEventListener('pagehide',()=>{pauseLecture();stopSong();stopBurrows();
 window.addEventListener('pageshow',e=>{if(e.persisted)startBurrows()});
 pop.addEventListener('close',()=>{if(!burrowTimer)startBurrows()});
 function toast(v){let el=$('#toasts');if(!el)return;if(pop.open){pop.append(el)}else document.body.append(el);el.textContent=v;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
-function modal(content,cls=''){stopMusic();stopAction();if($('#toasts'))document.body.append($('#toasts'));pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0}
-function closePop(resumeMusic=true){const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
+function modal(content,cls=''){stopWishBreeze();stopMusic();stopAction();if($('#toasts'))document.body.append($('#toasts'));pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0}
+function closePop(resumeMusic=true){stopWishBreeze();const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic)music()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
 function stopAction(){stopSong();stopBurrows();clearTimeout(guideTimer);cancelMic();silence();abortChat()}
@@ -64,7 +64,7 @@ function enter(name){
   if(pop.open)closePop(false);
   scene=name;sel=data.unit;stopMusic();save();
 }
-const stars=()=>Object.values(data.year).reduce((s,x)=>s+x.stars,0);
+const stars=()=>schoolUnits.reduce((s,u)=>s+data.year[u.id].stars,0);
 const starLine=n=>`<div class="starline">${[1,2,3].map(i=>`<span class="${n<i?'dim':''}">${ic('star')}</span>`).join('')}</div>`;
 function soundBtns(){return round('sound',data.sound?'sound':'mute',data.sound?'关闭声音':'开启声音','speaker')+round('setup','gear','设置','gear')}
 let confettiTimer=0;
@@ -75,6 +75,8 @@ if(k==='chat')return openChat();
 if(lecture)return lectureAction(k,i);
 if(['select','phoneUnit','schoolStudy','schoolWord','schoolExtra','schoolLine','album'].includes(k)&&!allowUnit(i??data.unit))return;
 switch(k){
+case 'wishTree':return showWishTree();
+case 'wishWrite':case 'wishPick':case 'wishSave':case 'wishParent':case 'wishGrant':return wishAction(k,i);
 case 'mapTab':return switchMapTab(i);
 case 'phoneUnit':case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
 case 'begin':return beginSchool();

@@ -55,7 +55,7 @@ function speechPlan(){
 }
 const collectLines=()=>[...new Set(speechPlan().map(t=>t.text))];
 const poses=['待机','打招呼','回答','指物','看书','庆祝'];
-const pictures=[['logo','游戏标题'],['atlas','全年十二单元地图'],['stroll','岛上散步 · 四组动作'],
+const pictures=[['logo','游戏标题'],['grade1','一年级标题小字'],['atlas','全年十二单元地图'],['wish-tree','星星灯愿望树'],['stroll','岛上散步 · 四组动作'],
   ...hosts.map(({name,role},i)=>['guide'+i,name+'老师 · '+role]),
   ...schoolUnits.map((u,i)=>['site'+i,'第 '+(i+1)+' 单元 · '+u.place]),
   ...poses.map((pose,i)=>['sun'+i,'Sunny · '+pose]),

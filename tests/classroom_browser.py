@@ -601,6 +601,81 @@ def learning_support(browser):
     print("PASS card hints, grouped listening, train cues and sticker reload",flush=True)
 
 
+def wish_tree(browser):
+    page=browser.new_page(viewport={"width":1366,"height":768},reduced_motion="no-preference")
+    page.context.set_offline(True)
+    page.set_default_timeout(6000)
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.goto(GAME)
+    page.wait_for_selector("#atlas")
+    for w,h,n in [(1366,768,0),(1920,1080,14),(844,390,35),(390,844,36)]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("""n=>{
+          schoolUnits.forEach((u,i)=>data.year[u.id].stars=Math.min(3,Math.max(0,n-i*3)));
+          map()
+        }""",n)
+        assert page.locator(".gradeLogo").get_attribute("alt")=="一年级"
+        page.wait_for_function("document.querySelector('.gradeLogo').naturalWidth > 0")
+        assert page.evaluate("$('.gradeLogo').offsetWidth < $('.logo').offsetWidth / 2")
+        click(page,"wishTree")
+        page.wait_for_function("document.querySelector('.wishPainting img').naturalWidth===1536")
+        page.wait_for_function("wishFrame!==0")
+        assert page.locator(".wishLamp").count()==36
+        assert page.locator(".wishLamp.lit").count()==n
+        assert page.locator(".wishPendant .wishLamp").count()==36
+        if n==14:
+            # The lamp swings without moving its suspension point or stretching the cord.
+            sample="""() => {
+              const pendant=document.querySelector('.wishPendant');
+              const pivot=pendant.getCTM(), lamp=pendant.querySelector('.wishLamp').getCTM();
+              return [pivot.e,pivot.f,Math.hypot(lamp.e-pivot.e,lamp.f-pivot.f),lamp.e];
+            }"""
+            x,y,length,left=page.evaluate(sample)
+            page.wait_for_function("left=>Math.abs(document.querySelector('.wishLamp').getCTM().e-left)>.5",arg=left)
+            nx,ny,new_length,_=page.evaluate(sample)
+            assert (x,y)==(nx,ny) and abs(length-new_length)<.01
+        assert page.evaluate("radio.paused && pop.scrollWidth===pop.clientWidth && pop.scrollHeight===pop.clientHeight")
+        if n<36:
+            page.evaluate("act('wishWrite')")
+            assert not page.locator("#wishText,[data-a=wishWrite]").count()
+            page.keyboard.press("Escape")
+            page.wait_for_function("!pop.open && !radio.paused && wishFrame===0")
+    click(page,"wishWrite")
+    assert page.evaluate("wishFrame===0")
+    click(page,"wishPick:1")
+    assert page.input_value("#wishText")=="一起做蛋糕"
+    page.fill("#wishText","一起去海边看星星")
+    click(page,"wishSave")
+    page.reload()
+    page.wait_for_selector("[data-a=wishTree]")
+    click(page,"wishTree")
+    assert "一起去海边看星星" in page.locator(".wishRibbon").inner_text()
+    click(page,"wishParent")
+    page.fill("#wishAnswer","0")
+    click(page,"wishGrant")
+    assert page.evaluate("!data.wish.granted")
+    page.fill("#wishAnswer",page.locator("#wishAnswer").get_attribute("data-product"))
+    click(page,"wishGrant")
+    page.reload()
+    page.wait_for_selector("[data-a=wishTree]")
+    click(page,"wishTree")
+    assert "实现啦" in page.locator(".wishRibbon").inner_text()
+    assert not page.locator("[data-a=wishWrite],[data-a=wishParent]").count()
+    assert page.evaluate("stars()===36 && !JSON.stringify(data.year).includes('一起去海边看星星')")
+    assert not errors,errors
+    page.close()
+    still=browser.new_page(reduced_motion="reduce")
+    still.context.set_offline(True)
+    still.goto(GAME)
+    click(still,"wishTree")
+    still.locator(".wishPainting img").evaluate("image=>image.decode()")
+    assert still.evaluate("!motionOK && !wishFrame")
+    assert still.locator(".wishPendant[transform]").count()==0
+    still.close()
+    print("PASS grade badge, wish animation, reduced motion, 36 lights, parent confirmation and persistence",flush=True)
+
+
 def unit_reporting(browser):
     page=browser.new_page(viewport={"width":1366,"height":768})
     page.context.set_offline(True)
@@ -1078,6 +1153,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="chrome", headless=True,
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
+        wish_tree(browser)
         unit_reporting(browser)
         trial_feedback(browser)
         ask_teacher(browser)

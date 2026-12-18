@@ -36,10 +36,14 @@ function sheet(name,key,cols,rows,offset=0){
   }
   console.log(name+' -> '+cols*rows+' '+key);
 }
+execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',path.join(root,'assets/masters/grade1.png'),
+  '-vf','scale=384:-1:flags=lanczos','-c:v','libwebp','-quality','96',path.join(dir,'grade1.webp')]);
 execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',path.join(root,'assets/masters/logo.png'),
   '-vf','scale=960:-1:flags=lanczos','-c:v','libwebp','-quality','96',path.join(dir,'logo.webp')]);
 execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',path.join(root,'assets/masters/stroll.png'),
   '-vf','scale=756:756:flags=lanczos','-c:v','libwebp','-quality','94',path.join(dir,'stroll.webp')]);
+execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',path.join(root,'assets/masters/wish-tree.png'),
+  '-c:v','libwebp','-quality','93',path.join(dir,'wish-tree.webp')]);
 sheet('atlas','atlas',1,1);
 sheet('guides-a','guide',3,2);
 sheet('guides-b','guide',3,2,6);
