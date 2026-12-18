@@ -9,7 +9,7 @@ const read = file => bytes(file).toString('utf8').replace(/\r\n/g, '\n');
 // The last file calls init(). Preserve the order when adding a module.
 const modules = [
   'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wildlife', 'houses',
-  'direction', 'roles', 'teacher', 'school', 'songs', 'history', 'credentials', 'chat', 'settings'
+  'direction', 'roles', 'teacher', 'school', 'songs', 'history', 'credentials', 'chat', 'reports', 'settings'
 ];
 const sheets = ['main', 'scene', 'school', 'cinema'];
 
@@ -49,7 +49,9 @@ function build() {
     audio[text] ??= url;
     (actors[role] ??= Object.create(null))[text] = url;
   }
-  const songs = JSON.parse(read('assets/music/playlist.json')).map(({file}) => publishAsset('music/' + file));
+  const songs = JSON.parse(read('assets/music/playlist.json')).map(({file, fallback}) => ({
+    file: publishAsset('music/' + file), fallback: publishAsset('music/' + fallback)
+  }));
   const styles = sheets.map(f => read('src/styles/' + f + '.css')).join('\n');
   const script = [
     "'use strict';",

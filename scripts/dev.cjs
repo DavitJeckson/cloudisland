@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { build, root } = require('./build.cjs');
-const media = /^\/(?:game\.(?:css|js)|art\/[\w-]+\.webp|audio\/\d+(?:-[A-Za-z]+)?\.mp3|music\/[\w-]+\.mp3)$/;
+const media = /^\/(?:game\.(?:css|js)|art\/[\w-]+\.webp|audio\/\d+(?:-[A-Za-z]+)?\.mp3|music\/[\w-]+\.(?:ogg|mp3))$/;
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.mp3': 'audio/mpeg'
+  '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg'
 };
 
 function preview(req, res) {

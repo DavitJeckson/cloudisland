@@ -59,7 +59,7 @@ const pictures=[['logo','游戏标题'],['atlas','全年十二单元地图'],['s
   ...hosts.map(({name,role},i)=>['guide'+i,name+'老师 · '+role]),
   ...schoolUnits.map((u,i)=>['site'+i,'第 '+(i+1)+' 单元 · '+u.place]),
   ...poses.map((pose,i)=>['sun'+i,'Sunny · '+pose]),
-  ...propsByName.map((word,i)=>['piece'+i,word])];
+  ...propsByName.map((word,i)=>['piece'+i,word]),['cards','学习册和贴纸簿备用图集']];
 const art=pictures.map(([key])=>key);
 module.exports={speechPlan,schoolUnits,revisions,hosts,collectLines,art,pictures};
 if (require.main === module) {

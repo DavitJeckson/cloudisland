@@ -24,7 +24,8 @@ class LauncherTests(unittest.TestCase):
             ("game.css", "text/css; charset=utf-8"),
             ("art/atlas.webp", "image/webp"),
             ("audio/" + next((game.ROOT / "audio").glob("*-*.mp3")).name, "audio/mpeg"),
-            ("music/jump.mp3", "audio/mpeg"),
+            ("music/u01-hello.ogg", "audio/ogg"),
+            ("music/u01-hello.mp3", "audio/mpeg"),
         ]:
             handler.path = "/" + file + "?v=1"
             game.Handler.do_GET(handler)

@@ -4,13 +4,13 @@ const hosts=[
   ['巴迪','Buddy',83.1,53.5],['虎宝','Toby',61.7,53.5],['蜜糖','Honey',38.1,53.5],['栗栗','Hazel',16.8,53.5],
   ['绵绵','Mimi',16,77.2],['奇奇','Scout',38,77.2],['团团','Bamboo',62,77.2],['曲奇','Cookie',84.5,77.2]
 ].map(([name,role,x,y])=>({name,role,x,y}));
-const piece=(i,cls='')=>`<img class="piece ${cls}" src="${img['piece'+i]}" alt="" draggable="false">`;
+const piece=(i,cls='')=>`<img class="piece ${cls}" data-piece="${i}" src="${img['piece'+i]}" alt="" draggable="false">`;
 const sunny=(i,cls='')=>`<img class="sunnyYear ${cls}" src="${img['sun'+i]}" alt="Sunny" draggable="false">`;
 function phoneUnits(){
   return `<div class="mapTabs" aria-label="切换选课视图">
     ${['上册','下册','全岛地图'].map((t,i)=>button('mapTab:'+i,t)).join('')}</div>
     <div class="phoneStops">${schoolUnits.map((u,i)=>`<button data-a="phoneUnit:${i}" style="background-image:url(${img['site'+i]})">
-      ${character(i)}<strong>${i+1}</strong><span>${u.place}</span>${starLine(data.year[u.id].stars)}
+      ${character(i)}<strong>${i+1}</strong><span>${u.place}</span>${unitLocked(i)?'<b class="lockMark">'+ic('lock')+'待解锁</b>':starLine(data.year[u.id].stars)}
     </button>`).join('')}</div>`;
 }
 function switchMapTab(tab){
@@ -20,6 +20,7 @@ function switchMapTab(tab){
 }
 function map(){
   if(scene==='chat')clearChat();
+  if(unitLocked(data.unit))data.unit=firstIncomplete();
   revision=-1;enter('map');
   app.innerHTML=`<div class="world islandYear">
     <header class="tophud"><img class="logo" src="${img.logo}" alt="云朵英语岛">
@@ -40,8 +41,8 @@ function map(){
 
     <section class="stops" aria-label="一年级十二单元">${schoolUnits.map((unit,i)=>{
       const {x,y}=hosts[i],r=data.year[unit.id];
-      return `<button data-a="select:${i}" class="spot" style="left:${x}%;top:${y}%" aria-label="${i+1} ${unit.place}，已获 ${r.stars} 星">
-        <span class="hit"></span><span class="label"><strong>${i+1}</strong>${unit.place}${r.finished?ic('check'):''}</span>
+      return `<button data-a="select:${i}" class="spot${unitLocked(i)?' locked':''}" style="left:${x}%;top:${y}%" aria-label="${i+1} ${unit.place}，${unitLocked(i)?'待解锁':'已获 '+r.stars+' 星'}">
+        <span class="hit"></span><span class="label"><strong>${i+1}</strong>${unit.place}${unitLocked(i)?ic('lock'):r.finished?ic('check'):''}</span>
         ${r.stars?starLine(r.stars):''}</button>`;
     }).join('')}</section>
     </div>
@@ -53,6 +54,7 @@ function map(){
   music();
 }
 function selectUnit(index){
+  if(!allowUnit(index))return;
   silence();
   data.unit=sel=index;
   const unit=unitAt(),r=yearProgress(),step=unit.parts[nextPart(unit,r)];

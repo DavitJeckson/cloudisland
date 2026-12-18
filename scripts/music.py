@@ -15,7 +15,7 @@ from parselmouth.praat import call
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TRACKS = {t['file']: t for t in json.loads((ROOT / 'assets/music/playlist.json').read_text(encoding='utf-8'))}
+TRACKS = {t['file']: t for t in json.loads((ROOT / 'scripts/legacy-music.json').read_text(encoding='utf-8'))}
 SR = 32000
 TAU = 2 * np.pi
 

@@ -80,11 +80,15 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <label>完整地址<input name="${k}Url" type="text" placeholder="https://example.com/v1/${path}" value="${esc(data[k].url)}"></label><div class="fields"><label>模型 ID<input name="${k}Id" placeholder="${hint}" value="${esc(data[k].model||(k==='llm'?aliModels.llm:''))}"></label>${k==='tts'?`<label>音色 ID<input name="ttsVoice" placeholder="alloy" value="${esc(data.tts.voice)}"></label>`:''}<label>密钥（可选）<input type="password" name="${k}Key" autocomplete="new-password" placeholder="${keys[k]?'已记住 · 输入可替换':'可选'}"></label></div>${button('forgetCustom:'+Object.keys(providers).indexOf(k),'清除此接口的 Key','link')}</fieldset>`).join('')}
 <p class="sub">启用后，对话文字、本课词句、练习进度摘要、朗读文本和录音会分别发送至对应服务。自定义识别需支持浏览器录制的 WebM、MP4 或 Ogg 音频。模型可能出错，请由家长选择可信服务并陪同使用。</p>
 <label class="consent"><input type="checkbox" name="consent" ${checked(Object.keys(providers).some(k=>data[k].enabled))}>我已了解并同意启用的服务处理上述数据</label></section>
-<section class="pane" hidden><p class="sub">进度仅保存在当前浏览器当前来源的 IndexedDB。请固定使用同一入口。隐私模式或清除网站数据可能使进度丢失。</p>
-<h3>一年级口语</h3>
-<div class="records">${schoolUnits.map((u,i)=>{const r=data.year[u.id];return `<div>${character(i)}<b>${u.place}</b><span>${bookLabel(i)}</span><span>${r.pos} / ${u.steps.length} 关</span>${starLine(r.stars)}</div>`}).join('')}</div>
-<p class="sub">每单元按小课堂进度点亮三颗星，学完全部内容点亮最后一颗。导出文件包含 12 个单元和 4 次复习的进度。</p>
-<div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></section>
+<section class="pane parentStudy" hidden><div id="reportList">
+<label><input type="checkbox" name="unitLock"${checked(data.unitLock)}>单元锁定 · 按顺序学习</label>
+<p class="sub">每学完一个单元，解锁下一个。每三个单元开放一次复习。取消勾选后可自由选课，已有进度保留。</p>
+<label><input type="checkbox" name="autoReport"${checked(data.autoReport)}>单元结束后自动生成 AI 解读</label>
+<p class="sub">已配置模型时，会发送课程词句及练习统计，可能计费。不发送录音、识别原文或聊天内容。未配置时仍有本机报告。</p>
+<h3>单元学习报告</h3><div id="unitReports"></div>
+<p class="sub">进度与报告仅存本机。导出只含进度，导入会清空本机报告和练习统计。</p>
+<div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></div>
+<div id="reportDetail" hidden></div></section>
 <section class="pane" hidden><h3>问老师 · 对话记录</h3>
 <p class="sub">只保存在本浏览器，包括打字和语音识别后的文字。不会保存录音或密钥，也不会随学习进度导出。删除立即生效。</p>
 <div id="teacherHistory" aria-live="polite"></div></section>
@@ -104,7 +108,7 @@ $('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
 if(file.size>100000)throw Error();
 const year=readProgress(JSON.parse(await file.text()));
 if(!year)toast('这份旧文件没有一年级单元记录，现有进度已保留。');
-else if(confirm('导入会替换当前学习进度，确定继续吗？')){data.year=year;save();map();toast('进度已恢复。')}
+else if(confirm('导入将替换进度并清空本机练习统计与报告，确定继续吗？')){resetReports();data.year=year;save();map();toast('进度已恢复。')}
 }catch{toast('文件不符合本游戏的进度格式。')}e.target.value=''}
 }
 async function saveSettings(){
@@ -139,10 +143,14 @@ const micChanged=secret!==aiKey||(!!secret&&service!==aiService)||val('rec')!==d
 if(secret!==aiKey||aiService!==service)readings.clear();
 presetSecrets[service]=secret;aiKey=secret;aiService=service;data.aiService=service;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
+if(parentOK){
+  data.unitLock=form.has('unitLock');
+  data.autoReport=form.has('autoReport');
+}
 Object.assign(keys,nextKeys);
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
 if(micChanged)micAllowed=false;save();closePop(false);
-if(scene==='map')map();else if(scene==='chat')renderChat();
+if(scene==='map'||unitLocked(data.unit)||revision>=0&&reviewLocked(revision))map();else if(scene==='chat')renderChat();
 toast(!remembered?'未能记住本次 Key，仅本页有效。':presetActive()?aiServices[aiService]+' 已启用':'设置已保存')
 }
 function setupAction(k,i){
@@ -157,6 +165,10 @@ if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset
 if(k==='forgetCustom')return forgetCredential(Object.keys(providers)[i]);
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
 if(k==='tab'&&i===4)loadTeacherHistory();
+if(k==='tab'&&i===3)showReport();
+if(parentOK&&k==='report'&&schoolUnits[i])return showReport(i);
+if(parentOK&&k==='reports')return showReport();
+if(parentOK&&k==='makeReport'&&schoolUnits[i])return generateReport(i);
 if(k==='clearHistory'||k==='deleteHistory')return deleteTeacherHistory(k==='clearHistory',i);
 if(k==='save')saveSettings();
 if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

@@ -1,7 +1,7 @@
 # Optional production step. Render a small bank of English syllables for the score.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$tracks = Get-Content -Raw -Encoding utf8 (Join-Path $root 'assets/music/playlist.json') | ConvertFrom-Json
+$tracks = Get-Content -Raw -Encoding utf8 (Join-Path $PSScriptRoot 'legacy-music.json') | ConvertFrom-Json
 $dir = New-Item -ItemType Directory -Force -Path (Join-Path $root 'work/syllables')
 $voice = New-Object -ComObject SAPI.SpVoice
 $english = $voice.GetVoices('Language=409')

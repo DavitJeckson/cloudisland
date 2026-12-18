@@ -1,0 +1,150 @@
+[
+  {
+    "file": "morning.mp3",
+    "title": "早安，打开书",
+    "en": "Good Morning, Look Look Look",
+    "units": [1, 2],
+    "bpm": 102,
+    "lyrics": [
+      "Good morning! How are you?",
+      "I'm fine, thank you. And you?",
+      "Look, look, look! I have a book!",
+      "Show me your book. Open your book!",
+      "Good morning! How are you?",
+      "I'm fine, thank you. And you?",
+      "Look, look, look! I have a book!",
+      "Show me your book. Close your book!"
+    ],
+    "dialogue": [["Lolo", "How are you?"], ["Sunny", "I'm fine, thank you. And you?"]]
+  },
+  {
+    "file": "jump.mp3",
+    "title": "一起跳",
+    "en": "Jump With Me",
+    "bpm": 112,
+    "lyrics": [
+      "One, two, three, jump with me!",
+      "Four, five, six, kick, kick, kick!",
+      "Clap your hands and tap your feet.",
+      "One, two, three, sing with me!",
+      "Swim, swim, swim. Fish can swim!",
+      "Jump, jump, jump. Frogs can jump!",
+      "Flap your wings and fly with me.",
+      "One, two, three, sing with me!"
+    ]
+  },
+  {
+    "file": "count.mp3",
+    "title": "数数小猫",
+    "en": "How Many Cats?",
+    "units": [3, 4],
+    "bpm": 112,
+    "lyrics": [
+      "How many cats? How many cats?",
+      "One, two, three! Three cats I see!",
+      "I like pink. What about you?",
+      "Blue, blue, blue! I like blue!",
+      "How many dogs? How many dogs?",
+      "One, two, three! Three dogs I see!",
+      "I like green. What about you?",
+      "Blue, blue, blue! I like blue!"
+    ],
+    "dialogue": [["Tango", "How many cats?"], ["Sunny", "Three cats."]]
+  },
+  {
+    "file": "sails.mp3",
+    "title": "小帆船",
+    "en": "Paper Sails",
+    "bpm": 92
+  },
+  {
+    "file": "train.mp3",
+    "title": "小火车，嘟嘟嘟",
+    "en": "Choo, Choo, Choo!",
+    "units": [5, 6],
+    "bpm": 116,
+    "lyrics": [
+      "I have a train. Choo, choo, choo!",
+      "Can you run? Yes, I can!",
+      "Run like a lion. One, two, three!",
+      "Choo, choo, choo! Come ride with me!",
+      "I have a plane. Zoom, zoom, zoom!",
+      "Can you jump? Yes, I can!",
+      "Jump like a rabbit. One, two, three!",
+      "Zoom, zoom, zoom! Come fly with me!"
+    ],
+    "dialogue": [["Toby", "Can you jump?"], ["Sunny", "Yes, I can."]]
+  },
+  {
+    "file": "knock.mp3",
+    "title": "咚咚，谁来啦",
+    "en": "Knock, Knock! Come In!",
+    "units": [7, 8],
+    "bpm": 96,
+    "lyrics": [
+      "Knock, knock! Who's this?",
+      "My mother! Come in!",
+      "This is my house.",
+      "Let's play! Let's sing!",
+      "Knock, knock! Who's that?",
+      "My father! Come in!",
+      "Come to my house.",
+      "Let's play! Let's sing!"
+    ],
+    "dialogue": [["Honey", "Who's this?"], ["Sunny", "My mother."]]
+  },
+  {
+    "file": "colors.mp3",
+    "title": "彩色风筝",
+    "en": "My Red Kite",
+    "bpm": 104,
+    "lyrics": [
+      "Red, red, red, my kite is red.",
+      "Blue, blue, blue, my boat is blue.",
+      "Green, green, green, my hat is green.",
+      "I like pink. What do you like?"
+    ]
+  },
+  {
+    "file": "market.mp3",
+    "title": "海岛集市",
+    "en": "Market Day",
+    "bpm": 118
+  },
+  {
+    "file": "mouse.mp3",
+    "title": "小老鼠藏在哪",
+    "en": "Where Is the Mouse?",
+    "units": [9, 10],
+    "bpm": 104,
+    "lyrics": [
+      "What do you see? What do you see?",
+      "I see a mouse. It looks at me!",
+      "Where is the mouse? Where, where, where?",
+      "It's under the chair. There, there, there!",
+      "What do you see? What do you see?",
+      "I see a book. Come take a look!",
+      "Where is the book? Where, where, where?",
+      "It's under the chair. There, there, there!"
+    ],
+    "dialogue": [["Mimi", "Where is the book?"], ["Sunny", "It's under the chair."]]
+  },
+  {
+    "file": "snack.mp3",
+    "title": "小鸭的下午茶",
+    "en": "What Do You Want?",
+    "units": [11, 12],
+    "bpm": 108,
+    "lyrics": [
+      "I have a duck. Quack, quack, quack!",
+      "What do you want? What do you want?",
+      "Water, please! Water, please!",
+      "Thank you! Quack, quack, quack!",
+      "I have a cat. Meow, meow, meow!",
+      "What do you want? What do you want?",
+      "Milk, please! Milk, please!",
+      "Thank you! Meow, meow, meow!"
+    ],
+    "dialogue": [["Cookie", "What do you want?"], ["Sunny", "Water, please."]]
+  }
+]

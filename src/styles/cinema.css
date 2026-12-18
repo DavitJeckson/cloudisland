@@ -35,7 +35,7 @@ dialog.cinema:modal{animation:none}
 @keyframes celebrateOnSet{40%{translate:0 -15%}}
 @keyframes arriveLeft{from{translate:5% 2%;scale:.95}}
 @keyframes arriveRight{from{translate:-5% 2%;scale:.95}}
-#filmCaption{position:absolute;z-index:2;top:12%;width:54%;min-height:13%;left:23%;padding:.5em 1.22em;display:flex;align-items:center;justify-content:center;gap:.84em;line-height:1.43;background:#fffffff5;border:3px solid white;border-radius:1.5em;box-shadow:0 .24em #74cae7,0 .45em 1em #07366340;color:#173f67;text-align:center;transition:left .28s}
+#filmCaption{position:absolute;z-index:2;top:12%;width:54%;min-height:13%;left:23%;padding:.5em 1.22em;display:flex;align-items:center;justify-content:center;gap:.84em;line-height:1.43;background:#fff;border:3px solid white;border-radius:1.5em;box-shadow:0 .24em #74cae7,0 .45em 1em #07366340;color:#173f67;text-align:center;transition:left .15s}
 #filmCaption:after{content:"";position:absolute;bottom:-.76em;left:6%;background:white;clip-path:polygon(30% 0,100% 0,0 100%);width:1.88em;height:.8em}
 #filmCaption.sunnySpeaks{left:32%;background:#fff9df;box-shadow:0 .24em #ffb147,0 .45em 1em #07366340}
 #filmCaption.sunnySpeaks:after{left:auto;right:6%;transform:scaleX(-1);background:#fff9df}
@@ -244,7 +244,7 @@ dialog.cinema:modal{animation:none}
 .teacherReply b{font-size:1.48em;color:#10588b}
 .teacherReply p{margin:0;font-size:1.1em;color:#285274;font-weight:600;max-height:30vh;overflow-y:auto}
 .teacherReply b+p{margin-top:.45em}
-@media(prefers-reduced-motion:no-preference){.teacherReply:not([hidden]){animation:pop .25s}}
+@media(prefers-reduced-motion:no-preference){.teacherReply:not([hidden]){animation:panelIn .15s}}
 .historySession{padding:.85em 1em;margin:.65em 0;background:#fff;border:2px solid #d6e9ef;border-radius:1em;overflow-wrap:anywhere}
 .historySession summary{cursor:pointer;color:#155681;font-weight:800}
 .historySession small{display:block;padding:.3em 0 0 1.25em}
@@ -335,5 +335,18 @@ body:has(.askWorld) > #toasts{bottom:auto;top:max(4px,env(safe-area-inset-top));
  .askStage{gap:1em}
  .exchange{gap:.5em}
  .askDock .btn,.askWorld header .btn{min-height:38px;min-width:38px}
- .askWorld .quickAnswers .btn.demo{min-width:38px;min-height:38px}
+ .askWorld .quickAnswers .btn.demo{min-width:44px;min-height:44px}
+}
+
+/* Slide opaque panels into place without showing the previous text through them. */
+@keyframes panelIn{from{transform:translateY(5px) scale(.99)}}
+body .btn.round:is(.mini,.demo,.speaker,.listenBack),#activity .btn.round.demo,
+#teacherBtns .btn,.schoolBook .scriptRow,.scriptPage .scriptRow{
+  min-width:44px;min-height:44px
+}
+#reel .selfTip{font-size:.82em;line-height:1.35;white-space:normal}
+.islandYear .headline .btn.demo{min-width:46px;min-height:46px}
+@media(max-width:740px) {
+  #teacherBtns{flex-wrap:wrap;justify-content:center}
+  .filmTools{margin-inline:0}
 }

@@ -1,6 +1,14 @@
 # 云朵英语岛 · 一年级英语动画课堂
 
-全年 12 个单元在一张可以自由选课的岛屿地图上。点一栋建筑，跟本单元的动物老师和小太阳 Sunny 走进课堂。上下册各有 6 个单元，每单元 4 小节，另有 4 次独立的阶段复习，合计 52 段情景动画、185 个互动任务。每单元可获得三颗星，阶段复习另送奖章。游戏用原生 HTML、CSS 和 JavaScript 编写，存档保存在浏览器 IndexedDB。默认无需外部模型或账号。
+全年 12 个单元在同一张岛屿地图上。点一栋建筑，跟本单元的动物老师和小太阳 Sunny 走进课堂。上下册各有 6 个单元，每单元 4 小节，另有 4 次独立的阶段复习，合计 52 段情景动画、185 个互动任务。每单元可获得三颗星，阶段复习另送奖章。游戏用原生 HTML、CSS 和 JavaScript 编写，存档保存在浏览器 IndexedDB。默认无需外部模型或账号。
+
+## 家长选课与单元报告
+
+默认从第 1 单元开始，完成所有关卡后解锁下一单元。每学完 3 个单元可做一次阶段复习，复习不影响下一单元解锁。在「设置 → 学习记录」通过家长验证，取消「单元锁定」并保存即可自由选课。重新锁定会保留进度，按最早未完成的单元限制后续课程。
+
+在同一页点单元查看本机报告。报告区分首次点选、误选与再测、静音与提示、语音匹配和自主跟读，并按小节统计课堂提问。语音只看识别文本与目标答案是否相符，无法据此判断发音标准程度。未单测、未识别、旧版存档和导入进度不会推算成绩。
+
+已配置 AI 服务或兼容语言模型时，完成或完整重玩单元后默认自动生成家长解读，可能产生费用。可关闭自动生成，也可在报告中手动生成或更新。仅向模型发送课程内容和本单元汇总数据，不附带聊天原文、语音识别原文或录音。AI 解读可能有误，请以页面明细为准。生成失败时保留本机记录和上一次成功的解读。只导出课程进度，导入会在确认后清空本机报告和统计。
 
 手机竖屏默认按上下册显示每页 6 张选课卡片，也可切换到「全岛地图」。在「学习册 → 贴纸簿」查看 48 张小节贴纸。原有进度自动解锁已完成小节的贴纸。
 
@@ -8,7 +16,7 @@
 
 用桌面浏览器打开[dist/index.html](dist/index.html)，保留完整的 `dist/` 目录。课程、插画、示范音和音乐均可离线使用。麦克风、系统语音、浏览器识别与联网请求受设备和浏览器权限影响。
 
-第一次可以选「开始学习」，看老师讲解、听示范、跟着读。想只练一节时，点「选小节」。讲解支持跳过、逐句重听和断点续看。先用小喇叭试听，再点选答案。没有麦克风也可以自主跟读。地图的「复习」能直接进入四次跨单元挑战。
+第一次可以选「开始学习」，看老师讲解、听示范、跟着读。想只练一节时，点「选小节」。「仔细听」和「跟着读」播放时可点「下一句」继续听，暂停后也可手动翻句。静音或没有麦克风时，在「轮到你说」中跟读后点「我读完了」。在「听音认词」点「看提示」，可以对照图意和首字母选单词。地图的「复习」能直接进入四次跨单元挑战。
 
 课程默认播放预先制作好的角色配音。12 位动物老师和 Sunny 都有固定的声音配置，课堂和学习册使用相同的配音。课内语音可离线播放，不需要填写 Key。家长主动指定系统声音时，英文朗读会按设置播放。
 
@@ -31,20 +39,22 @@
 
 进入地图后音乐自动播放。如果浏览器限制有声自动播放，点击地图或按键后会重试。地图上不显示播放器。原有的静音和音乐偏好会保留，单独关闭音乐可到「设置 → 声音与练习」。
 
-主地图按下表循环播放 8 首英语儿歌和 2 首纯音乐。儿歌使用合成歌声，其中 6 首串起了第 1–12 单元的句型。可以听老师和 Sunny 在两段歌声之间对话，再跟着第二段换词唱。点读、打开学习册、进入课堂或切到其他标签页时，音乐会暂停。回到地图后接着播放。
+主地图按单元顺序轮播 12 首英语儿歌，第 12 首结束后回到第 1 首。点读、打开学习册、进入课堂或切到其他标签页时，音乐会暂停。回到地图后接着播放。
 
-| 曲目 | 可以跟着做什么 |
-| --- | --- |
-| [早安，打开书 · Good Morning, Look Look Look](assets/music/morning.mp3) | 第 1–2 单元，唱 “How are you?”，跟着 “Open your book!” 和 “Close your book!” 做动作 |
-| [一起跳 · Jump With Me](assets/music/jump.mp3) | 边数数边拍手、踏脚，学小动物跳跃 |
-| [数数小猫 · How Many Cats?](assets/music/count.mp3) | 第 3–4 单元，数一数 “How many cats?”，再唱出喜欢的颜色 “I like blue!” |
-| [小帆船 · Paper Sails](assets/music/sails.mp3) | 跟着三拍子的纯音乐轻轻摇摆 |
-| [小火车，嘟嘟嘟 · Choo, Choo, Choo!](assets/music/train.mp3) | 第 5–6 单元，模仿火车和飞机的声音，接唱 “Can you run? Yes, I can!” |
-| [咚咚，谁来啦 · Knock, Knock! Come In!](assets/music/knock.mp3) | 第 7–8 单元，敲两下门，和家人轮流唱 “Who's this? My mother! Come in!” |
-| [彩色风筝 · My Red Kite](assets/music/colors.mp3) | 跟唱颜色词，再回答 “What do you like?” |
-| [海岛集市 · Market Day](assets/music/market.mp3) | 听木琴与簧管的纯音乐，跟着节拍拍手 |
-| [小老鼠藏在哪 · Where Is the Mouse?](assets/music/mouse.mp3) | 第 9–10 单元，唱 “Where is the mouse?”，指着椅子答 “It's under the chair.” |
-| [小鸭的下午茶 · What Do You Want?](assets/music/snack.mp3) | 第 11–12 单元，扮演小鸭和小猫，轮流点餐 “Water, please!” 和 “Milk, please!” |
+| 单元 | 儿歌 | 试听 |
+| --- | --- | --- |
+| 1 | 早安，你好 · Good Morning, Hello! | [原版](assets/music/u01-hello.ogg) · [MP3](assets/music/u01-hello.mp3) |
+| 2 | 打开你的书 · Open Your Book! | [原版](assets/music/u02-schoolbag.ogg) · [MP3](assets/music/u02-schoolbag.mp3) |
+| 3 | 数到十 · Count to Ten! | [原版](assets/music/u03-count.ogg) · [MP3](assets/music/u03-count.mp3) |
+| 4 | 彩虹的颜色 · Rainbow Colors! | [原版](assets/music/u04-rainbow.ogg) · [MP3](assets/music/u04-rainbow.mp3) |
+| 5 | 我的小火车 · Here's My Train! | [原版](assets/music/u05-toys.ogg) · [MP3](assets/music/u05-toys.mp3) |
+| 6 | 像袋鼠一样跳 · Jump Like a Kangaroo! | [原版](assets/music/u06-animals.ogg) · [MP3](assets/music/u06-animals.mp3) |
+| 7 | 我爱我的家 · I Love My Family! | [原版](assets/music/u07-family.ogg) · [MP3](assets/music/u07-family.mp3) |
+| 8 | 来我家玩 · Come to My House! | [原版](assets/music/u08-house.ogg) · [MP3](assets/music/u08-house.mp3) |
+| 9 | 里面、上面、下面、后面 · In, On, Under, Behind! | [原版](assets/music/u09-room.ogg) · [MP3](assets/music/u09-room.mp3) |
+| 10 | 你看见了什么 · What Do You See? | [原版](assets/music/u10-mouse.ogg) · [MP3](assets/music/u10-mouse.mp3) |
+| 11 | 我想要一只宠物 · I Want a Pet! | [原版](assets/music/u11-pet.ogg) · [MP3](assets/music/u11-pet.mp3) |
+| 12 | 真好吃 · Yummy, Yummy! | [原版](assets/music/u12-yummy.ogg) · [MP3](assets/music/u12-yummy.mp3) |
 
 ## 从源码运行
 

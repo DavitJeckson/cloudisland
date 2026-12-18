@@ -41,7 +41,7 @@ button.entry{cursor:pointer;text-align:left;display:flex;align-items:center;gap:
 <section>${art.map(picture('art','.webp')).join('\n')}</section>
 <h2 id="original">美术原图 · assets/masters</h2><section>${masters.map(picture('masters','.png')).join('\n')}</section>
 <h2 id="music">地图音乐 · assets/music</h2>
-<section>${songs.map(({title,en,file,lyrics})=>`<button class="entry" type="button" data-clip="../assets/music/${file}"><i>▶</i><span>${esc(title)}<br>${esc(en)}<br>${lyrics?'英语儿歌':'纯音乐'}</span><code>${file}</code></button>`).join('')}</section>
+<section>${songs.map(({unit,title,en,file,fallback})=>`<button class="entry" type="button" data-clip="../assets/music/${file}" data-fallback="../assets/music/${fallback}"><i>▶</i><span>${esc(title)}<br>${esc(en)}<br>第 ${unit} 单元儿歌</span><code>${file}</code></button>`).join('')}</section>
 <h2 id="voices">英语示范音与中文旁白 · assets/audio</h2>
 <section id="sounds">${lines.map(({text:s,file,role}) => `<button class="entry" type="button" data-clip="../assets/audio/${file}"><i>▶</i><span>${role} · ${esc(s)}</span><code>${file}</code></button>`).join('\n')}</section>
 <script>
@@ -70,7 +70,8 @@ document.addEventListener('click', event => {
   last?.classList.remove('on');
   last = btn;
   last.classList.add('on');
-  player.src = btn.dataset.clip;
+  player.src = btn.dataset.fallback && !player.canPlayType('audio/ogg; codecs="opus"')
+    ? btn.dataset.fallback : btn.dataset.clip;
   player.play().catch(() => {statusText.textContent = '无法播放，请检查文件路径和浏览器声音权限。'});
 });
 player.onended = () => last?.classList.remove('on');

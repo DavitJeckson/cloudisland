@@ -4,11 +4,13 @@ let radio=null,songIndex=0,mapReading=false;
 function music(){
   if(scene!=='map'||!data.music||!data.sound||pop.open||document.hidden||mapReading)return;
   if(!radio){
-    radio=new Audio(islandSongs[songIndex]);
+    radio=new Audio();
+    const format=radio.canPlayType?.('audio/ogg; codecs="opus"')?'file':'fallback';
+    radio.src=islandSongs[songIndex][format];
     radio.volume=.33;
     radio.onended=()=>{
       songIndex=(songIndex+1)%islandSongs.length;
-      radio.src=islandSongs[songIndex];
+      radio.src=islandSongs[songIndex][format];
       music();
     };
   }

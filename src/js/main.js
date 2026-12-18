@@ -1,6 +1,7 @@
 
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)),app=$('#app'),pop=$('#popup'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+lock:'<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 15v2"/>',
 keyboard:'<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/>',
 expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
 shrink:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
@@ -27,7 +28,7 @@ const character=(i,cls='')=>`<img class="pal ${cls}" draggable="false" src="${im
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
-const defaults=()=>({unit:0,year:newYear(),sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
+const defaults=()=>({unit:0,year:newYear(),unitLock:true,autoReport:true,learning:{},sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
 function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',3);
 r.onupgradeneeded=()=>{
@@ -72,6 +73,7 @@ function act(a){
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
 if(k==='chat')return openChat();
 if(lecture)return lectureAction(k,i);
+if(['select','phoneUnit','schoolStudy','schoolWord','schoolExtra','schoolLine','album'].includes(k)&&!allowUnit(i??data.unit))return;
 switch(k){
 case 'mapTab':return switchMapTab(i);
 case 'phoneUnit':case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
@@ -81,7 +83,7 @@ case 'stickers':return stickerBook();
 case 'album':return notebook(i??data.unit);
 case 'festivals':return revisionMenu();
 case 'revision':return beginRevision(i);
-case 'advanceUnit':revision=-1;if(data.unit+1<schoolUnits.length){data.unit++;return beginSchool()}return map();
+case 'advanceUnit':if(data.unit+1<schoolUnits.length){if(!allowUnit(data.unit+1))return;revision=-1;data.unit++;return beginSchool()}return map();
 case 'schoolStudy':closePop(false);revision=-1;data.unit=i;return beginSchool(j);
 case 'schoolWord':return say(unitAt(i).parts.flatMap(p=>p.words)[j][0],false,hosts[i].role);
 case 'schoolExtra':return say(unitAt(i).extra[j][0],false,hosts[i].role);
@@ -124,6 +126,9 @@ document.addEventListener('keydown',e=>{
 function migrate(saved){
   if(!saved)return defaults();
   const state={...defaults(),...saved};
+  state.unitLock=saved.unitLock!==false;
+  state.autoReport=saved.autoReport!==false;
+  if(!saved.learning||typeof saved.learning!=='object')state.learning={};
   const old=Number.isInteger(saved.book);
   if(old)state.unit=saved.book===2?0:saved.book*6+saved.unit;
   if(!schoolUnits[state.unit])state.unit=0;

@@ -56,6 +56,14 @@ function praiseCard(rocket){
   return '<svg class="cardArt" viewBox="0 0 64 64" aria-hidden="true">'+shape+'</svg>';
 }
 function objectCard(en,icon){
+  if(en==='far'||en==='across'){
+    const scene=en==='far'
+      ?'<path fill="#8fd26a" d="M1 48Q18 31 33 39Q49 30 63 40V56H1Z"/><path fill="#f7ce83" d="M8 56L49 35H54L22 56Z"/><path fill="#fff1b3" stroke="#a85527" stroke-width="2" d="M44 26H59V36H44Z"/><path fill="#ef6350" d="M40 27L51 17L63 27Z"/><circle fill="#ffb32d" cx="10" cy="41" r="7"/>'
+      :'<path fill="#52bcee" d="M17 4Q30 19 17 34T17 60H46Q33 48 46 34T46 4Z"/><path stroke="#fff" stroke-width="3" fill="none" d="M26 41q4-4 8 0t8 0M23 49q4-4 8 0t8 0"/>';
+    return '<svg class="cardArt" viewBox="0 0 64 64" aria-hidden="true">'+scene+
+      '<path stroke="#663e26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#ffbf39" d="'+
+      (en==='far'?'M5 23L29 11L26 5L42 8L34 23L31 17L8 29Z':'M4 22H46V14L61 26L46 38V30H4Z')+'"/></svg>';
+  }
   if(en==='Super!'||en==='OK!')return praiseCard(en==='Super!');
   if(en==='my')return '<span class="myBag">'+piece(0,'cardArt')+'<b>Sunny</b></span>';
   if(en==='orange'&&icon==='🟠')return cueArt(icon);

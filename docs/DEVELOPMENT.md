@@ -35,6 +35,10 @@
 
 ## 存档
 
+`practice.js` 按第一个未完成单元计算解锁边界，不额外保存解锁编号。阶段复习只在对应三个单元完成后开放。家长在「学习记录」修改 `unitLock` 和 `autoReport`。默认均开启。旧版没有这两个字段时也使用默认值。
+
+`reports.js` 把每单元累计观察及上一次生成的解读存入 `player` 的 `learning` 字段，独立于可导出的 `year`。不要把录音、ASR 原文、自由输入或对话原文写入这里。误选只用题库选项，口语只存目标句及匹配分类。阶段复习、地图聊天不归入单元。导入确认后清空统计并终止旧报告请求。报告生成复用语言模型接口，用独立的超时控制器，按单元关联结果。家长报告只在家长验证后渲染。
+
 数据库为 `CloudIslandClub`，版本 3，进度仓库 `player`，记录键 `v1`。导出格式仍为 `CloudIsland-v1`。只导出 `year` 中的课程进度，密钥、对话和录音不写入进度。`credentials.js` 在独立的 `credentials` 仓库中按服务保存加密后的 Key 和不可导出的 CryptoKey。自定义 Key 只对原地址恢复。同源脚本仍能使用这些凭据，勿在不可信设备上保存。`history.js` 将「问老师」的每条文字单独写入 `teacherMessages`，按会话编号建立索引。升级时保留 `player`。记录不参与进度导入导出，不用于新会话的模型上下文。查看接口配置、学习记录和对话记录需先经过家长确认。
 
 `practice.js` 按单元或复习 ID 管理进度。每条新版记录标记 `v: 2`。`counts` 保存各小节通过的关数，`pos` 为总和，`focus` 指向当前小节。`seen` 按位记录看完或跳过的讲解，`marks` 记录各小节的阶段和词句位置。`stars` 取历史最高值，`finished` 为通关次数。`school.js` 的 `stickerPieces` 按 12 个单元、每单元 4 小节映射道具。贴纸簿用 `donePart` 判断是否解锁，不另存状态。每完成一小节获得贴纸，累计完成 1、2、4 节分别点亮一颗星。阶段复习用通关记录显示奖章，不占全岛 36 颗星。
@@ -43,7 +47,9 @@
 
 ## 素材制作
 
-先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 170 幅 WebP、1,023 段角色语音（846 条不同文本）和 10 首音乐分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
+先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 171 幅 WebP、1,023 段角色语音（846 条不同文本）和 12 首儿歌（每首含 Ogg 和 MP3 两个版本）分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
+
+更新 `assets/art/piece*.webp` 后，用安装了 FFmpeg 的环境运行 `node scripts/card-sheet.cjs`。它按道具编号打包 12 × 12 格的备用图集 `assets/art/cards.webp`。贴纸和词卡的单独图片加载失败时，`restoreCard` 按同一编号取图。
 
 | 素材 | 用途 |
 | --- | --- |
@@ -58,11 +64,12 @@
 
 ### 制作地图音乐
 
-[曲目表](../assets/music/playlist.json) 保存播放顺序、标题、节拍与英文歌词。构建直接使用同目录的 MP3。以下步骤仅在重新制作音乐时需要。
+[曲目表](../assets/music/playlist.json) 按单元顺序列出 12 首儿歌。每首的 `file` 为 Ogg/Opus 原版，`fallback` 为同名 MP3。两版均存放在 `assets/music/` 并随构建复制到 `dist/music/`。播放器根据浏览器的解码能力选择一个版本。
 
-1. 在有美式英语 SAPI 语音的 Windows 上运行 `./scripts/sing.ps1`，在 `work/syllables/` 生成 WAV。优先使用 Microsoft Zira。换音色时需复核 `music.py` 中 a、the 和 choo 的短语切分时间。
-2. 安装 FFmpeg、Python 3.10 或更高版本及 numpy、scipy、praat-parselmouth。用 `python -B scripts/music.py` 渲染全部 10 首曲目，或在命令后加 `train.mp3` 只渲染《小火车，嘟嘟嘟》。脚本合成乐器，依照旋律调整单词的音高和长度，并通过 Node.js 读取 `speechPlan()`，将曲目表中 `dialogue` 对应的课程录音插入两段歌声之间。改变歌词时须同步核对音符与单词的数量。
-3. 试听 `work/music/` 里的混音，确认后复制 MP3 到 `assets/music/`，再运行 `npm run assets:catalog` 和 `npm test`。离线浏览器测试 `python -B tests/classroom_browser.py` 会检查自动播放、浏览器拦截后的重试、曲终轮播、静音、刷新和点读时暂停。
+1. 替换某一首时，按原文件名更新 Ogg 原版和 MP3 备用版。可用 FFmpeg 转码，例如 `ffmpeg -i assets/music/u01-hello.ogg -c:a libmp3lame -b:a 128k assets/music/u01-hello.mp3`。如需改名，同步更新曲目表并移除旧发布文件。
+2. 运行 `npm run assets:catalog` 和 `npm test` 更新素材索引、构建并检查发布资源。用 `python -B tests/relay_test.py` 检查启动器的音频路由。离线浏览器测试 `python -B tests/classroom_browser.py` 检查自动播放、曲终轮播、静音、刷新和点读暂停。
+
+旧版合成音乐的乐谱保留在 `scripts/legacy-music.json`，仅供 `scripts/sing.ps1` 和 `scripts/music.py` 重制旧曲时使用，不参与当前构建。
 
 ### 制作课程角色语音
 

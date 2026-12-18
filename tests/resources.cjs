@@ -40,28 +40,20 @@ for (const [i,[bank,examples]] of syllabus.entries()) {
   }
 }
 console.log('PASS grade-one core vocabulary, model sentences and listening sequences');
-assert.equal(new Set(art).size,170);
+assert.equal(new Set(art).size,171);
+assert.ok(art.includes('cards'));
 const songs = require('../assets/music/playlist.json');
-assert.equal(songs.length,10);
-assert.equal(new Set(songs.map(track=>track.file)).size,songs.length);
-assert.equal(songs.filter(track=>track.lyrics?.length>=4).length,8);
-const rhymes=songs.filter(track=>track.units);
-assert.equal(rhymes.length,6);
-assert.deepEqual(rhymes.flatMap(track=>track.units),schoolUnits.map((_,i)=>i+1));
+assert.deepEqual(songs.map(track=>track.unit),schoolUnits.map((_,i)=>i+1));
+const tracks=songs.flatMap(({file,fallback})=>[file,fallback]);
+assert.deepEqual(fs.readdirSync(path.join(root,'dist/music')).sort(),[...tracks].sort());
 const plan=speechPlan();
-for(const {file,units,lyrics,dialogue} of rhymes){
-  assert.equal(lyrics.length,8,file);
-  assert.equal(dialogue.length,2,file);
-  for(const [role,text] of dialogue)
-    assert.ok(plan.some(v=>v.role===role && v.text===text),file+' '+role+' '+text);
-  for(const unit of units){
-    const lines=schoolUnits[unit-1].parts.flatMap(p=>p.lines.map(row=>row[0]));
-    assert.ok(lines.some(s=>s.length>6 && lyrics.join(' ').includes(s)),file+' missing unit '+unit);
-  }
-}
-for(const {file} of songs){
+for(const {unit,file,fallback} of songs){
+  assert.ok(file.startsWith('u'+String(unit).padStart(2,'0')+'-') && file.endsWith('.ogg'),file);
+  assert.equal(fallback,file.replace(/\.ogg$/,'.mp3'));
   const bytes=read('assets/music/'+file);
-  assert.ok(bytes.length>100000 && bytes.toString('ascii',0,3)==='ID3',file);
+  assert.ok(bytes.length>100000 && bytes.toString('ascii',0,4)==='OggS' && bytes.subarray(0,100).includes('OpusHead'),file);
+  const mp3=read('assets/music/'+fallback);
+  assert.ok(mp3.length>100000 && mp3.toString('ascii',0,3)==='ID3',fallback);
 }
 for (const key of art) {
   const bytes = read('assets/art/' + key + '.webp');
@@ -96,7 +88,7 @@ for(const {role,file} of plan){
 const media = [
   ...art.map(key=>'art/'+key+'.webp'),
   ...plan.map(({file})=>'audio/'+file),
-  ...songs.map(({file})=>'music/'+file)
+  ...tracks.map(file=>'music/'+file)
 ];
 for (const asset of media) {
   assert.ok(script.includes('"./'+asset+'"'), 'Missing URL '+asset);
@@ -109,7 +101,9 @@ const preview = require('../scripts/dev.cjs');
 for (const [method, url, expected, mime] of [
   ['GET', '/', 200, 'text/html'], ['GET', '/game.js?v=1', 200, 'text/javascript'],
   ['GET', '/game.css', 200, 'text/css'], ['GET', '/art/atlas.webp', 200, 'image/webp'],
-  ['HEAD', '/music/jump.mp3', 200, 'audio/mpeg'],
+  ['GET', '/music/u01-hello.ogg', 200, 'audio/ogg'],
+  ['HEAD', '/music/u12-yummy.mp3', 200, 'audio/mpeg'],
+  ['GET', '/music/jump.mp3', 404],
   ['GET', '/audio/'+prompts.indexOf('Good morning.')+'.mp3', 200, 'audio/mpeg'],
   ['GET', '/audio/'+plan.find(x=>x.file.includes('-')).file, 200, 'audio/mpeg'],
   ['GET', '/.env', 404], ['GET', '/../src/js/main.js', 404], ['GET', '/dist/../src/js/main.js', 404],

@@ -1,16 +1,16 @@
 const schoolGames={
-  mole:['听音打地鼠','听英语，打中同一个目标 3 次就换下一个。它会换洞哦！'],
-  match:['词义连线','点英语，再点对应的图片或中文。也可以反过来！'],
-  hunt:['听音寻宝','听我说，点出对应的宝物，收齐这一组！'],
-  build:['拼句小火车','听一听，按顺序点词块，把句子拼完整。'],
-  reply:['接住对话','先点喇叭听一听，再选一句回答。'],
-  count:['数数侦探','每个只数一次。选出正确的英文数字。'],
-  trail:['听音接力','先听两张，再听下一组。跟着亮起的格子，按顺序点卡片。'],
-  place:['方位捉迷藏','听位置提示，找出摆对了的那一幅图。'],
-  read:['听音认词','听读音，找出对应的英文。需要时点提示看意思。'],
-  quiz:['情境挑战','听线索，点喇叭听选项，再选一句英语。答错的题，稍后再挑战一次。'],
-  song:['拍手歌谣','点跟着唱，跟着亮起的小圆点拍手。也可以一句句自己唱。'],
-  speak:['轮到你说','用英语回应伙伴。可以先听示范，再试着自己说。']
+  mole:['听音打地鼠','听一听，打中它三次！'],
+  match:['词义连线','把英语和图或中文配对。'],
+  hunt:['听音寻宝','听一听，点宝物。'],
+  build:['拼句小火车','听句子，按顺序点词块。'],
+  reply:['接住对话','听问题，选一句回答。'],
+  count:['数数侦探','点着数，再选数字。'],
+  trail:['听音接力','听一组，按顺序点卡片。'],
+  place:['方位捉迷藏','听位置，选对图。'],
+  read:['听音认词','听读音，找单词。'],
+  quiz:['情境挑战','听线索，选一句。'],
+  song:['拍手歌谣','跟着亮点拍手唱。'],
+  speak:['轮到你说','听示范，再自己说。']
 };
 // One permanent sticker per completed lesson. Derive ownership from the
 // existing progress so that imports and replays never duplicate rewards.
@@ -19,6 +19,21 @@ const stickerPieces=[
   [8,12,14,11],[18,20,23,84],[67,64,69,94],[48,55,50,71],
   [53,87,89,19],[26,60,24,88],[28,31,25,27],[30,37,41,42]
 ];
+// The sprite is independent of each WebP request and uses the same piece IDs.
+function restoreCard(event){
+  const el=event.target;
+  if(!el.matches?.('.schoolBook img.piece, img.piece.cardArt'))return;
+  const id=Number(el.dataset.piece);
+  if(!Number.isInteger(id)||id<0||id>=propsByName.length)return;
+  const tile=document.createElement('span');
+  tile.className=el.className+' sheetPiece';
+  tile.style.backgroundImage='url("'+img.cards+'")';
+  tile.style.backgroundPosition=(id%12*100/11)+'% '+(Math.floor(id/12)*100/11)+'%';
+  tile.setAttribute('aria-hidden','true');
+  el.replaceWith(tile);
+}
+pop.addEventListener('error',restoreCard,true);
+app.addEventListener('error',restoreCard,true);
 function stickerBook(){
   let count=0;
   const pages=schoolUnits.map((unit,i)=>{
@@ -26,7 +41,7 @@ function stickerBook(){
       const earned=donePart(unit,data.year[unit.id],j);
       if(earned)count++;
       return button('schoolStudy:'+i+':'+j,
-        (earned?piece(stickerPieces[i][j]):ic('star'))+'<span>'+esc(part.title)+'</span>',
+        (earned?piece(stickerPieces[i][j]):ic(unitLocked(i)?'lock':'star'))+'<span>'+esc(part.title)+'</span>',
         'sticker '+(earned?'collected':'waiting'),part.title+(earned?'，已收集，重新练习':'，去收集'));
     });
     return '<h3>'+(i+1)+' · '+unit.place+'</h3><div class="stickerRow">'+cards.join('')+'</div>';
@@ -35,10 +50,11 @@ function stickerBook(){
     '</div><div class="row">'+button('album',ic('book')+'学习册','sky')+'<b>每学完一小节，收集一张贴纸</b></div>'+pages.join(''),'schoolBook');
 }
 function notebook(index){
+  if(!allowUnit(index))return;
   const u=unitAt(index),r=data.year[u.id];
   let n=0,line=0;
   modal(`<div class="modalTitle"><h2>${ic('book')}一年级 · 学习册</h2>${button('stickers',ic('star')+'贴纸簿','hud')}${round('close','close','关闭')}</div>
-    <div class="tabs unitTabs">${schoolUnits.map((_,i)=>button('album:'+i,bookLabel(i),index===i?'active':'')).join('')}</div>
+    <div class="tabs unitTabs">${schoolUnits.map((_,i)=>button('album:'+i,(unitLocked(i)?ic('lock'):'')+bookLabel(i),index===i?'active':'')).join('')}</div>
     <div class="row"><b>${u.place} · ${esc(u.title)}</b>${starLine(r.stars)}<small>${r.pos} / ${u.steps.length} 关</small></div>
     <div class="chapterList">${u.parts.map((p,j)=>button('schoolStudy:'+index+':'+j,
       (donePart(u,r,j)?piece(stickerPieces[index][j],'cardArt'):'' )+(j+1)+' '+p.title+'<small>'+r.counts[j]+' / '+p.games.length+'</small>','chapterBtn')).join('')}</div>
@@ -50,7 +66,7 @@ function notebook(index){
     ${u.extra.length?'<details class="lessonNotes"><summary>拓展试听</summary>'+u.extra.map(([en,zh],i)=>button('schoolExtra:'+index+':'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')+'</details>':''}
     <div class="row"><small>点词卡或例句试听 · 每单元三颗星</small>${button('schoolStudy:'+index,r.pos===u.steps.length?'再玩一次':r.seen?'继续学习':'开始学习','primary')}</div>`,'schoolBook');
 }
-function reviewSchool(){teach(board.reviewPart??board.part,schoolCaption())}
+function reviewSchool(){studyHelp('review');teach(board.reviewPart??board.part,schoolCaption())}
 function answerRole(game){
   return ['quiz','reply','speak'].includes(game.type)?'Sunny':hosts[sel].role;
 }
@@ -96,11 +112,13 @@ function playQuestion(b,echo=[]){
     b.lines[i-echo.length]===b.model?promptRole(b):hosts[sel].role);
 }
 function schoolView(){
+  if(revision<0&&!allowUnit(data.unit))return map();
   enter('school');
   const u=unitAt(),r=yearProgress();
   const step=u.steps.find(x=>x.p===run.p&&x.g===run.g),{part,p,g,game}=step;
-  const [name,guide]=game.check?['单元挑战','点喇叭听选项，自己说或点选答案。需要帮助就回看讲解。']:schoolGames[game.type];
-  const instruction=guide+((game.check||game.type==='reply')&&!matchMedia('(pointer:coarse)').matches?' 也可按 V 说。':'');
+  const [name,guide]=game.check?['单元挑战','说一说，或点选答案。']:schoolGames[game.type];
+  const instruction=(!data.sound&&['read','hunt','mole','place','trail','build','reply','quiz'].includes(game.type)
+    ?'看提示，点答案。':guide)+((game.check||game.type==='reply')&&!matchMedia('(pointer:coarse)').matches?'<br>按 V 也能说。':'');
   correct=false;
   board={...step,targets:[],picked:[],current:-1,lines:[]};
   initSchoolGame();
@@ -246,15 +264,22 @@ function schoolMic(){
   return `<div class="micbar"><span id="heard" role="status"></span>
     ${button('readback',ic('ear')+'回听','link').replace('<button','<button hidden id="hearMine"')}</div>`;
 }
-function audibleChoice(action,hear,text,i){
+function audibleChoice(action,hear,text,i,initial=false){
+  const label=initial&&/^[a-z]/i.test(text)?'<strong class="wordStart">'+esc(text[0])+'</strong>'+esc(text.slice(1)):esc(text);
   return '<div class="hearChoice">'+round(hear+':'+i,'sound','试听选项 '+(i+1),'demo')+
-    button(action+':'+i,esc(text))+'</div>';
+    button(action+':'+i,'<span>'+label+'</span>')+'</div>';
+}
+function readingClue(b){
+  const [en,zh,icon]=b.part.words[b.rounds[b.turn][1]];
+  const first=/^[a-z]/i.test(en)?'<strong class="wordStart">'+esc(en[0])+'…</strong>':'';
+  return '<div class="schoolPrompt">'+round('schoolHear','sound','重听','demo')+
+    objectCard(en,icon)+esc(zh)+first+'</div>';
 }
 function renderSchoolGame(){
   const b=board,{game:t,part:{lines}}=b;
   const cue=()=>schoolPrompt(b.prompt,data.hints&&!t.check?lines[b.ask??t.ask][1]:'');
   const progress=()=>`<span class="turnCount">${b.turn>=b.total?'再试一次 · ':''}${b.turn+1} / ${(t.turns||b.rounds).length}</span>`;
-  const choices=()=>`<div class="schoolChoices">${b.options.map((v,i)=>audibleChoice('pick','previewAnswer',v,i)).join('')}</div>`;
+  const choices=(initial=false)=>`<div class="schoolChoices">${b.options.map((v,i)=>audibleChoice('pick','previewAnswer',v,i,initial)).join('')}</div>`;
   const situation=clue=>'<div class="situation">'+round('hearScene','sound','听题目','demo')+'<b>'+cueArt(clue)+'</b></div>';
   let html;
   switch(t.type){
@@ -275,8 +300,8 @@ function renderSchoolGame(){
       html=cue()+(t.clue?situation(t.clue):'')+choices()+button('listen',ic('mic')+'点我说','sky').replace('<button','<button id="listen"')+schoolMic();break;
     case 'read':case 'quiz':{
       const reading=t.type==='read',hint=b.reveal||!data.auto||!data.sound;
-      html=progress()+(reading?schoolPrompt(hint?b.clue:'听听看'):(b.prompt?cue():'')+situation(b.clue))+
-        choices()+(reading?button('showClue',hint?'慢速重听':'看提示','link'):'')+
+      html=progress()+(reading?(hint?readingClue(b):schoolPrompt('听听看')):(b.prompt?cue():'')+situation(b.clue))+
+        choices(reading&&hint)+(reading&&data.sound?button('showClue',hint?'慢速重听':'看提示','link'):'')+
         (t.check?button('listen',ic('mic')+'点我说','sky').replace('<button','<button id="listen"')+schoolMic():'');
       break;
     }
@@ -322,12 +347,13 @@ function schoolRetry(msg){
 }
 function schoolVoice(arr){
   if(correct||lecture||!board.targets.length)return;
-  const hit=board.targets.find(v=>arr.some(x=>matches(x,v)));
+  const hit=board.targets.find(v=>matches(arr[0],v))||board.targets.find(v=>arr.some(x=>matches(x,v)));
+  if(arr.some(s=>s.trim()))studyVoice(hit||board.model,hit?(matches(arr[0],hit)?'top':'alternate'):'miss');
   if(!hit){
     const retry=coachVoice(arr[0]);
     micUI('听到 “'+arr[0].slice(0,70)+'”');
     if(retry)return;
-    return schoolRetry(board.game.check?'再想一想，可以点选答案或回看讲解。':'再听听示范，慢慢说一次。');
+    return schoolRetry(board.game.check?'点选答案，或回看讲解。':'再听听，慢慢说。');
   }
   finishTurn(hit);
 }
@@ -340,6 +366,8 @@ function schoolAction(k,i){
     return schoolView();
   }
   if(correct||recording||decoding)return;
+  if(k==='showClue')studyHelp('hint');
+  if(['schoolHear','schoolSlow','schoolModel','previewAnswer','hearScene'].includes(k))studyHelp('listen');
   if(t.type==='song')return songAction(k,b);
   if(k==='previewAnswer')return say(b.options[i],false,answerRole(t));
   if(k==='hearScene')return say(b.voice||t.clue);
@@ -367,7 +395,7 @@ function schoolAction(k,i){
   }
   if(k==='pick'&&t.type==='mole')return hitBurrow(b,i);
   $('#schoolFeedback').textContent='';
-  if(k==='self'&&t.type==='speak')return finishTurn(b.model);
+  if(k==='self'&&t.type==='speak'){studyVoice(b.model,'self');return finishTurn(b.model)}
   if(k==='tick'){
     const at=b.picked.indexOf(i);
     if(at<0)b.picked.push(i);else b.picked.splice(at,1);
@@ -379,6 +407,7 @@ function schoolAction(k,i){
     if(k==='left'&&data.sound)say(words[i][0]);
     if(b.current<0||b.side===k){if(b.current!==i)b.hintTarget=null;b.side=k;b.current=i}
     else{
+      studyPick(words[b.current][0],i===b.current,words[i][0]);
       if(i!==b.current)return schoolRetry('再找找看，哪一张和它是一对？');
       b.picked.push(i);b.current=-1;chime('pick');
     }
@@ -389,6 +418,7 @@ function schoolAction(k,i){
   if(k!=='pick')return;
   const j=b.picked.length;
   if(b.rounds){
+    studyPick(b.model,b.options[i]===b.model,b.options[i]);
     if(b.options[i]===b.model)return finishTurn(b.model);
     if(!b.missed&&j<b.total)b.rounds.push(b.rounds[j]);
     b.missed=true;
@@ -398,18 +428,21 @@ function schoolAction(k,i){
     return schoolRetry('你选的是“'+meaning+'”。再试一次吧！');
   }
   if(t.type==='reply'||t.type==='count'){
+    studyPick(b.model,b.options[i]===b.model,b.options[i]);
     if(b.options[i]===b.model)return schoolWin(b.model);
-    return schoolRetry(t.type==='count'?'点一下数过的小伙伴做标记，再数一遍。':'想想对方在问什么，再选一句吧。');
+    return schoolRetry(t.type==='count'?'点一个，数一个。':'再想想，选一句。');
   }
   if(t.type==='build'){
     if(b.picked.includes(i))return;
+    studyPick(b.model,b.tiles[i]===b.tiles[j],b.tiles[i]===b.tiles[j]?'':b.tiles[j]+' → '+b.tiles[i]);
     if(data.sound&&(j+1<b.tiles.length||b.tiles[i]!==b.tiles[j]))say(b.tiles[i]);
     if(b.tiles[i]!==b.tiles[j])return schoolRetry('顺序不太对，点喇叭再听一句。');
     b.picked.push(i);chime('pick');renderSchoolGame();
     if(b.picked.length===b.tiles.length)schoolWin(b.model);
     return;
   }
-  if(i!==b.order[j])return schoolRetry(b.reveal?'再听一遍，找找下一张。':'差一点！点「看提示」或回看老师的讲解。');
+  studyPick(t.type==='place'?b.prompt:words[b.order[j]][0],i===b.order[j],words[i][0]);
+  if(i!==b.order[j])return schoolRetry(b.reveal?'再找找下一张。':'差一点！点「看提示」。');
   b.picked.push(i);chime('pick');
   if(b.picked.length===b.order.length)return schoolWin(t.type==='trail'?lines[t.ask][0]:b.prompt);
   if(t.type==='trail'){
@@ -430,6 +463,7 @@ function schoolAction(k,i){
 }
 function schoolWin(answer){
   if(correct)return;
+  if(board.game.type==='song')captureStudy((a,s)=>s.song++);
   correct=true;cancelMic();silence();chime('yes');
   const b=board;
   stopSong();saveRound(b);
@@ -458,6 +492,7 @@ function schoolResult(){
   app.innerHTML=backdrop()+`<section class="finish paper">${character(sel)}
     <h1>${u.place} · 完成！</h1>${revision<0?starLine(yearProgress().stars):'<h2>'+piece(95,'cardArt')+' 阶段奖章</h2>'}
     <p>学完 ${u.parts.length} 段小课堂，完成 ${u.steps.length} 关。去学习册听听例句吧！</p>
+    ${revision<0?'<small>家长可在「设置 → 学习记录」查看单元报告。</small>':''}
     <div class="row">${button('map','回到地图')+button('album',ic('book')+'学习册','sky')+
     (festival?button('revision:'+Math.floor(data.unit/3),'阶段复习','pink'):'')+
     (next?button('advanceUnit','下一单元','primary'):'')}</div></section>`;
@@ -512,6 +547,7 @@ function lowerBurrows(b){
 function hitBurrow(b,id){
   const btn=burrowButton(id);
   if(!btn||btn.disabled||pop.open||document.hidden)return;
+  studyPick(b.prompt,id===b.order[b.picked.length],b.part.words[id][0]);
   if(id!==b.order[b.picked.length]){
     if(!b.still)btn.disabled=true;
     return schoolRetry('再听听，找找另一个。小星星还在哦！');

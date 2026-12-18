@@ -44,7 +44,20 @@ let revision=-1,run=null;
 const unitAt=i=>i!==undefined?schoolUnits[i]:revision<0?schoolUnits[data.unit]:revisions[revision];
 const yearProgress=()=>data.year[unitAt().id];
 const schoolCaption=()=>revision<0?bookLabel(data.unit):'阶段复习';
+function firstIncomplete(){
+  const next=schoolUnits.findIndex(u=>data.year[u.id].pos<u.steps.length);
+  return next<0?schoolUnits.length:next;
+}
+const unitLocked=i=>data.unitLock&&i>firstIncomplete();
+const reviewLocked=i=>data.unitLock&&firstIncomplete()<3*(i+1);
+function allowUnit(i){
+  if(!schoolUnits[i])return false;
+  if(!unitLocked(i))return true;
+  toast('先学完第 '+(firstIncomplete()+1)+' 单元吧！');
+  return false;
+}
 function beginSchool(section){
+  if(revision<0&&!allowUnit(data.unit))return;
   const u=unitAt(),r=yearProgress(),remaining=nextPart(u,r);
   const p=section??Math.max(remaining,0);
   if(!u.parts[p])return;
@@ -54,6 +67,7 @@ function beginSchool(section){
 }
 function beginRevision(i){
   if(!revisions[i])return;
+  if(reviewLocked(i))return toast('学完第 '+(3*i+1)+' 至 '+(3*i+3)+' 单元再来复习吧！');
   if(pop.open)closePop(false);
   revision=i;data.unit=3*i+2;beginSchool();
 }
@@ -76,10 +90,11 @@ function saveRound(b){
     b.back=run.single||next<0;
   }
   save();
+  if(b.finish&&revision<0)completeUnitReport(data.unit);
 }
 function revisionMenu(){
   modal(`<div class="modalTitle"><h2>阶段复习 · 集齐四枚奖章</h2>${round('close','close','关闭')}</div>
     <div class="festival">${revisions.map((u,i)=>button('revision:'+i,
       '<span>'+piece([0,11,48,34][i],'cardArt')+'</span><b>'+u.place+'</b><small>'+bookLabel(i*3)+'–U'+(i%2?6:3)+'</small>'+
-      (data.year[u.id].finished?ic('star')+'已获奖章':'去挑战'),'festivalCard')).join('')}</div>`,'schoolBook');
+      (reviewLocked(i)?ic('lock')+'待解锁':data.year[u.id].finished?ic('star')+'已获奖章':'去挑战'),'festivalCard')).join('')}</div>`,'schoolBook');
 }

@@ -46,6 +46,10 @@ def mobile_screen(browser):
         assert page.evaluate("Array.from(document.querySelectorAll('.phoneStops button:not([hidden])')).every(b=>b.offsetWidth>110&&b.offsetHeight>=68)")
         click(page,"mapTab:1")
         click(page,"phoneUnit:8")
+        assert page.evaluate("data.unit===0 && data.unitLock")
+        page.evaluate("data.unitLock=false;map()")
+        click(page,"mapTab:1")
+        click(page,"phoneUnit:8")
         assert page.evaluate("data.unit===8")
         click(page,"mapTab:2")
         assert page.locator(".spot:visible").count()==12
@@ -309,12 +313,13 @@ def animated_houses(page):
 
 def map_music(page):
     assert not page.locator("#radioSwitch, .musicBox, [data-a=nextSong], [data-a=toggleSong]").count()
-    assert page.evaluate("!!radio && islandSongs.length === 10")
+    assert page.evaluate("!!radio && islandSongs.length === 12")
     page.wait_for_function("!radio.paused && radio.currentTime > 0")
     # Observe actual end-of-track events, including wraparound, without any manual controls.
     for i in range(page.evaluate("islandSongs.length")):
         page.wait_for_function(f"songIndex === {i} && !radio.paused && radio.currentTime > 0")
-        assert page.evaluate("radio.getAttribute('src') === islandSongs[songIndex]")
+        assert page.evaluate("""radio.getAttribute('src') === islandSongs[songIndex][
+            radio.canPlayType('audio/ogg; codecs="opus"') ? 'file' : 'fallback']""")
         page.evaluate("radio.currentTime = radio.duration - .15")
     page.wait_for_function("songIndex === 0 && !radio.paused && radio.currentTime > 0")
     click(page, "sample")
@@ -328,7 +333,7 @@ def map_music(page):
     assert page.evaluate("radio.paused")
     toggle_map_sound(page)
     assert page.evaluate("!radio.paused")
-    print("PASS autoplay, ten offline tracks, loop and speech priority", flush=True)
+    print("PASS autoplay, twelve offline tracks, loop and speech priority", flush=True)
 
 
 def restricted_playback(browser):
@@ -372,7 +377,7 @@ def playback(page):
     click(page, "begin")
     assert page.evaluate("radio.paused")
     page.wait_for_function("lecture && lecture.phase === 1", timeout=35000)
-    assert not page.locator("[data-a=teachMove]").count()
+    assert page.locator("[data-a=teachMove]").inner_text()=="下一句"
     page.wait_for_function("lecture && lecture.phase === 3", timeout=85000)
     assert page.evaluate("""beats.join(',') === '0,1,2' &&
         clips.length === 1 + 2 * lecture.rows.length && clips[0][1] === lecture.part.note &&
@@ -386,6 +391,7 @@ def playback(page):
 
 
 def map_and_review(page, already_taught):
+    page.evaluate("data.unitLock=false;map()")
     assert page.locator(".spot").count() == 12
     assert page.locator(".spot .label strong").all_text_contents() == [str(i) for i in range(1, 13)]
     assert page.title() == "云朵英语岛 · Cloud Island"
@@ -485,7 +491,7 @@ def burrow_game(browser):
         page.goto(GAME)
         page.wait_for_selector("[data-a=begin]")
         page.evaluate("""() => {
-            data.unit=5;data.auto=false;
+            data.unitLock=false;data.unit=5;data.auto=false;
             const {p,g}=unitAt().steps.find(s=>s.game.type==='mole');
             yearProgress().seen=15;run={p,g};schoolView();
         }""")
@@ -541,7 +547,7 @@ def learning_support(browser):
     page.evaluate("""() => {
       data.auto=false;
       window.loadActivity=(type,unit=0)=>{
-        data.unit=unit;
+        data.unitLock=false;data.unit=unit;
         const {p,g}=unitAt().steps.find(s=>s.game.type===type);
         yearProgress().seen=15;run={p,g};schoolView();
       };
@@ -558,6 +564,9 @@ def learning_support(browser):
       act('pick:'+wrong);act('pick:'+wrong)
     }""")
     assert page.locator(".tryThis").inner_text()==page.evaluate("board.model")
+    click(page,"showClue")
+    assert page.locator(".schoolPrompt .wordStart").inner_text()==page.evaluate("board.model[0]+'…'")
+    assert page.locator(".hearChoice .wordStart").count()==3
     page.evaluate("loadActivity('trail',2)")
     assert page.evaluate("board.lines.length===2")
     click(page,"schoolHear")
@@ -590,6 +599,142 @@ def learning_support(browser):
     assert not errors, errors
     page.close()
     print("PASS card hints, grouped listening, train cues and sticker reload",flush=True)
+
+
+def unit_reporting(browser):
+    page=browser.new_page(viewport={"width":1366,"height":768})
+    page.context.set_offline(True)
+    page.set_default_timeout(6000)
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.goto(GAME)
+    page.wait_for_selector("#atlas")
+    def records():
+        click(page,"setup")
+        click(page,"tab:3")
+        assert not page.locator("#unitReports").is_visible()
+        page.fill("#gateAnswer",str(page.evaluate("parentProduct")))
+        click(page,"unlock")
+        assert page.locator(".reportLink").count()==12
+    assert page.locator(".spot.locked").count()==11
+    click(page,"select:1")
+    assert page.evaluate("sel===0 && scene==='map'")
+    records()
+    page.uncheck("[name=unitLock]")
+    click(page,"save")
+    click(page,"select:4")
+    page.reload()
+    page.wait_for_selector("#atlas")
+    assert page.evaluate("!data.unitLock && sel===4")
+    records()
+    page.check("[name=unitLock]")
+    click(page,"save")
+    assert page.evaluate("data.unitLock && sel===0")
+    page.evaluate("""() => {
+        data.auto=data.sound=false;
+        act('begin');act('teachSkip');
+        act('left:0');act('right:1');act('right:0');
+        for (const i of board.cards)if(i){act('left:'+i);act('right:'+i)}
+        act('schoolNext');
+        schoolVoice(['secret spoken sample']);
+        schoolVoice(['other result',board.model]);act('schoolNext');
+        act('chat');sendChat('private classroom text');act('returnTeacher');
+        act('self');act('map');
+    }""")
+    assert page.evaluate("""() => {
+        const s=unitEvidence(0);
+        return s.voice.miss===1 && s.voice.alternate===1 && s.voice.self===1 &&
+          s.a.chat.typed===1 && s.a.chat.answers===1 && s.total.miss===1 &&
+          s.total.first===4 && s.total.firstOK===3 && !JSON.stringify(data).includes('private classroom text');
+    }""")
+    page.evaluate("""() => {
+        window.reportCalls=[];
+        window.fetch=async(url,opts)=>{
+          reportCalls.push(opts.body);
+          return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({
+            overview:'配对有过误选，之后完成了练习。',speaking:'建议在安静环境中再试。',practice:[{id:0,how:'看图说一说。'}]
+          })}}]})};
+        };
+        data.llm={enabled:true,url:'https://example.invalid/report',model:'mock'};
+        const u=unitAt(),r=yearProgress();
+        r.counts=u.parts.map(p=>p.games.length);r.counts[3]--;r.pos=u.steps.length-1;r.seen=15;
+        beginSchool();
+        while(!correct)act('pick:'+board.options.indexOf(board.model));
+        act('schoolNext');act('advanceUnit')
+    }""")
+    page.wait_for_function("!reportJobs.size")
+    assert page.evaluate("""sel===1 && reportCalls.length===1 &&
+        !/secret spoken|private classroom/.test(reportCalls[0]) && !!unitEvidence(0).a.report && !unitEvidence(1).a.report""")
+    page.reload()
+    page.wait_for_selector("#atlas")
+    assert page.locator(".spot.locked").count()==10
+    records()
+    click(page,"report:0")
+    assert "看图说一说" in page.locator("#reportDetail").inner_text()
+    page.evaluate("window.fetch=async()=>({ok:true,json:async()=>({choices:[]})})")
+    click(page,"makeReport:0")
+    page.wait_for_function("reportErrors.has(0)")
+    assert "看图说一说" in page.locator("#reportDetail").inner_text()
+    for w,h in [(1366,768),(1920,1080),(390,844)]:
+        page.set_viewport_size({"width":w,"height":h})
+        assert page.evaluate("$('.parentStudy').scrollWidth <= $('.parentStudy').clientWidth+1")
+    click(page,"reports")
+    click(page,"report:1")
+    assert "暂无样本" in page.locator("#reportDetail").inner_text()
+    assert not errors,errors
+    page.close()
+    print("PASS parent gate, sequential unlock, real attempts, private report request, persistence and recovery",flush=True)
+
+
+def trial_feedback(browser):
+    page=browser.new_page(viewport={"width":1366,"height":768})
+    page.context.set_offline(True)
+    page.set_default_timeout(5000)
+    page.add_init_script("Object.defineProperty(window,'speechSynthesis',{value:undefined})")
+    page.goto(GAME)
+    page.wait_for_selector("#atlas")
+    page.evaluate("data.unitLock=false;map()")
+    for w,h in [(390,844),(844,390),(1920,1080),(1366,768)]:
+        page.set_viewport_size({"width":w,"height":h})
+        box=page.locator("[data-a=sample]").bounding_box()
+        assert min(box["width"],box["height"])>=44
+    click(page,"begin")
+    assert "我读完了" in page.locator("#reel").inner_text()
+    click(page,"phase:1")
+    click(page,"teachMove")
+    assert page.evaluate("lecture.index===1 && lecture.playing && audioObj && !audioObj.paused")
+    click(page,"teachPlay")
+    click(page,"teachMove")
+    assert page.evaluate("lecture.index===2 && !lecture.playing && !audioObj")
+    click(page,"teachExit")
+    click(page,"chat")
+    click(page,"chooseReply:0")
+    for text in ["apple","banana"]:
+        page.evaluate("s=>sendChat(s)",text)
+        assert page.evaluate("""s=>chatLast[0]==='How are you?' &&
+            audioObj.getAttribute('src')===courseClip(s) && !voiceNoticeShown""",text)
+        assert page.locator(".quickAnswers > div").count()==2
+    assert "香蕉" in page.locator("#teacherBubble").inner_text()
+    click(page,"chooseReply:1")
+    assert "接上啦" in page.locator("#teacherBubble").inner_text()
+    click(page,"returnTeacher")
+    page.evaluate("""() => {
+      for(const i of [18,21,22,80,121,123])img['piece'+i]='./missing/piece'+i+'.webp';
+      notebook(5)
+    }""")
+    page.wait_for_function("document.querySelectorAll('.wordShelf .sheetPiece').length===5")
+    assert page.locator(".vocabBtn").filter(has_text="far").locator("svg.cardArt").count()==1
+    page.evaluate("""async() => {
+      const sheet=new Image();sheet.src=img.cards;await sheet.decode();
+      for(const u of schoolUnits)data.year[u.id].counts=u.parts.map(p=>p.games.length);
+      stickerBook()
+    }""")
+    page.wait_for_selector(".sticker:first-child .sheetPiece")
+    assert page.locator(".collected").count()==48
+    page.wait_for_function("""[...document.querySelectorAll('.collected')].every(e=>
+        e.querySelector('.sheetPiece') || e.querySelector('img')?.naturalWidth>0)""")
+    page.close()
+    print("PASS missing art, offline cues, topic recovery, manual advance and touch sizes",flush=True)
 
 
 def ask_teacher(browser):
@@ -768,7 +913,7 @@ def upgrade_credentials(browser):
         await new Promise(resolve=>{
           const req=indexedDB.open('CloudIslandClub',2);
           req.onupgradeneeded=()=>{
-            req.result.createObjectStore('player').put({...defaults(),unit:5,aiService:'sg'},'v1');
+            req.result.createObjectStore('player').put({...defaults(),unit:5,unitLock:false,aiService:'sg'},'v1');
             const messages=req.result.createObjectStore('teacherMessages',{autoIncrement:true});
             messages.createIndex('session','session');
             messages.add({session:'old',text:'hello'});
@@ -799,7 +944,7 @@ def teacher_history(browser):
         await new Promise(resolve=>indexedDB.deleteDatabase('CloudIslandClub').onsuccess=resolve);
         await new Promise(resolve=>{
           const req=indexedDB.open('CloudIslandClub',1);
-          req.onupgradeneeded=()=>req.result.createObjectStore('player').put({...defaults(),unit:2,auto:false},'v1');
+          req.onupgradeneeded=()=>req.result.createObjectStore('player').put({...defaults(),unit:2,unitLock:false,auto:false},'v1');
           req.onsuccess=()=>{req.result.close();resolve()};
         });
     }""")
@@ -847,7 +992,7 @@ def feedback_and_audio(browser):
     page.wait_for_selector("[data-a=begin]")
     page.set_default_timeout(6000)
     page.evaluate("""() => {
-        data.rate=.7;
+        data.unitLock=false;data.rate=.7;
         data.auto=false;
     }""")
     click(page, "album:0")
@@ -933,6 +1078,8 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="chrome", headless=True,
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
+        unit_reporting(browser)
+        trial_feedback(browser)
         ask_teacher(browser)
         burrow_game(browser)
         learning_support(browser)

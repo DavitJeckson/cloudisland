@@ -31,9 +31,9 @@ app.classList.add('talking');let chinese=/[\u3400-\u9fff]/.test(line),rate=slow?
 let complete=()=>{if(seq===voiceSeq){utter=null;app.classList.remove('talking');setTimeout(next,hooks.gap??220)}};
 function bundled(){
 if(seq!==voiceSeq)return;
-if(chinese&&!Object.hasOwn(speechFiles,line)){zhWarning();complete();return}
+if(chinese&&!Object.hasOwn(speechFiles,line)){if(!hooks.optional)zhWarning();complete();return}
 const parts=Object.hasOwn(speechFiles,line)?[line]:line.replace(/[.]$/,'').split(', ');
-if(!parts.every(x=>Object.hasOwn(speechFiles,x))){voiceWarning();complete();return}
+if(!parts.every(x=>Object.hasOwn(speechFiles,x))){if(!hooks.optional)voiceWarning();complete();return}
 let j=0;
 function playPart(){if(seq!==voiceSeq)return;if(j>=parts.length){audioObj=null;complete();return}
 const a=audioObj=new Audio(courseClip(parts[j++],role));a.playbackRate=Math.max(.5,rate);a.onended=playPart;
@@ -169,6 +169,6 @@ function coachVoice(raw){
 }
 async function handleVoice(arr){
 if(!arr.length)return micFail('没听清，再试试看。');
-if(scene==='chat'){micUI();$('#msg').value=arr[0].slice(0,160);sendChat($('#msg').value);return}
+if(scene==='chat'){micUI();$('#msg').value=arr[0].slice(0,160);sendChat($('#msg').value,'voice');return}
 if(scene==='school')return schoolVoice(arr);
 }

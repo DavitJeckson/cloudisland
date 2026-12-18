@@ -28,6 +28,7 @@ assert.equal(migrate({book:2,unit:4}).unit,0);
 assert.equal(migrate(old).unit,10);
 assert.ok(!app.innerHTML.includes('场景冒险'));
 const seen=new Set();
+data.unitLock=true;
 let games=0,lectures=0;
 for(let cycle=0;cycle<2;cycle++){
   selectUnit(0);act('begin');
@@ -170,6 +171,21 @@ for(let cycle=0;cycle<2;cycle++){
 assert.equal(seen.size,12);
 assert.equal(lectures,allCourses.reduce((n,u)=>n+u.parts.length,0));
 assert.equal(stars(),36);
+assert.equal(Object.keys(data.learning).length,12);
+for(const i of schoolUnits.keys()){
+  const e=unitEvidence(i);
+  assert.ok(e.a.completed&&e.items.length&&e.voice.self&&e.voice.miss);
+  assert.equal(e.total.ok+e.total.miss,e.sections.reduce((sum,s)=>sum+(s.pick||0),0));
+  assert.ok(e.total.firstOK<=e.total.first&&e.total.first<=e.total.ok+e.total.miss);
+  assert.ok(e.items.every(x=>typeof x.text==='string'&&x.text.length));
+  assert.ok(reportDetail(i).includes(e.u.place));
+  assert.ok(!JSON.stringify(reportRequest(e)).includes('wrong answer'));
+}
+assert.ok(!JSON.stringify(data.learning).includes('wrong answer'));
+assert.equal(data.unitLock,true);
+assert.ok(!reviewLocked(3));
+assert.throws(()=>parseReport({choices:[{message:{content:{overview:'表现积极',speaking:'样本不足',practice:[{id:999,how:'跟着读'}]}}}]},[]));
+console.log('PASS 12 unit reports, all activity counters, privacy and invalid model evidence');
 const full=JSON.parse(JSON.stringify({...backup,year:data.year}));
 assert.deepEqual(readProgress(full),data.year);
 full.year['1-1'].pos=999;

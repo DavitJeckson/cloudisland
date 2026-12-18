@@ -158,3 +158,35 @@
  html:not(.turn) .islandYear .dock{padding:.25em .7em .5em}
  html:not(.turn) .phoneStops .pal{height:69%}
 }
+
+.islandYear .spot.locked .label{background:#e4f0f4;color:#476681;box-shadow:inset 0 -.15em #c1d6dc,0 .2em #4e7b93,0 .35em .5em #17476744}
+.islandYear .spot.locked .label strong{background:#597c95}
+.spot.locked .i-lock,.unitTabs .i-lock{width:.95em;height:.95em;flex:none;color:#44627a}
+.phoneStops .lockMark{position:absolute;right:.4em;top:.45em;display:flex;align-items:center;gap:.25em;background:#214663df;color:white;border-radius:1em;font-size:.76em;padding:.3em .55em}
+.schoolBook .unitTabs button{padding-inline:.25em;gap:.12em}
+.parentStudy{font-size:.94em;line-height:1.55;overflow-wrap:anywhere}
+.parentStudy label{font-weight:800;color:#185779;white-space:normal;cursor:pointer}
+.parentStudy .sub,.parentStudy small{color:#44617a;line-height:1.55}
+.parentStudy p{margin:.4em 0 1em}
+.parentStudy h3{font-size:1.08em;color:#0b6270;margin:.95em 0 .45em}
+#unitReports,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em}
+.reportLink.btn{display:grid;grid-template-columns:2.6em 1fr auto;padding:.62em .45em;white-space:normal;text-align:left;gap:.42em;font-size:.92em}
+.reportLink .pal{width:100%;height:3.1em;object-fit:contain}
+.reportLink small,.metrics b{display:block;margin-top:.24em}
+.reportLink strong{font-size:.85em;color:#166880}
+.reportHead{display:flex;align-items:center;gap:1em;margin-bottom:.65em}
+.metrics>div,.reportAI{border-radius:.95em;background:#e9f6fd;padding:.65em .9em}
+.metrics b{color:#114e7a}
+.reportAI{background:#e3f6ed;border:1px solid #a2d7c5}
+.reportAI h3{margin-top:.1em}
+.reportAI p:last-child{margin-bottom:.1em}
+.parentStudy table{width:100%;text-align:left;border-collapse:collapse;font-size:.93em}
+.parentStudy td,.parentStudy th{padding:.4em;border-bottom:1px solid #c4dce2}
+.parentStudy th{color:#214867;background:#e5f3fa}
+.parentStudy summary{cursor:pointer;color:#086594;padding:.48em 0;font-weight:700}
+@media(max-width:640px){
+  #unitReports{grid-template-columns:1fr}
+  .parentStudy table{font-size:.85em}
+  .parentStudy td,.parentStudy th{padding:.35em .18em}
+  .parentStudy .metrics>div{padding:.6em}
+}

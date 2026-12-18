@@ -11,6 +11,11 @@ const context={Audio,document,Image:class{},location:{hostname:'test'},matchMedi
 const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/game.js'),'utf8').replace(/\ninit\(\);/,'\n');
 vm.runInNewContext(source+`
 data.auto=data.sound=false;map();
+assert.ok(data.unitLock);
+for(const a of ['select:1','phoneUnit:2','schoolStudy:4:0','album:3','revision:0','advanceUnit']){
+  act(a);assert.equal(data.unit,0);assert.equal(scene,'map');assert.equal(revision,-1);
+}
+data.unitLock=false;
 for(let i=0;i<schoolUnits.length;i++){
   selectUnit(i);
   openChat();assert.equal(chat.length,0);sendChat(chatLine(i)[2]);assert.equal(chat.length,2);
