@@ -1,5 +1,5 @@
 """Offline Chrome checks. Shift clock readings instead of waiting a full day."""
-from classroom_browser import GAME, click, sync_playwright
+from classroom_browser import GAME, click, resize_game, sync_playwright
 
 
 def verify_parent(p, action):
@@ -122,7 +122,7 @@ def test_music_volume(p):
     click(p,'close')
     assert p.evaluate("radio.volume===.75")
     for w,h,level in [(390,844,0),(1920,1080,67)]:
-        p.set_viewport_size(dict(width=w,height=h))
+        resize_game(p,w,h)
         click(p,'setup')
         assert p.evaluate("pop.scrollWidth===pop.clientWidth && $('#musicVolume').offsetWidth>65")
         volume.fill(str(level))

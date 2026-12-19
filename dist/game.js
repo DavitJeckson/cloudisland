@@ -694,15 +694,15 @@ function confetti(){clearTimeout(confettiTimer);let fx=$('#fx');fx.innerHTML=Arr
 function act(a){
 if(timeLocked())return;
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
+if(k==='wideHint')return toggleScreen();
 if(scene==='school'&&(board.rewarding||board.practising)&&k!=='map')return;
 if(k==='chat')return openChat();
 if(lecture)return lectureAction(k,i);
-if(['select','phoneUnit','schoolStudy','schoolWord','schoolExtra','schoolLine','album'].includes(k)&&!allowUnit(i??data.unit))return;
+if(['select','schoolStudy','schoolWord','schoolExtra','schoolLine','album'].includes(k)&&!allowUnit(i??data.unit))return;
 switch(k){
 case 'wishTree':return showWishTree();
 case 'wishWrite':case 'wishPick':case 'wishSave':case 'wishParent':case 'wishGrant':return wishAction(k,i);
-case 'mapTab':return switchMapTab(i);
-case 'phoneUnit':case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
+case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
 case 'begin':return beginSchool();
 case 'map':return map();
 case 'stickers':return stickerBook();
@@ -774,6 +774,8 @@ function migrate(saved){
   return state;
 }
 async function init(){
+  syncScreen();
+  app.insertAdjacentHTML('afterend',wideHint());
   try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:'cn'}catch(e){db=null}
   await restoreCredentials();
   await initLimits();
@@ -789,18 +791,6 @@ const hosts=[
 ].map(([name,role,x,y])=>({name,role,x,y}));
 const piece=(i,cls='')=>`<img class="piece ${cls}" data-piece="${i}" src="${img['piece'+i]}" alt="" draggable="false">`;
 const sunny=(i,cls='')=>`<img class="sunnyYear ${cls}" src="${img['sun'+i]}" alt="Sunny" draggable="false">`;
-function phoneUnits(){
-  return `<div class="mapTabs" aria-label="切换选课视图">
-    ${['上册','下册','全岛地图'].map((t,i)=>button('mapTab:'+i,t)).join('')}</div>
-    <div class="phoneStops">${schoolUnits.map((u,i)=>`<button data-a="phoneUnit:${i}" style="background-image:url(${img['site'+i]})">
-      ${character(i)}<strong>${i+1}</strong><span>${u.place}</span>${unitLocked(i)?'<b class="lockMark">'+ic('lock')+'待解锁</b>':starLine(data.year[u.id].stars)}
-    </button>`).join('')}</div>`;
-}
-function switchMapTab(tab){
-  $('.islandYear').classList.toggle('atlasView',tab===2);
-  $$('.mapTabs button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===tab)));
-  $$('.phoneStops button').forEach((btn,i)=>btn.hidden=Math.floor(i/6)!==tab);
-}
 function map(){
   if(scene==='chat')clearChat();
   if(unitLocked(data.unit))data.unit=firstIncomplete();
@@ -810,7 +800,6 @@ function map(){
       <nav>${button('wishTree',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
       button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'问老师','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
     </header>
-    ${phoneUnits()}
     <div class="mapField">
     <img class="island" id="atlas" src="${img.atlas}" alt="云朵英语岛，十二个学习地点" draggable="false">
     <canvas id="tide" aria-hidden="true" width="1672" height="941"></canvas>
@@ -831,7 +820,6 @@ function map(){
     </div>
     <section id="unitDock" class="dock paper" aria-live="polite"></section>
     ${db?'':'<small class="noStore">浏览器未开放存档，仅本次有效</small>'}</div>`;
-  switchMapTab(Math.floor(sel/6));
   selectUnit(sel);
   startIsland();
   music();
@@ -841,7 +829,6 @@ function selectUnit(index){
   silence();
   data.unit=sel=index;
   const unit=unitAt(),r=yearProgress(),step=unit.parts[nextPart(unit,r)];
-  $$('.phoneStops button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
   $$('.stops .spot').forEach((el,i)=>{
     el.classList.toggle('chosen',i===index);
     el.setAttribute('aria-pressed',String(i===index));
@@ -1916,7 +1903,7 @@ function teach(part,caption,onReady=null){
       <p>${esc(part.note)}</p>
       ${rows.map(([en,zh],i)=>button('teachHear:'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
     </section>
-  </div>`,'cinema');
+  </div>${wideHint()}`,'cinema');
   if(data.auto&&data.sound&&lecture.phase!==3)playLecture();
   else drawLecture();
 }
@@ -3845,11 +3832,24 @@ function screenActive(){
 function screenLabel(){
   return screenActive()?ic('shrink')+'退出全屏':ic('expand')+'全屏';
 }
+function wideHint(){
+  return `<button type="button" class="wideHint" data-a="wideHint">${ic('expand')}建议全屏显示，效果更佳</button>`;
+}
 function syncScreen(){
   const active=screenActive();
-  const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-  document.documentElement.classList.toggle('turn',active&&mobile&&innerHeight>innerWidth);
-  const shortcut=$('[data-a=mapScreen]');
+  // Use the same desktop canvas for portrait previews and the landscape-lock fallback.
+  const root=document.documentElement,portrait=innerHeight>=innerWidth;
+  root.classList.toggle('portrait',portrait);
+  root.classList.toggle('turn',portrait&&active);
+  if(portrait){
+    const width=1280,height=720;
+    const scale=active?Math.min(innerHeight/width,innerWidth/height):innerWidth/width;
+    root.style.setProperty('--desktop-width',width+'px');
+    root.style.setProperty('--desktop-height',height+'px');
+    root.style.setProperty('--fit',scale);
+    root.style.setProperty('--preview-height',height*scale+'px');
+  }
+  const shortcut=$('.mapScreen');
   if(shortcut){
     shortcut.innerHTML=ic(active?'shrink':'expand');
     shortcut.title=active?'退出全屏':'全屏';

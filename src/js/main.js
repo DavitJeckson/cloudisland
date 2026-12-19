@@ -84,15 +84,15 @@ function confetti(){clearTimeout(confettiTimer);let fx=$('#fx');fx.innerHTML=Arr
 function act(a){
 if(timeLocked())return;
 let [k,i,j]=a.split(':');if(i!=null)i=+i;if(j!=null)j=+j;
+if(k==='wideHint')return toggleScreen();
 if(scene==='school'&&(board.rewarding||board.practising)&&k!=='map')return;
 if(k==='chat')return openChat();
 if(lecture)return lectureAction(k,i);
-if(['select','phoneUnit','schoolStudy','schoolWord','schoolExtra','schoolLine','album'].includes(k)&&!allowUnit(i??data.unit))return;
+if(['select','schoolStudy','schoolWord','schoolExtra','schoolLine','album'].includes(k)&&!allowUnit(i??data.unit))return;
 switch(k){
 case 'wishTree':return showWishTree();
 case 'wishWrite':case 'wishPick':case 'wishSave':case 'wishParent':case 'wishGrant':return wishAction(k,i);
-case 'mapTab':return switchMapTab(i);
-case 'phoneUnit':case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
+case 'select':if(i===data.unit)return beginSchool();selectUnit(i);chime('pick');return;
 case 'begin':return beginSchool();
 case 'map':return map();
 case 'stickers':return stickerBook();
@@ -164,6 +164,8 @@ function migrate(saved){
   return state;
 }
 async function init(){
+  syncScreen();
+  app.insertAdjacentHTML('afterend',wideHint());
   try{data=migrate(await openDB());aiService=Object.hasOwn(aiServices,data.aiService)?data.aiService:'cn'}catch(e){db=null}
   await restoreCredentials();
   await initLimits();

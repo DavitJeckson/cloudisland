@@ -6,18 +6,6 @@ const hosts=[
 ].map(([name,role,x,y])=>({name,role,x,y}));
 const piece=(i,cls='')=>`<img class="piece ${cls}" data-piece="${i}" src="${img['piece'+i]}" alt="" draggable="false">`;
 const sunny=(i,cls='')=>`<img class="sunnyYear ${cls}" src="${img['sun'+i]}" alt="Sunny" draggable="false">`;
-function phoneUnits(){
-  return `<div class="mapTabs" aria-label="切换选课视图">
-    ${['上册','下册','全岛地图'].map((t,i)=>button('mapTab:'+i,t)).join('')}</div>
-    <div class="phoneStops">${schoolUnits.map((u,i)=>`<button data-a="phoneUnit:${i}" style="background-image:url(${img['site'+i]})">
-      ${character(i)}<strong>${i+1}</strong><span>${u.place}</span>${unitLocked(i)?'<b class="lockMark">'+ic('lock')+'待解锁</b>':starLine(data.year[u.id].stars)}
-    </button>`).join('')}</div>`;
-}
-function switchMapTab(tab){
-  $('.islandYear').classList.toggle('atlasView',tab===2);
-  $$('.mapTabs button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===tab)));
-  $$('.phoneStops button').forEach((btn,i)=>btn.hidden=Math.floor(i/6)!==tab);
-}
 function map(){
   if(scene==='chat')clearChat();
   if(unitLocked(data.unit))data.unit=firstIncomplete();
@@ -27,7 +15,6 @@ function map(){
       <nav>${button('wishTree',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
       button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'问老师','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
     </header>
-    ${phoneUnits()}
     <div class="mapField">
     <img class="island" id="atlas" src="${img.atlas}" alt="云朵英语岛，十二个学习地点" draggable="false">
     <canvas id="tide" aria-hidden="true" width="1672" height="941"></canvas>
@@ -48,7 +35,6 @@ function map(){
     </div>
     <section id="unitDock" class="dock paper" aria-live="polite"></section>
     ${db?'':'<small class="noStore">浏览器未开放存档，仅本次有效</small>'}</div>`;
-  switchMapTab(Math.floor(sel/6));
   selectUnit(sel);
   startIsland();
   music();
@@ -58,7 +44,6 @@ function selectUnit(index){
   silence();
   data.unit=sel=index;
   const unit=unitAt(),r=yearProgress(),step=unit.parts[nextPart(unit,r)];
-  $$('.phoneStops button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
   $$('.stops .spot').forEach((el,i)=>{
     el.classList.toggle('chosen',i===index);
     el.setAttribute('aria-pressed',String(i===index));

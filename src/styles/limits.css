@@ -15,7 +15,7 @@
 #timePanel label,.timeFields label{display:flex;align-items:center;justify-content:space-between;gap:.4em;margin:.5em 0}
 #timePanel input,.timeFields input{background:#f1f9ff;border-radius:.7em;color:#183361;width:5.5em;min-height:44px;font-size:1em;text-align:center}
 .prefs .tabs{flex-wrap:wrap}
-@media(max-width:740px){html:not(.turn) .prefs .tabs [data-a="tab:4"]{grid-column:auto}}
+@media (orientation:landscape) and (max-width:740px){.prefs .tabs [data-a="tab:4"]{grid-column:auto}}
 #schoolFeedback.praising{align-self:end;justify-self:center;background:#dbfaed;color:#066e57;font-size:max(15px,1em);font-weight:900;border-radius:2em;padding:0 1em;line-height:1.8}
 #schoolFeedback.praising .ic{vertical-align:middle;margin-right:.35em}
 .voiceDock{justify-content:center;flex-wrap:wrap;max-width:100%}

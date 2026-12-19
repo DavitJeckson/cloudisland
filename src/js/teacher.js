@@ -29,7 +29,7 @@ function teach(part,caption,onReady=null){
       <p>${esc(part.note)}</p>
       ${rows.map(([en,zh],i)=>button('teachHear:'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
     </section>
-  </div>`,'cinema');
+  </div>${wideHint()}`,'cinema');
   if(data.auto&&data.sound&&lecture.phase!==3)playLecture();
   else drawLecture();
 }

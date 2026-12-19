@@ -1,9 +1,7 @@
 .islandBrand{display:flex;align-items:center;gap:.14em}
 .gradeLogo{width:max(44px,calc(5.6 * var(--u)));transform:rotate(-3deg);filter:drop-shadow(0 2px 1px #16619955)}
-@media (orientation:portrait) and (max-width:850px){
-  html:not(.turn) .gradeLogo{width:min(16vw,76px)}
-}
-dialog.wishView{padding:0;width:min(95vw,137dvh,1440px);max-height:96dvh;max-width:96vw;font-size:clamp(14px,min(1.62vw,2.38dvh),24px);background:#101c67;color:white;border:3px solid #ffdf90;box-shadow:0 0 0 4px #483b76,0 12px 44px #0b113f80;overflow:auto}
+
+dialog.wishView{padding:0;width:min(calc(95 * var(--vw)),calc(137 * var(--dvh)),1440px);max-height:calc(96 * var(--dvh));max-width:calc(96 * var(--vw));font-size:clamp(14px,min(calc(1.62 * var(--vw)),calc(2.38 * var(--dvh))),24px);background:#101c67;color:white;border:3px solid #ffdf90;box-shadow:0 0 0 4px #483b76,0 12px 44px #0b113f80;overflow:auto}
 .wishView::backdrop{background:#081740cc;backdrop-filter:blur(6px)}
 .wishScene,.wishPainting{position:relative}
 .wishPainting>img{width:100%;aspect-ratio:3/2;display:block}
@@ -22,25 +20,14 @@ dialog.wishView{padding:0;width:min(95vw,137dvh,1440px);max-height:96dvh;max-wid
 .wishRibbon b{font-size:1.22em;color:#874217}
 .wishRibbon p{font-size:.9em;margin:.08em 0 0;line-height:1.45;overflow-wrap:anywhere}
 .wishRibbon .btn,.wishCard .btn{min-height:44px}
-.wishCard{width:min(32em,94vw)}
+.wishCard{width:min(32em,calc(94 * var(--vw)))}
 .wishCard .btn.round{min-width:44px;flex:none}
 .wishCard .row{margin-top:1em;flex-wrap:wrap}
 .wishCard input,.wishCard blockquote{display:block;font-size:1.1em;background:#fff;width:100%;margin:.7em 0;border:2px solid #a9dcf2;border-radius:.78em;padding:.64em .9em;overflow-wrap:anywhere;user-select:text}
 .wishCard blockquote{background:#fff1bf;border-color:#f5cc62;text-align:center;color:#864d15}
-@media (orientation:portrait){
-  html:not(.turn) .wishScene{display:flex;flex-direction:column}
-  html:not(.turn) .wishScene header{position:static;order:-1;align-items:center;padding:.7em 1em .35em}
-  html:not(.turn) .wishScene header>div{display:flex;align-items:center;gap:1em}
-  html:not(.turn) .wishScene header span{margin:0}
-  html:not(.turn) .wishRibbon{position:relative;inset:auto;transform:none;flex-direction:column;width:94%;margin:-1em auto .85em;padding:1em;text-align:center}
-  html:not(.turn) .wishRibbon p{font-size:1em}
-  html:not(.turn) .wishRibbon img{width:4.6em;height:4.8em;bottom:auto;top:-4.45em;left:calc(50% - 2.3em)}
-  html:not(.turn) .wishRibbon .btn{width:80%}
-}
+
 @media (orientation:landscape) and (max-height:500px){
   .wishScene header{font-size:.84em}
   .wishRibbon{font-size:.83em;width:94%;padding:.42em .83em .6em 5.1em}
   .wishRibbon img{width:4.8em;height:5em}
 }
-.turn dialog.wishView[open]{width:min(94dvh,135vw);max-height:96vw;font-size:clamp(11px,2.55vw,20px)}
-.turn .wishRibbon{width:94%}

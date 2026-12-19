@@ -20,6 +20,15 @@ def click(page, action):
     page.locator(f'[data-a="{action}"]').first.click()
 
 
+def resize_game(page, width, height):
+    page.set_viewport_size(dict(width=width, height=height))
+    # Resizing the browser can return before the page receives its resize event.
+    page.wait_for_function("""([w,h]) => {
+        const r=document.querySelector('#app').getBoundingClientRect();
+        return Math.abs(r.width-w)<1 && Math.abs(r.height-(w<=h?w*9/16:h))<1;
+    }""", arg=[width,height])
+
+
 def toggle_map_sound(page):
     assert not page.locator(".tophud [data-a=sound]").count()
     before = page.evaluate("data.sound")
@@ -30,7 +39,7 @@ def toggle_map_sound(page):
 
 
 def mobile_screen(browser):
-    for width, height in [(320, 640), (390, 844)]:
+    for width, height in [(320, 640), (390, 844), (768, 1024)]:
         page = browser.new_page(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True)
         page.context.set_offline(True)
         page.goto(GAME)
@@ -43,19 +52,33 @@ def mobile_screen(browser):
                 return r.top>=map.top && r.left>=0 && r.right<=map.right;
             });
         }""")
-        assert page.locator(".phoneStops button:visible").count()==6
-        assert page.evaluate("Array.from(document.querySelectorAll('.phoneStops button:not([hidden])')).every(b=>b.offsetWidth>110&&b.offsetHeight>=68)")
-        click(page,"mapTab:1")
-        click(page,"phoneUnit:8")
+        assert page.locator(".spot:visible").count()==12
+        assert page.evaluate("""() => {
+            const r=$('.islandYear').getBoundingClientRect(), hint=$('.wideHint').getBoundingClientRect();
+            return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-r.width*9/16)<1 &&
+                   Math.abs(r.top+r.bottom-innerHeight)<1 && hint.top>r.bottom &&
+                   hint.height>=44 && hint.bottom<=innerHeight && $('.dock').getBoundingClientRect().bottom<=r.bottom;
+        }""")
+        click(page,"select:8")
         assert page.evaluate("data.unit===0 && data.unitLock")
         page.evaluate("data.unitLock=false;map()")
-        click(page,"mapTab:1")
-        click(page,"phoneUnit:8")
+        click(page,"select:8")
         assert page.evaluate("data.unit===8")
-        click(page,"mapTab:2")
-        assert page.locator(".spot:visible").count()==12
-        click(page,"mapTab:0")
-        click(page,"phoneUnit:0")
+        click(page,"select:0")
+        click(page,"begin")
+        page.wait_for_selector(".cinema")
+        assert page.evaluate("""() => {
+            const r=pop.getBoundingClientRect();
+            return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-r.width*9/16)<1 &&
+                   Math.abs(r.top+r.bottom-innerHeight)<1 && $('.cinema .wideHint').getBoundingClientRect().top>r.bottom;
+        }""")
+        if width==390:
+            page.locator(".cinema .wideHint").click()
+            page.wait_for_selector("html.turn",state="attached")
+            assert page.evaluate("lecture.phase===0 && pop.open")
+            page.evaluate("toggleScreen()")
+            page.wait_for_selector(".cinema .wideHint")
+        click(page,"teachExit")
         click(page, "setup")
         click(page, "tab:0")
         assert not page.locator("#aiSecret").is_visible()
@@ -64,12 +87,13 @@ def mobile_screen(browser):
         click(page, "unlock")
         assert page.locator("#aiSecret").is_visible()
         assert page.evaluate("document.querySelector('.savebar').getBoundingClientRect().bottom <= innerHeight")
-        assert page.evaluate("['setup','mapScreen','sample'].every(k=>{const r=document.querySelector('[data-a='+k+']').getBoundingClientRect();return r.width>=44&&r.height>=44})")
+        assert page.evaluate("pop.scrollWidth===pop.clientWidth")
         click(page,"tab:2")
         page.locator(".consent").scroll_into_view_if_needed()
         assert page.evaluate("$('.consent').getBoundingClientRect().bottom<=$('.savebar').getBoundingClientRect().top")
         click(page, "close")
-        click(page, "mapScreen")
+        click(page, "wideHint")
+        page.wait_for_selector(".wideHint",state="hidden")
         page.wait_for_selector("html.turn", state="attached", timeout=4000)
         assert page.locator(".mapScreen").get_attribute("aria-label") == "退出全屏"
         click(page, "setup")
@@ -82,6 +106,14 @@ def mobile_screen(browser):
         click(page, "fullscreen")
         page.wait_for_function("!screenActive() && !document.documentElement.classList.contains('turn')")
         assert page.locator(".mapScreen").get_attribute("aria-label") == "全屏"
+        click(page, "close")
+        page.wait_for_selector(".wideHint")
+        resize_game(page,height,width)
+        page.wait_for_selector(".wideHint",state="hidden")
+        assert page.locator(".spot:visible").count()==12
+        resize_game(page,width,height)
+        page.wait_for_selector(".wideHint")
+        assert page.evaluate("Math.abs($('#app').getBoundingClientRect().width-innerWidth)<1")
         page.close()
     print("PASS portrait toolbar, settings and fullscreen round trip", flush=True)
 
@@ -623,7 +655,7 @@ def wish_tree(browser):
     page.goto(GAME)
     page.wait_for_selector("#atlas")
     for w,h,n in [(1366,768,0),(1920,1080,14),(844,390,35),(390,844,36)]:
-        page.set_viewport_size({"width":w,"height":h})
+        resize_game(page,w,h)
         page.evaluate("""n=>{
           schoolUnits.forEach((u,i)=>data.year[u.id].stars=Math.min(3,Math.max(0,n-i*3)));
           map()
@@ -769,7 +801,7 @@ def unit_reporting(browser):
     page.wait_for_function("reportErrors.has(0)")
     assert "看图说一说" in page.locator("#reportDetail").inner_text()
     for w,h in [(1366,768),(1920,1080),(390,844)]:
-        page.set_viewport_size({"width":w,"height":h})
+        resize_game(page,w,h)
         assert page.evaluate("$('.parentStudy').scrollWidth <= $('.parentStudy').clientWidth+1")
     click(page,"reports")
     click(page,"report:1")
@@ -788,9 +820,10 @@ def trial_feedback(browser):
     page.wait_for_selector("#atlas")
     page.evaluate("data.unitLock=false;map()")
     for w,h in [(390,844),(844,390),(1920,1080),(1366,768)]:
-        page.set_viewport_size({"width":w,"height":h})
+        resize_game(page,w,h)
         box=page.locator("[data-a=sample]").bounding_box()
-        assert min(box["width"],box["height"])>=44
+        scale=page.evaluate("$('#app').getBoundingClientRect().width/$('#app').offsetWidth")
+        assert min(box["width"],box["height"])>=44*scale-.01
     click(page,"begin")
     assert "我读完了" in page.locator("#reel").inner_text()
     click(page,"phase:1")

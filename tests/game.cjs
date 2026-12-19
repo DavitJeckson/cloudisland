@@ -12,7 +12,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/game.j
 vm.runInNewContext(source+`
 data.auto=data.sound=false;map();
 assert.ok(data.unitLock);
-for(const a of ['select:1','phoneUnit:2','schoolStudy:4:0','album:3','revision:0','advanceUnit']){
+for(const a of ['select:1','select:2','schoolStudy:4:0','album:3','revision:0','advanceUnit']){
   act(a);assert.equal(data.unit,0);assert.equal(scene,'map');assert.equal(revision,-1);
 }
 data.unitLock=false;

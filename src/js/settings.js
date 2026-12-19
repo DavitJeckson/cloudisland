@@ -8,11 +8,24 @@ function screenActive(){
 function screenLabel(){
   return screenActive()?ic('shrink')+'退出全屏':ic('expand')+'全屏';
 }
+function wideHint(){
+  return `<button type="button" class="wideHint" data-a="wideHint">${ic('expand')}建议全屏显示，效果更佳</button>`;
+}
 function syncScreen(){
   const active=screenActive();
-  const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-  document.documentElement.classList.toggle('turn',active&&mobile&&innerHeight>innerWidth);
-  const shortcut=$('[data-a=mapScreen]');
+  // Use the same desktop canvas for portrait previews and the landscape-lock fallback.
+  const root=document.documentElement,portrait=innerHeight>=innerWidth;
+  root.classList.toggle('portrait',portrait);
+  root.classList.toggle('turn',portrait&&active);
+  if(portrait){
+    const width=1280,height=720;
+    const scale=active?Math.min(innerHeight/width,innerWidth/height):innerWidth/width;
+    root.style.setProperty('--desktop-width',width+'px');
+    root.style.setProperty('--desktop-height',height+'px');
+    root.style.setProperty('--fit',scale);
+    root.style.setProperty('--preview-height',height*scale+'px');
+  }
+  const shortcut=$('.mapScreen');
   if(shortcut){
     shortcut.innerHTML=ic(active?'shrink':'expand');
     shortcut.title=active?'退出全屏':'全屏';
