@@ -10,7 +10,7 @@
 - `wildlife.js` 的 `footpath()` 以脚底位置为锚点，将道路坐标插值后按距离取样。`islandWalk()` 根据角色行进距离选择步态，小鸭共用路线并保持间距。`islandFish()` 以 42 秒为一轮，在四处安排跳跃、落水和涟漪。所有动作与海浪共用地图动画帧。开启减少动态效果时只绘制静止的居民。
 - `houses.js` 的 `islandHouses()` 在进入地图时加载现有课程道具，返回每帧使用的绘制函数。第 2、4 至 12 单元依次展示翻书、气球升降、玩具飞机起飞、小猴荡秋千、家人在窗前露面、开门迎客、整理书包、奶酪后找小鼠、小狗探头和毛毛虫变蝴蝶。第 1、3 单元继续使用原有灯光和时钟。
 - 地图每帧调用一次 `walkerPoses()`。房屋读取同一帧橘猫、兔子和领头鸭的位置，再由 `islandWalk()` 把角色画在建筑前。车轮、门扇、奶酪和宠物窝使用底图的局部遮挡，更换地图时需用相同坐标系重新对齐。减少动态效果时只绘制静止画面。离线浏览器测试会核对各建筑区域在多个时间点的像素变化，并分别比较角色靠近和远离时的反应。
-- `radio.js` 管理地图、愿望树和休息时共用的播放器。每轮打乱曲目，换轮避开上一首。点读、进入课堂、其他弹窗和页面隐藏时暂停。休息提示结束后接着播放，音乐和声音开关仍生效。
+- `radio.js` 管理地图、愿望树和休息时共用的播放器。每轮打乱曲目，换轮避开上一首。地图的「声音与练习」面板实时预览音量，保存时写入 `musicVolume`（0 到 100，默认 75）。点读、进入课堂、其他设置页和页面隐藏时暂停。休息提示结束后接着播放，音乐和声音开关仍生效。
 - `limits.js` 使用设备本地日期和绝对休息截止时间。独立键 `CloudIsland.time.v1` 优先同步写入 localStorage，不可用时回退到 IndexedDB 的 player 存储区。时间数据独立于进度导入和导出。锁定使用单独的模态窗口，保留背后的课堂与讲解位置。`python -B tests/time_and_audio.py` 用离线 Chrome 验证计时边界、家长验证、刷新、语音和答题间隔。
 - 第 3 单元钟楼的 SVG 表盘覆盖原图的固定指针。`syncTowerClock()` 每秒读取电脑本地时间，切回页面时立即校时。减少动态效果时仍可读时。离开地图时 `stopIsland()` 停止动画帧和校时定时器。
 - `main.js` 的 `act()` 分派按钮操作。选中建筑后再点一次或按底部按钮，调用 `beginSchool()`。从地图的「复习」或上下册 U3、U6 结算页都能进入独立复习。
@@ -74,7 +74,9 @@
 
 ### 制作课程角色语音
 
-玩法和休息提示使用 `assets/audio/tips.json` 的顺序和对应的 `数字-Guide.mp3`。现有 14 条中文旁白由本机 Microsoft Huihui Desktop 生成，单声道 24 kHz，独立于课程角色配音。新增时在末尾追加，修改顺序时同步调整文件名。播放次数保存在本机进度的 `tutorials`，按类型统计，单元挑战独立计数。用 `npm run assets:catalog`、`npm run assets:check` 和 `npm test` 同步和验证。
+玩法和休息提示按 `assets/audio/tips.json` 的顺序对应 `数字-Guide.mp3`。14 条中文旁白使用百炼 `qwen3-tts-flash` 的 Cherry 音色，单声道 24 kHz，经 `qwen3-asr-flash` 回听核对。新增时在末尾追加，修改顺序时同步调整文件名。播放次数保存在本机进度的 `tutorials`，按类型统计，单元挑战独立计数。
+
+在安装了 Python、requests 和 FFmpeg 的环境中执行 `python -B scripts/guide_speech.py sample` 生成打地鼠样音，`generate` 生成其余提示并转写。两项操作使用北京地域百炼 Key，可能计费。脚本从环境变量 `DASHSCOPE_API_KEY` 或终端隐藏输入读取密钥。音频与转写缓存位于 `work/guide-speech/`。试听确认后执行 `python -B scripts/guide_speech.py install`，仅在全部通过核对后覆盖提示音。最后运行 `npm run assets:catalog`、`npm run assets:check` 和 `npm test`。
 
 游戏使用百炼 `qwen-audio-3.1-tts-plus` 预先合成的本地 MP3。地图音乐、麦克风回放和在线即兴对话仍走各自的播放流程。默认优先播放课程音频，开通在线对话后也不会逐句重新请求已有示范。
 

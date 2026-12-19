@@ -69,7 +69,10 @@ modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fulls
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
-<section class="pane">${presetForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+<section class="pane" hidden>${presetForm()}</section><section class="pane"><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+<div class="musicLevel"><label for="musicVolume">背景音乐音量</label>
+<input id="musicVolume" name="musicVolume" type="range" min="0" max="100" step="1" value="${data.musicVolume}">
+<output for="musicVolume" id="musicPercent">${data.musicVolume}%</output></div>
  ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测在线语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
 <label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
@@ -97,6 +100,12 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
 setupAction('tab',page);bindPreset();
+const audioFields=$('#prefs').elements;
+audioFields.musicVolume.oninput=()=>{
+  $('#musicPercent').value=audioFields.musicVolume.value+'%';
+  syncMusic();
+};
+audioFields.sound.onchange=audioFields.music.onchange=syncMusic;
 for(const k in providers){
   const fields=$('#prefs').elements;
   fields[k+'Url'].oninput=()=>{
@@ -147,6 +156,7 @@ const micChanged=secret!==aiKey||(!!secret&&service!==aiService)||val('rec')!==d
 if(secret!==aiKey||aiService!==service)readings.clear();
 presetSecrets[service]=secret;aiKey=secret;aiService=service;data.aiService=service;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
+data.musicVolume=+val('musicVolume');
 if(parentOK){
   data.unitLock=form.has('unitLock');
   data.autoReport=form.has('autoReport');
@@ -169,6 +179,7 @@ if(k==='tab')$('#parentGate').hidden=true;
 if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return forgetCredential($('#prefs').elements.aiService.value);
 if(k==='forgetCustom')return forgetCredential(Object.keys(providers)[i]);
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
+if(k==='tab')syncMusic();
 if(k==='tab'&&i===4)loadTeacherHistory();
 if(k==='tab'&&i===3)showReport();
 if(parentOK&&k==='report'&&schoolUnits[i])return showReport(i);

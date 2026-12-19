@@ -565,25 +565,39 @@ function nextTrack(){
   }
   songIndex=songBag.pop();
 }
-function wantsMusic(){
-  if(!data.music||!data.sound||document.hidden||mapReading)return false;
+// Preview the draft while the map sound pane is visible. Closing without
+// saving automatically restores the stored settings on the same player.
+function musicPreview(){
+  if(scene!=='map'||!pop.open||!pop.classList.contains('prefs')||timeLocked())return null;
+  const fields=$('#prefs').elements;
+  return fields.musicVolume.closest('.pane').hidden?null:fields;
+}
+function wantsMusic(preview=musicPreview()){
+  if(document.hidden||mapReading)return false;
+  if(preview)return preview.sound.checked&&preview.music.checked;
+  if(!data.music||!data.sound)return false;
   if(timeLocked())return limitMode==='rest'&&!restSpeaking;
-  return pop.open?['wishView','wishCard'].includes(pop.className):scene==='map';
+  return pop.open?pop.classList.contains('wishView')||pop.classList.contains('wishCard'):scene==='map';
+}
+function syncMusic(){
+  if(wantsMusic())music();else stopMusic();
 }
 function music(){
-  if(!wantsMusic())return;
+  const preview=musicPreview();
+  if(!wantsMusic(preview))return;
   if(!radio){
     radio=new Audio();
     nextTrack();
     const format=radio.canPlayType?.('audio/ogg; codecs="opus"')?'file':'fallback';
     radio.src=islandSongs[songIndex][format];
-    radio.volume=.52;
     radio.onended=()=>{
       nextTrack();
       radio.src=islandSongs[songIndex][format];
       music();
     };
   }
+  const level=(preview?preview.musicVolume.valueAsNumber:data.musicVolume)/100;
+  if(radio.volume!==level)radio.volume=level;
   if(!radio.paused)return;
   radio.play().catch(error=>{
     // If audible autoplay is blocked, the next map click or key will retry.
@@ -624,7 +638,7 @@ const character=(i,cls='')=>`<img class="pal ${cls}" draggable="false" src="${im
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
-const defaults=()=>({unit:0,year:newYear(),unitLock:true,autoReport:true,learning:{},sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
+const defaults=()=>({unit:0,year:newYear(),unitLock:true,autoReport:true,learning:{},sound:true,music:true,musicVolume:75,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
 function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',3);
 r.onupgradeneeded=()=>{
@@ -653,7 +667,7 @@ function modal(content,cls=''){
   stopWishBreeze();stopAction();
   if($('#toasts'))document.body.append($('#toasts'));
   pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0;
-  if(wantsMusic())music();else stopMusic();
+  syncMusic();
 }
 function closePop(resumeMusic=true){stopWishBreeze();const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic&&wantsMusic())music();else stopMusic()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
@@ -739,6 +753,7 @@ document.addEventListener('keydown',e=>{
 function migrate(saved){
   if(!saved)return defaults();
   const state={...defaults(),...saved};
+  if(!Number.isInteger(state.musicVolume)||state.musicVolume<0||state.musicVolume>100)state.musicVolume=75;
   state.unitLock=saved.unitLock!==false;
   state.autoReport=saved.autoReport!==false;
   if(!saved.learning||typeof saved.learning!=='object')state.learning={};
@@ -3891,7 +3906,10 @@ modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fulls
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
-<section class="pane">${presetForm()}</section><section class="pane" hidden><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+<section class="pane" hidden>${presetForm()}</section><section class="pane"><div class="toggles">${[['sound','游戏声音'],['auto','自动朗读'],['hints','中文释义与示范'],['music','主地图音乐']].map(([k,z])=>`<label><input type="checkbox" name="${k}"${checked(data[k])}>${z}</label>`).join('')}</div>
+<div class="musicLevel"><label for="musicVolume">背景音乐音量</label>
+<input id="musicVolume" name="musicVolume" type="range" min="0" max="100" step="1" value="${data.musicVolume}">
+<output for="musicVolume" id="musicPercent">${data.musicVolume}%</output></div>
  ${location.protocol==='file:'?'<p class="fileGuide">直接打开文件时，部分浏览器无法录音、保存进度或检测在线语音。建议家长使用 play/Start-Windows.cmd、本地启动脚本或 HTTPS 网站。没有麦克风也可点选或自主跟读。</p>':''}
 <label>英语语速 <select name="rate">${[[.7,'慢速 · 0.7×'],[.85,'舒缓 · 0.85×'],[1,'正常 · 1×'],[1.1,'稍快 · 1.1×']].map(([v,t])=>`<option value="${v}" ${selected(data.rate===v)}>${t}</option>`).join('')}</select></label>
 <label>英语示范声音<select name="voice"><option value="">优先使用课程角色配音</option><option value="builtin" ${selected(data.voice==='builtin')}>课程角色配音（离线）</option>${options}</select></label>
@@ -3919,6 +3937,12 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
 setupAction('tab',page);bindPreset();
+const audioFields=$('#prefs').elements;
+audioFields.musicVolume.oninput=()=>{
+  $('#musicPercent').value=audioFields.musicVolume.value+'%';
+  syncMusic();
+};
+audioFields.sound.onchange=audioFields.music.onchange=syncMusic;
 for(const k in providers){
   const fields=$('#prefs').elements;
   fields[k+'Url'].oninput=()=>{
@@ -3969,6 +3993,7 @@ const micChanged=secret!==aiKey||(!!secret&&service!==aiService)||val('rec')!==d
 if(secret!==aiKey||aiService!==service)readings.clear();
 presetSecrets[service]=secret;aiKey=secret;aiService=service;data.aiService=service;
 for(const k of ['sound','auto','music','hints'])data[k]=form.has(k);
+data.musicVolume=+val('musicVolume');
 if(parentOK){
   data.unitLock=form.has('unitLock');
   data.autoReport=form.has('autoReport');
@@ -3991,6 +4016,7 @@ if(k==='tab')$('#parentGate').hidden=true;
 if(k==='fullscreen')return toggleScreen();if(k==='testPreset')return probePreset();if(k==='clearPreset')return forgetCredential($('#prefs').elements.aiService.value);
 if(k==='forgetCustom')return forgetCredential(Object.keys(providers)[i]);
 if(k==='tab'){pop.scrollTop=0;$$('.pane').forEach((p,j)=>p.hidden=i!==j);$$('.tabs button').forEach((b,j)=>b.classList.toggle('active',b.dataset.a==='tab:'+i))}
+if(k==='tab')syncMusic();
 if(k==='tab'&&i===4)loadTeacherHistory();
 if(k==='tab'&&i===3)showReport();
 if(parentOK&&k==='report'&&schoolUnits[i])return showReport(i);

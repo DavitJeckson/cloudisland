@@ -109,6 +109,45 @@ def test_limits(p):
     print('PASS time settings, idle, rest, reload, deadline, parent verification, extensions and midnight')
 
 
+def test_music_volume(p):
+    p.goto(GAME)
+    p.wait_for_function("radio && !radio.paused && radio.currentTime>0")
+    assert p.evaluate("radio.volume===.75 && migrate({music:true}).musicVolume===75")
+    click(p,'setup')
+    volume=p.locator('#musicVolume')
+    assert volume.input_value()=='75'
+    volume.fill('34')
+    assert p.locator('#musicPercent').inner_text()=='34%'
+    assert p.evaluate("radio.volume===.34 && !radio.paused && data.musicVolume===75")
+    click(p,'close')
+    assert p.evaluate("radio.volume===.75")
+    for w,h,level in [(390,844,0),(1920,1080,67)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        click(p,'setup')
+        assert p.evaluate("pop.scrollWidth===pop.clientWidth && $('#musicVolume').offsetWidth>65")
+        volume.fill(str(level))
+        click(p,'save')
+        p.reload()
+        p.wait_for_function("radio && radio.currentTime>0")
+        assert p.evaluate("n=>data.musicVolume===n && radio.volume===n/100",arg=level)
+    p.evaluate("""() => {
+      window.beforeWish={audio:radio,src:radio.src,time:radio.currentTime,events:[]};
+      for(const name of ['pause','loadstart','seeking'])
+        radio.addEventListener(name,()=>beforeWish.events.push(name));
+    }""")
+    click(p,'wishTree')
+    p.wait_for_function("radio.currentTime>beforeWish.time+.3")
+    assert p.evaluate("beforeWish.audio===radio && beforeWish.src===radio.src && !beforeWish.events.length")
+    previous=p.evaluate("songIndex")
+    p.evaluate("radio.currentTime=radio.duration-.2")
+    p.wait_for_function("i=>songIndex!==i && !radio.paused && radio.currentTime>0",arg=previous)
+    assert p.evaluate("pop.open && radio.volume===.67")
+    p.evaluate("beforeWish.events.length=0")
+    click(p,'close')
+    assert p.evaluate("!radio.paused && !beforeWish.events.length && beforeWish.audio===radio")
+    print('PASS music preview, cancel, persistence, uninterrupted wish tree playback and track change')
+
+
 def test_prompts(p):
     p.goto(GAME)
     p.wait_for_selector('#atlas')
@@ -145,7 +184,7 @@ def test_prompts(p):
 if __name__=='__main__':
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',headless=True,args=['--autoplay-policy=no-user-gesture-required'])
-        for check in [test_map_idle,test_limits,test_prompts]:
+        for check in [test_map_idle,test_limits,test_music_volume,test_prompts]:
             page=browser.new_page(viewport={'width':1366,'height':768})
             page.set_default_timeout(6000)
             page.context.set_offline(True)

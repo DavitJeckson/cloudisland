@@ -50,6 +50,8 @@ const tracks=songs.flatMap(({file,fallback})=>[file,fallback]);
 assert.deepEqual(fs.readdirSync(path.join(root,'dist/music')).sort(),[...tracks].sort());
 const plan=speechPlan();
 const {tips}=require('../scripts/course.cjs');
+assert.deepEqual(fs.readdirSync(path.join(root,'dist/audio')).filter(f=>f.endsWith('.mp3')).sort(),
+  plan.concat(tips).map(({file})=>file).sort(), 'Published speech files must match the current course and guide manifest');
 assert.equal(tips.length,14);
 for(const {file} of tips)assert.ok(read('assets/audio/'+file).length>2500);
 for(const {unit,file,fallback} of songs){

@@ -318,7 +318,7 @@ def map_music(page):
     page.wait_for_function("!radio.paused && radio.currentTime > 0")
     # Observe actual end-of-track events, including wraparound, without any manual controls.
     played=[]
-    assert page.evaluate("radio.volume>.33")
+    assert page.evaluate("radio.volume===.75")
     for _ in range(page.evaluate("islandSongs.length")):
         played.append(page.evaluate("songIndex"))
         assert page.evaluate("""radio.getAttribute('src') === islandSongs[songIndex][

@@ -28,7 +28,7 @@ const character=(i,cls='')=>`<img class="pal ${cls}" draggable="false" src="${im
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function backdrop(){return `<div class="backdrop" style="background-image:url(${img['site'+sel]})"></div>`}
-const defaults=()=>({unit:0,year:newYear(),unitLock:true,autoReport:true,learning:{},sound:true,music:true,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
+const defaults=()=>({unit:0,year:newYear(),unitLock:true,autoReport:true,learning:{},sound:true,music:true,musicVolume:75,auto:true,hints:true,rate:0.85,voice:'',llm:{model:aliModels.llm},tts:{},asr:{},rec:'auto'});
 let data=defaults(),db=null,sel=0,scene='map',board={},correct=false,toastTimer,guideTimer,pendingMic=null,micAllowed=false;
 function openDB(){return new Promise((ok,bad)=>{let r=indexedDB.open('CloudIslandClub',3);
 r.onupgradeneeded=()=>{
@@ -57,7 +57,7 @@ function modal(content,cls=''){
   stopWishBreeze();stopAction();
   if($('#toasts'))document.body.append($('#toasts'));
   pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0;
-  if(wantsMusic())music();else stopMusic();
+  syncMusic();
 }
 function closePop(resumeMusic=true){stopWishBreeze();const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic&&wantsMusic())music();else stopMusic()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
@@ -143,6 +143,7 @@ document.addEventListener('keydown',e=>{
 function migrate(saved){
   if(!saved)return defaults();
   const state={...defaults(),...saved};
+  if(!Number.isInteger(state.musicVolume)||state.musicVolume<0||state.musicVolume>100)state.musicVolume=75;
   state.unitLock=saved.unitLock!==false;
   state.autoReport=saved.autoReport!==false;
   if(!saved.learning||typeof saved.learning!=='object')state.learning={};
