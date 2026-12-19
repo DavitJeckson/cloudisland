@@ -49,6 +49,9 @@ assert.deepEqual(songs.map(track=>track.unit),schoolUnits.map((_,i)=>i+1));
 const tracks=songs.flatMap(({file,fallback})=>[file,fallback]);
 assert.deepEqual(fs.readdirSync(path.join(root,'dist/music')).sort(),[...tracks].sort());
 const plan=speechPlan();
+const {tips}=require('../scripts/course.cjs');
+assert.equal(tips.length,14);
+for(const {file} of tips)assert.ok(read('assets/audio/'+file).length>2500);
 for(const {unit,file,fallback} of songs){
   assert.ok(file.startsWith('u'+String(unit).padStart(2,'0')+'-') && file.endsWith('.ogg'),file);
   assert.equal(fallback,file.replace(/\.ogg$/,'.mp3'));
@@ -89,7 +92,7 @@ for(const {role,file} of plan){
 }
 const media = [
   ...art.map(key=>'art/'+key+'.webp'),
-  ...plan.map(({file})=>'audio/'+file),
+  ...plan.concat(tips).map(({file})=>'audio/'+file),
   ...tracks.map(file=>'music/'+file)
 ];
 for (const asset of media) {

@@ -100,7 +100,18 @@ function playExercise(b,slow=false){
     end(){mark(-1)}
   });
 }
+function startExercise(b){
+  const key=b.game.check?'challenge':b.game.type;
+  const counts=data.tutorials??={};
+  const played=counts[key]||0;
+  if(!data.sound||played>=3)return playQuestion(b);
+  const next=()=>{if(board===b&&!correct&&scene==='school'&&!pop.open)playQuestion(b)};
+  speakQueue([gameTips[key]],false,{bundled:true,fail:next,end:next,playing(){
+    if(counts[key]!==played+1){counts[key]=played+1;save()}
+  }});
+}
 function playQuestion(b,echo=[]){
+  if(timeLocked()||document.hidden||b.rewarding)return;
   if(['build','trail'].includes(b.game.type)){
     if(data.auto&&data.sound){
       clearTimeout(guideTimer);
@@ -140,9 +151,9 @@ function schoolView(){
       </section>
     </div></section>`;
   renderSchoolGame();
-  const start=()=>{r.seen|=1<<p;r.marks[p]=null;save();playQuestion(board)};
+  const start=()=>{r.seen|=1<<p;r.marks[p]=null;save();startExercise(board)};
   if(!(r.seen&(1<<p)))teach(part,schoolCaption(),start);
-  else playQuestion(board);
+  else startExercise(board);
 }
 function initSchoolGame(){
   const b=board,{game:t,part:{lines,words}}=b;
@@ -209,17 +220,45 @@ function prepareTurn(b){
     b.lines=[voice,b.prompt].filter(Boolean);
   }
 }
+const praiseWords=[['Super!','太棒啦！'],['Great!','真厉害！'],['Good!','做得好！']];
+let praiseIndex=0;
+// Leave the answered question in place. Never let an old clip advance a
+// different board, or wait indefinitely for a blocked audio device.
+function praise(b,after){
+  const [en,zh]=praiseWords[praiseIndex++%praiseWords.length];
+  cancelMic();silence();stopBurrows();
+  b.rewarding=true;
+  const panel=$('#schoolFeedback');
+  panel.innerHTML=ic('star')+en+'　'+zh;panel.classList.add('praising');
+  const paused=$$('#activity button:not(:disabled)');
+  paused.forEach(el=>el.disabled=true);
+  const start=performance.now();
+  function finish(){
+    if(!b.rewarding)return;
+    b.rewarding=false;
+    if(board!==b||scene!=='school')return;
+    paused.forEach(el=>el.disabled=false);
+    panel.classList.remove('praising');panel.textContent='';
+    after?.();
+  }
+  const done=()=>{
+    clearTimeout(b.rewardTimer);
+    b.rewardTimer=setTimeout(finish,Math.max(120,850-(performance.now()-start)));
+  };
+  if(!data.sound)return done();
+  b.rewardTimer=setTimeout(finish,3500);
+  speakQueue([en],false,{bundled:true,role:hosts[sel].role,gap:60,end:done,fail:done});
+}
 function finishTurn(answer){
   const b=board,t=b.game;
   if(!t.turns&&!b.rounds)return schoolWin(answer);
   b.picked.push(answer);
   if(b.picked.length===(t.turns||b.rounds).length)return schoolWin(answer);
-  cancelMic();silence();chime('pick');
-  prepareTurn(b);
-  renderSchoolGame();
-  $('#schoolFeedback').textContent='✓ '+answer;
-  const echo=t.type==='quiz'?[answer]:[];
-  playQuestion(b,echo);
+  praise(b,()=>{
+    prepareTurn(b);
+    renderSchoolGame();
+    playQuestion(b,t.type==='quiz'?[answer]:[]);
+  });
 }
 // These activities update only the board. The modal pauses sound without replacing the board.
 function schoolPrompt(en,zh=''){
@@ -256,9 +295,11 @@ function drawCollection(b){
        ${button('showClue',b.reveal?(list?'再听一次':'找一找「'+zh+'」'):'看提示','link')}</div>`;
 }
 function voiceControls(){
+  const ready=board.attempts>=3;
   return `<div class="voiceDock">${round('record','ear','只录音并回听','listenBack').replace('<button','<button id="recordAlt"')}
     ${button('listen',ic('mic')+'点我说','sky speak').replace('<button','<button id="listen"')}
-    ${button('self','我读完了','self','自主跟读，不计语音识别')}</div>`;
+    ${button('soloRead','自主练习','soloRead link','无麦克风时，自己读一遍')}
+    <button type="button" data-a="self" class="btn self${ready?' encourage':''}" ${ready?'':'disabled'}>我读完了${ready?'':' '+(board.attempts||0)+'/3'}</button></div>`;
 }
 function schoolMic(){
   return `<div class="micbar"><span id="heard" role="status"></span>
@@ -346,7 +387,7 @@ function schoolRetry(msg){
   $('#schoolFeedback').textContent=msg;
 }
 function schoolVoice(arr){
-  if(correct||lecture||!board.targets.length)return;
+  if(correct||lecture||board.rewarding||board.practising||timeLocked()||!board.targets.length)return;
   const hit=board.targets.find(v=>matches(arr[0],v))||board.targets.find(v=>arr.some(x=>matches(x,v)));
   if(arr.some(s=>s.trim()))studyVoice(hit||board.model,hit?(matches(arr[0],hit)?'top':'alternate'):'miss');
   if(!hit){
@@ -359,7 +400,7 @@ function schoolVoice(arr){
 }
 function schoolAction(k,i){
   const b=board,{game:t,part:{words,lines}}=b;
-  if(lecture)return;
+  if(lecture||b.rewarding||b.practising)return;
   if(k==='schoolNext'&&correct){
     if(b.finish)return schoolResult();
     if(b.back){map();return notebook(data.unit)}
@@ -376,6 +417,8 @@ function schoolAction(k,i){
   if(k==='schoolSlow')return say(t.type==='speak'?b.model:b.prompt||b.model,true,t.type==='speak'?'Sunny':promptRole(b));
   if(k==='schoolModel')return say(b.model,false,'Sunny');
   if(k==='pickLine'){
+    if(b.choice!==i)b.attempts=0;
+    $('#schoolFeedback').textContent='';
     b.choice=i;b.model=lines[i][0];
     silence();renderSchoolGame();
     if(data.sound)say(b.model,false,'Sunny');
@@ -395,7 +438,22 @@ function schoolAction(k,i){
   }
   if(k==='pick'&&t.type==='mole')return hitBurrow(b,i);
   $('#schoolFeedback').textContent='';
-  if(k==='self'&&t.type==='speak'){studyVoice(b.model,'self');return finishTurn(b.model)}
+  if(k==='soloRead'&&t.type==='speak'){
+    silence();b.practising=true;
+    $('#answer').hidden=false;
+    $('#schoolFeedback').textContent='请自己读一遍，读出声音哦！';
+    $$('#activity button').forEach(el=>el.disabled=true);
+    b.practiceTimer=setTimeout(()=>{
+      b.practising=false;
+      if(scene!=='school'||board!==b||timeLocked())return;
+      renderSchoolGame();coachVoice('');
+    },Math.max(2000,b.model.split(/\s+/).length*500));
+    return;
+  }
+  if(k==='self'&&t.type==='speak'){
+    if(!(b.attempts>=3))return;
+    studyVoice(b.model,'self');return finishTurn(b.model);
+  }
   if(k==='tick'){
     const at=b.picked.indexOf(i);
     if(at<0)b.picked.push(i);else b.picked.splice(at,1);
@@ -413,6 +471,7 @@ function schoolAction(k,i){
     }
     renderSchoolGame();
     if(b.picked.length===b.cards.length)schoolWin(words[i][0]);
+    else if(b.current<0)praise(b);
     return;
   }
   if(k!=='pick')return;
@@ -447,19 +506,19 @@ function schoolAction(k,i){
   if(b.picked.length===b.order.length)return schoolWin(t.type==='trail'?lines[t.ask][0]:b.prompt);
   if(t.type==='trail'){
     if(b.picked.length===b.groupStart+b.lines.length){
-      relayGroup(b);renderSchoolGame();playQuestion(b);
+      praise(b,()=>{relayGroup(b);renderSchoolGame();playQuestion(b)});
     }else{
       b.prompt=words[b.order[j+1]][0];
       renderSchoolGame();
     }
     return;
   }
-  b.reveal=false;
-  if(t.type==='hunt')b.prompt=words[b.order[j+1]][0];
-  if(t.type==='place')b.prompt=lines[b.order[j+1]][0];
-  b.lines=[b.prompt];
-  renderSchoolGame();
-  if(data.sound&&data.auto)say(b.prompt);
+  praise(b,()=>{
+    b.reveal=false;
+    b.prompt=t.type==='hunt'?words[b.order[j+1]][0]:lines[b.order[j+1]][0];
+    b.lines=[b.prompt];
+    renderSchoolGame();playQuestion(b);
+  });
 }
 function schoolWin(answer){
   if(correct)return;
@@ -480,9 +539,11 @@ function schoolWin(answer){
     <b>${esc(answer)}</b>
     ${b.game.check?`<span>单元挑战 · ${b.total} 题全部完成${revisited?'，其中 '+revisited+' 题已重练':''}</span>`:''}
     ${button('schoolNext',finish?'领取奖励':b.back?'回到目录':last?'下一段讲解':'继续','primary')}</div>`;
-  $('#schoolFeedback').textContent='';
-  if(data.sound&&b.game.type==='build')speakQueue(data.auto?[b.tiles.at(-1),answer]:[b.tiles.at(-1)]);
-  else if(data.sound&&data.auto)say(answer,false,b.game.type==='song'?lineRole(b.part,b.game.lyrics.at(-1)):answerRole(b.game));
+  praise(b,()=>{
+    if(timeLocked()||document.hidden||pop.open)return;
+    if(data.sound&&b.game.type==='build')speakQueue(data.auto?[b.tiles.at(-1),answer]:[b.tiles.at(-1)]);
+    else if(data.sound&&data.auto)say(answer,false,b.game.type==='song'?lineRole(b.part,b.game.lyrics.at(-1)):answerRole(b.game));
+  });
   if(last)confetti();
 }
 function schoolResult(){
@@ -506,7 +567,7 @@ function stopBurrows(){
   clearTimeout(burrowTimer);burrowTimer=0;
 }
 function startBurrows(){
-  if(scene!=='school'||correct||board.game?.type!=='mole'||pop.open||document.hidden)return;
+  if(scene!=='school'||correct||board.rewarding||timeLocked()||board.game?.type!=='mole'||pop.open||document.hidden)return;
   stopBurrows();
   const b=board,target=b.order[b.picked.length];
   if(b.still){
@@ -568,13 +629,13 @@ function hitBurrow(b,id){
   stopBurrows();
   b.picked.push(id);
   if(b.picked.length===b.order.length)return schoolWin(b.prompt);
-  b.hits=0;b.reveal=false;
-  b.prompt=b.part.words[b.order[b.picked.length]][0];
-  b.lines=[b.prompt];
-  chime('yes');
-  renderSchoolGame();
-  $('#schoolFeedback').textContent='集齐 3 颗星！换下一个目标啦！';
-  playQuestion(b);
+  $('#moleMeter').innerHTML=starLine(3)+'<b>3 / 3</b>';
+  praise(b,()=>{
+    b.hits=0;b.reveal=false;
+    b.prompt=b.part.words[b.order[b.picked.length]][0];
+    b.lines=[b.prompt];
+    renderSchoolGame();playQuestion(b);
+  });
 }
 function moleMeter(b){
   return '<span>目标 '+(b.picked.length+1)+' / '+b.order.length+'</span>'+starLine(b.hits)+'<b>'+b.hits+' / 3</b>';

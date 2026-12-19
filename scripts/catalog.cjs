@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { root } = require('./build.cjs');
 const { pictures:art, speechPlan } = require('./course.cjs');
-const lines = speechPlan();
+const lines = speechPlan().concat(require('./course.cjs').tips);
 const songs = require('../assets/music/playlist.json');
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const masters = [

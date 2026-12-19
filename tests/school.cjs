@@ -1,4 +1,21 @@
 // Runs in the same browser simulation as tests/game.cjs.
+// Advance just the muted praise pause in this synchronous traversal.
+const realPraise=praise;
+praise=(b,next)=>{
+  const savedTimer=setTimeout;
+  try{
+    setTimeout=fn=>fn();
+    realPraise(b,next);
+  }finally{setTimeout=savedTimer}
+};
+function practiceThree(){
+  while(!(board.attempts>=3)){
+    const before=board.picked.length;
+    act('self');assert.equal(board.picked.length,before);assert.ok(!correct);
+    coachVoice('');
+  }
+  act('self');
+}
 assert.equal(schoolUnits.length,12);
 assert.equal(new Set(schoolUnits.map(u=>u.id)).size,12);
 assert.equal(hosts.length,12);
@@ -119,13 +136,13 @@ for(let cycle=0;cycle<2;cycle++){
             assert.equal(board.prompt,part.lines[ask]?.[0]);
             assert.ok(!correct);assert.equal(record.pos,cycle?unit.steps.length:n);
             if(j===1)checkReview();
-            if(cycle)act('self');else handleVoice([board.model]);
+            if(cycle)practiceThree();else handleVoice([board.model]);
           }
         }else if(game.choices){
           const [id,icon]=game.choices.at(-1);
-          if(cycle){act('pickLine:'+id);act('self')}else handleVoice([part.lines[id][0]]);
+          if(cycle){act('pickLine:'+id);practiceThree()}else handleVoice([part.lines[id][0]]);
           assert.equal($('#trophy').textContent,icon);
-        }else if(cycle)act('self');else handleVoice([board.model]);
+        }else if(cycle)practiceThree();else handleVoice([board.model]);
       }else if(goal==='mole'){
         // Stop the waves for deterministic keyboard play in the simulated DOM.
         act('still');assert.ok(board.still);
@@ -223,7 +240,7 @@ act('teachSkip');assert.ok(!lecture);assert.equal(board.p,2);act('map');
 data.year=newYear();
 // Verify the order and length of the automatic introduction independently of native speech.
 let originalQueue=speakQueue,said=[];
-speakQueue=(lines,slow,hooks)=>{said.push(lines);lines.forEach((_,i)=>hooks?.start(i));hooks?.end()};
+speakQueue=(lines,slow,hooks)=>{said.push(lines);hooks?.playing?.();lines.forEach((_,i)=>hooks?.start?.(i));hooks?.end?.()};
 data.auto=data.sound=true;
 selectUnit(0);act('begin');
 const demo=lecture.rows.map(r=>r[0]);
@@ -231,6 +248,10 @@ assert.deepEqual(said,[[lecture.part.note],demo,demo]);
 assert.ok(lecture.phase===3&&pop.open);
 act('teachMove');
 assert.ok(!lecture && !pop.open);
+for(let i=0;i<3;i++)schoolView();
+assert.equal(said.filter(x=>x[0]===gameTips.match).length,3);
+assert.equal(data.tutorials.match,3);
+assert.deepEqual(Object.keys(schoolGames).filter(key=>!speechFiles[gameTips[key]]),[]);
 speakQueue=(lines,slow,hooks)=>hooks.fail();
 act('review');assert.equal(lecture.playing,false);
 act('teachExit');act('map');

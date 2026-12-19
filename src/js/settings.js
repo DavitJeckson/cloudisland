@@ -65,7 +65,7 @@ if(scene==='chat'&&thinking){abortChat();renderChat()}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
-<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录'],[4,'对话记录']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录'],[4,'对话记录'],[5,'护眼时间']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
@@ -92,6 +92,7 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <section class="pane" hidden><h3>问老师 · 对话记录</h3>
 <p class="sub">只保存在本浏览器，包括打字和语音识别后的文字。不会保存录音或密钥，也不会随学习进度导出。删除立即生效。</p>
 <div id="teacherHistory" aria-live="polite"></div></section>
+<section class="pane" hidden><h3>护眼与每日学习时间</h3>${timeFields(limits||newLimits(Date.now()))}</section>
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
@@ -113,6 +114,9 @@ else if(confirm('导入将替换进度并清空本机练习统计与报告，确
 }
 async function saveSettings(){
 if(writingKeys)return;
+const changedTime=parentOK&&Array.from($('#prefs').querySelectorAll('.timeFields input')).some(el=>el.value!==el.defaultValue);
+const timeValues=changedTime&&readTimeFields($('#prefs'));
+if(changedTime&&!timeValues){setupAction('tab',5);return toast(timeError)}
 let form=new FormData($('#prefs')),val=k=>String(form.get(k)??'').trim(),configs={},any=false;
 const service=val('aiService');
 const secret=val('aiKey')||presetSecrets[service]||'';if(secret&&!validPresetKey(secret)){setupAction('tab',0);return toast('请使用所选服务的 API Key。')}
@@ -151,6 +155,7 @@ Object.assign(keys,nextKeys);
 Object.assign(data,configs,{rate:+val('rate'),voice:val('voice'),rec:val('rec')});
 if(micChanged)micAllowed=false;save();closePop(false);
 if(scene==='map'||unitLocked(data.unit)||revision>=0&&reviewLocked(revision))map();else if(scene==='chat')renderChat();
+if(timeValues)saveTimeFields(timeValues);
 toast(!remembered?'未能记住本次 Key，仅本页有效。':presetActive()?aiServices[aiService]+' 已启用':'设置已保存')
 }
 function setupAction(k,i){

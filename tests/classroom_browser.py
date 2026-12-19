@@ -16,6 +16,7 @@ import start_game
 
 
 def click(page, action):
+    page.wait_for_function("!board.rewarding && !board.practising")
     page.locator(f'[data-a="{action}"]').first.click()
 
 
@@ -316,12 +317,15 @@ def map_music(page):
     assert page.evaluate("!!radio && islandSongs.length === 12")
     page.wait_for_function("!radio.paused && radio.currentTime > 0")
     # Observe actual end-of-track events, including wraparound, without any manual controls.
-    for i in range(page.evaluate("islandSongs.length")):
-        page.wait_for_function(f"songIndex === {i} && !radio.paused && radio.currentTime > 0")
+    played=[]
+    assert page.evaluate("radio.volume>.33")
+    for _ in range(page.evaluate("islandSongs.length")):
+        played.append(page.evaluate("songIndex"))
         assert page.evaluate("""radio.getAttribute('src') === islandSongs[songIndex][
             radio.canPlayType('audio/ogg; codecs="opus"') ? 'file' : 'fallback']""")
         page.evaluate("radio.currentTime = radio.duration - .15")
-    page.wait_for_function("songIndex === 0 && !radio.paused && radio.currentTime > 0")
+        page.wait_for_function("i=>songIndex!==i && !radio.paused && radio.currentTime>0",arg=played[-1])
+    assert sorted(played)==list(range(12))
     click(page, "sample")
     assert page.evaluate("mapReading && radio.paused")
     page.wait_for_function("!mapReading && !radio.paused")
@@ -429,6 +433,10 @@ def map_and_review(page, already_taught):
     assert page.evaluate("!correct && yearProgress().pos === 1")
     click(page, "pick:" + str(page.evaluate("board.options.indexOf(board.model)")))
     click(page, "schoolNext")
+    for i in range(3):
+        assert page.locator('[data-a="self"]').is_disabled()
+        click(page,"soloRead")
+        page.wait_for_function("n=>board.attempts===n",arg=i+1)
     click(page, "self")
     click(page, "schoolNext")
     click(page, "teachExit")
@@ -463,6 +471,8 @@ def unit_challenge(page):
         beginSchool();
     }""")
     while page.evaluate("!correct"):
+        page.wait_for_function("!board.rewarding")
+        page.evaluate("for(let i=0;i<3;i++)coachVoice('')")
         click(page, "self")
     click(page, "schoolNext")
     assert page.evaluate("board.game.check && board.turn === 0")
@@ -472,6 +482,7 @@ def unit_challenge(page):
     click(page, "teachExit")
     assert page.evaluate("board.rounds.length === board.total+1")
     for _ in range(page.evaluate("board.rounds.length")):
+        page.wait_for_function("!board.rewarding")
         assert page.evaluate("$('.schoolCard').scrollHeight <= $('.schoolCard').offsetHeight + 2")
         click(page, "pick:" + str(page.evaluate("board.options.indexOf(board.model)")))
     assert page.evaluate("correct && yearProgress().pos===unitAt().steps.length")
@@ -525,6 +536,7 @@ def burrow_game(browser):
             click(page,"pick:"+str(target))
             click(page,"pick:"+str(target))
         page.locator(f'[data-a="pick:{target}"]').press("Enter")
+        page.wait_for_function("!board.rewarding")
         assert page.evaluate("board.hits===0 && board.picked.length===1 && board.prompt===board.part.words[board.order[1]][0]")
         assert page.locator("#moleMeter b").inner_text()=="0 / 3"
         if motion=="no-preference":
@@ -574,6 +586,7 @@ def learning_support(browser):
     page.evaluate("act('pick:1');act('pick:1')")
     assert page.locator(".tryThis").get_attribute("data-a")=="pick:0"
     page.evaluate("act('pick:0');act('pick:1')")
+    page.wait_for_function("!board.rewarding")
     assert page.evaluate("board.lines.length===3 && board.groupStart===2")
     page.evaluate("loadActivity('build')")
     click(page,"schoolHear")
@@ -635,7 +648,7 @@ def wish_tree(browser):
             page.wait_for_function("left=>Math.abs(document.querySelector('.wishLamp').getCTM().e-left)>.5",arg=left)
             nx,ny,new_length,_=page.evaluate(sample)
             assert (x,y)==(nx,ny) and abs(length-new_length)<.01
-        assert page.evaluate("radio.paused && pop.scrollWidth===pop.clientWidth && pop.scrollHeight===pop.clientHeight")
+        assert page.evaluate("!radio.paused && pop.scrollWidth===pop.clientWidth && pop.scrollHeight===pop.clientHeight")
         if n<36:
             page.evaluate("act('wishWrite')")
             assert not page.locator("#wishText,[data-a=wishWrite]").count()
@@ -705,15 +718,18 @@ def unit_reporting(browser):
     page.check("[name=unitLock]")
     click(page,"save")
     assert page.evaluate("data.unitLock && sel===0")
-    page.evaluate("""() => {
+    page.evaluate("""async () => {
         data.auto=data.sound=false;
         act('begin');act('teachSkip');
         act('left:0');act('right:1');act('right:0');
-        for (const i of board.cards)if(i){act('left:'+i);act('right:'+i)}
+        const ready=async()=>{while(board.rewarding)await new Promise(r=>setTimeout(r,50))};
+        for (const i of board.cards)if(i){await ready();act('left:'+i);act('right:'+i)}
+        await ready();
         act('schoolNext');
         schoolVoice(['secret spoken sample']);
-        schoolVoice(['other result',board.model]);act('schoolNext');
+        schoolVoice(['other result',board.model]);await ready();act('schoolNext');
         act('chat');sendChat('private classroom text');act('returnTeacher');
+        for(let i=0;i<3;i++)coachVoice('');
         act('self');act('map');
     }""")
     assert page.evaluate("""() => {
@@ -734,9 +750,11 @@ def unit_reporting(browser):
         const u=unitAt(),r=yearProgress();
         r.counts=u.parts.map(p=>p.games.length);r.counts[3]--;r.pos=u.steps.length-1;r.seen=15;
         beginSchool();
-        while(!correct)act('pick:'+board.options.indexOf(board.model));
-        act('schoolNext');act('advanceUnit')
     }""")
+    while page.evaluate("!correct"):
+        page.evaluate("act('pick:'+board.options.indexOf(board.model))")
+        page.wait_for_function("!board.rewarding")
+    page.evaluate("act('schoolNext');act('advanceUnit')")
     page.wait_for_function("!reportJobs.size")
     assert page.evaluate("""sel===1 && reportCalls.length===1 &&
         !/secret spoken|private classroom/.test(reportCalls[0]) && !!unitEvidence(0).a.report && !unitEvidence(1).a.report""")
@@ -1083,7 +1101,9 @@ def feedback_and_audio(browser):
     assert page.evaluate("board.game.type==='read'")
     click(page, "showClue")
     assert page.evaluate("audioObj.playbackRate < .7")
-    page.evaluate("while(!correct)act('pick:'+board.options.indexOf(board.model))")
+    while page.evaluate("!correct"):
+        page.evaluate("act('pick:'+board.options.indexOf(board.model))")
+        page.wait_for_function("!board.rewarding")
     click(page, "schoolNext")
     click(page, "hearScene")
     assert page.evaluate("audioObj.getAttribute('src')===actorFiles.Lolo[board.voice]")
@@ -1117,7 +1137,7 @@ def feedback_and_audio(browser):
     assert page.evaluate("""['self','schoolSlow','schoolModel'].every(k=>
         document.querySelector('[data-a='+k+']').disabled) && $('#heard').textContent.includes('说完了')""")
     click(page, "record")
-    assert page.evaluate("!recording && !decoding && window.mockStopped && !$('.self').disabled")
+    assert page.evaluate("!recording && !decoding && window.mockStopped && $('.self').disabled")
     page.evaluate("handleVoice(['wrong']);handleVoice(['wrong'])")
     assert page.locator(".encourage").is_visible()
     click(page, "self")

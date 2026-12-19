@@ -59,7 +59,7 @@ function drawLecture(){
     caption.innerHTML=`<div>${phase===0?esc(part.note):done?'准备好了吗？':`<b>${esc(en)}</b><small>${esc(zh)}</small>`}</div>
       ${data.sound&&!done?round('teachReplay','sound','重听这句','mini'):''}`;
   }
-  $('#reel').innerHTML=done||phase===0?'<b class="selfTip">静音或无麦？读完点「我读完了」</b>':
+  $('#reel').innerHTML=done||phase===0?'<b class="selfTip">无麦可自主练习 3 次，再点「我读完了」</b>':
     `<b>${index<wordCount?'认词':'读句子'}　${index+1} / ${rows.length}</b><div>${rows.map((_,i)=>'<i class="'+(i<=index?'filled':'')+'"></i>').join('')}</div>`;
   const label=done?(t.onReady?'开始闯关':'返回练习'):phase===0?'读第一遍':index<rows.length-1?'下一句':phase===1?'读第二遍':'读完了';
   const controls=(!done&&t.onReady?button('teachSkip','跳过讲解','skipCue'):'')+(phase&&!done?button('teachBack','上一句','backCue'):'')+

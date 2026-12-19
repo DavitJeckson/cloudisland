@@ -219,7 +219,7 @@ function startIsland(){
   };
   function frame(ms){
     islandFrame=requestAnimationFrame(frame);
-    if(document.hidden||pop.open||!canvas.offsetWidth||ms-last<(light?63:32))return;
+    if(document.hidden||pop.open||timeLocked()||!canvas.offsetWidth||ms-last<(light?63:32))return;
     if(last)elapsed+=Math.min(ms-last,100)*.001;
     last=ms;
     const t=elapsed;

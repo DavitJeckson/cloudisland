@@ -19,6 +19,7 @@ function autoSpeak(lines,role){if(data.auto&&data.sound){clearTimeout(guideTimer
 function speakQueue(lines,slow=false,hooks={}){if(recording||decoding)return;if(!data.sound){toast(scene==='map'?'请在「设置 → 声音与练习」中开启游戏声音。':'声音已关闭，可用右上角喇叭开启。');return}
 silence();if(scene==='map'){mapReading=true;stopMusic()}const seq=voiceSeq;let i=0;
 function playClip(a){
+  if(hooks.playing)a.onplaying=()=>{if(seq===voiceSeq&&audioObj===a)hooks.playing()};
   if(hooks.progress)a.ontimeupdate=()=>{
     if(seq===voiceSeq&&audioObj===a&&a.duration>0)hooks.progress(a.currentTime/a.duration);
   };
@@ -88,8 +89,15 @@ function micUI(msg=''){
 let el=$('#listen');if(el){el.disabled=decoding||(scene==='school'&&correct)||(scene==='chat'&&thinking);el.innerHTML=ic(recording?'stop':'mic')+(recording?'说完了':decoding?'识别中…':scene==='chat'?'说话':'点我说');el.classList.toggle('hearing',recording)}if($('#heard'))$('#heard').textContent=msg;app.classList.toggle('isRec',recording)}
 function release(){clearTimeout(recTimer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;recog=null;mediaRec=null;decoding=recording=false}
 function cancelMic(){micSession++;asrPending?.abort();asrPending=null;if(recog)try{recog.abort()}catch{}if(mediaRec&&mediaRec.state!=='inactive')try{mediaRec.stop()}catch{}release();if(blobURL)URL.revokeObjectURL(blobURL);blobURL='';micUI();if($('#hearMine'))$('#hearMine').hidden=true}
-function micFail(msg){release();micUI(msg);if(scene==='school'&&board.game?.type==='speak')coachVoice('');if($('#recordAlt'))$('#recordAlt').hidden=false}
-function listen(){if(scene==='school'&&(correct||!board.targets?.length))return;if(recording){endRec();return}if(decoding)return;micPrompt(()=>startRec(false))}
+function micFail(msg,attempted=true){
+  release();micUI(msg);
+  if(scene==='school'&&board.game?.type==='speak'){
+    if(attempted)coachVoice('');
+    else $('#schoolFeedback').textContent='没有麦克风？点「自主练习」跟读。';
+  }
+  if($('#recordAlt'))$('#recordAlt').hidden=false;
+}
+function listen(){if(timeLocked()||scene==='school'&&(correct||board.practising||board.rewarding||!board.targets?.length))return;if(recording){endRec();return}if(decoding)return;micPrompt(()=>startRec(false))}
 function recordOnly(){if(recording)return endRec();if(decoding)return;micPrompt(()=>startRec(true))}
 function endRec(){clearTimeout(recTimer);recording=false;decoding=true;micUI('正在听你的回答…');try{if(recog)recog.stop();else if(mediaRec)mediaRec.stop();else {cancelMic();return}}catch{micFail('请重新试一次。');return}
 let id=micSession;recTimer=setTimeout(()=>{if(micSession===id&&decoding){cancelMic();micFail('等待时间太长了，试试录音回听吧。')}},16000)}
@@ -109,25 +117,25 @@ let upload=!only&&configOn('asr');
 if(!only&&!upload&&SR&&data.rec!=='record'){
 try{const r=recog=new SR();if(scene!=='chat')r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=4;let returned=false;
 r.onresult=e=>{if(id!==micSession||returned)return;returned=true;let arr=Array.from(e.results[0],v=>v.transcript.trim()).filter(Boolean);release();handleVoice(arr)};
-r.onerror=e=>{if(id!==micSession||returned)return;returned=true;micFail(({'not-allowed':'请检查麦克风权限。','no-speech':'没听清，再说一遍吧。','audio-capture':'没有找到可用的麦克风。','network':'识别服务未连接，请录音回听或自主跟读。'})[e.error]||'暂时无法识别，可以录音回听。')};
+r.onerror=e=>{if(id!==micSession||returned)return;returned=true;micFail(({'not-allowed':'请检查麦克风权限。','no-speech':'没听清，再说一遍吧。','audio-capture':'没有找到可用的麦克风。','network':'识别服务未连接，请录音回听或自主跟读。'})[e.error]||'暂时无法识别，可以录音回听。',!['not-allowed','service-not-allowed','audio-capture'].includes(e.error))};
 r.onend=()=>{if(id===micSession&&!returned){returned=true;micFail('没听清，再说一遍吧。')}};
 r.start();recording=true;micUI(scene==='chat'?'正在听，请说…':'正在听，请用英语说…');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000);return
 }catch{recog=null}}
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail(scene==='chat'?'这里不能录音，可以打字提问。':'这里不能录音。可以自己读完点「我读完了」，或直接点选答案。');return}
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micFail(scene==='chat'?'这里不能录音，可以打字提问。':'这里不能录音。可以自主练习或点选答案。',false);return}
 decoding=true;micUI('请允许使用麦克风…');
 navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{
 if(id!==micSession){s.getTracks().forEach(t=>t.stop());return}stream=s;let chunks=[],m=mediaRec=new MediaRecorder(s);
 m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 m.onstop=async()=>{if(id!==micSession)return;clearTimeout(recTimer);s.getTracks().forEach(t=>t.stop());let blob=new Blob(chunks,{type:m.mimeType||'audio/webm'});release();if(!blob.size){micFail('没有录到声音，再试一次吧。');return}
 blobURL=URL.createObjectURL(blob);if($('#hearMine'))$('#hearMine').hidden=false;
-if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字发送。':'已录音。回听后，请点选答案或点「我读完了」。');replayBlob();return}
+if(!upload){micUI(scene==='chat'?'已录音，回听后请用文字发送。':'已录音，听听自己的声音。');if(scene==='school')coachVoice('');replayBlob();return}
 decoding=true;micUI('正在识别…');
 let c=asrPending=new AbortController(),t=setTimeout(()=>c.abort(),16000);
 try{const result=await recognizeClip(blob,c.signal);if(id!==micSession)return;if(!result.text?.trim())throw Error();decoding=false;handleVoice([result.text.trim()])}
 catch(e){if(id===micSession)micFail(presetActive()?'识别未完成（'+apiMessage(e)+'），可回听或自主练习。':'没有识别成功，检查服务或回听后自主跟读。')}finally{clearTimeout(t);if(asrPending===c)asrPending=null}
 };
 m.onerror=()=>{if(id===micSession){cancelMic();micFail('录音失败，可自主跟读。')}};m.start();recording=true;decoding=false;micUI(upload?'正在听，说完请点「说完了」。':'录音回听模式，说完请点「说完了」。');recTimer=setTimeout(()=>{if(id===micSession&&recording)endRec()},10000)
-}).catch(()=>{if(id===micSession)micFail('请允许麦克风权限，或用跟读和文字练习。')})}
+}).catch(()=>{if(id===micSession)micFail('请允许麦克风权限，或用跟读和文字练习。',false)})}
 function replayBlob(){if(!blobURL||recording||decoding)return;silence();audioObj=new Audio(blobURL);audioObj.play().catch(()=>micUI('无法自动回放，请再点一次回听。'))}
 function norm(v){return v.toLowerCase().replace(/(miss|ms)\s*高/g,'miss gao').replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(im|i m)\b/g,'i am').replace(/\bits\b/g,'it is').replace(/\byoure\b/g,'you are').replace(/\b(isnt|is not)\b/g,'is not').replace(/\b(heres|thats|whats|lets|id)\b/g,m=>({heres:'here is',thats:'that is',whats:'what is',lets:'let us',id:'i would'})[m]).replace(/\bdont\b/g,'do not').replace(/\bcolour\b/g,'color').replace(/\b(whos|wheres)\b/g,m=>m==='whos'?'who is':'where is').replace(/\b(10|[1-9])\b/g,m=>['','one','two','three','four','five','six','seven','eight','nine','ten'][+m]).replace(/\b(okay|ok)\b/g,'ok').replace(/\b(sonny|suny)\b/g,'sunny')
 .replace(/\bmr\b/g,'mister').replace(/\bhes\b/g,'he is').replace(/\bshes\b/g,'she is')
@@ -153,7 +161,13 @@ function matches(raw,pattern){
 }
 function coachVoice(raw){
   if(board.game.type!=='speak')return false;
-  board.attempts=(board.attempts||0)+1;
+  board.attempts=Math.min(3,(board.attempts||0)+1);
+  const self=$('#activity [data-a=self]');
+  if(self){
+    self.disabled=board.attempts<3;
+    self.textContent='我读完了'+(self.disabled?' '+board.attempts+'/3':'');
+    self.classList.toggle('encourage',!self.disabled);
+  }
   const spoken=norm(raw).split(' '),answer=$('#answer');
   if(answer&&raw){
     answer.hidden=false;
@@ -162,12 +176,12 @@ function coachVoice(raw){
       return ok?'<mark>'+esc(w)+'</mark>':esc(w);
     }).join(' ');
   }
-  if(board.attempts<2)return false;
-  $('#activity [data-a=self]')?.classList.add('encourage');
-  $('#schoolFeedback').textContent='你已经认真练了两次！自己读一遍，点「我读完了」也可以继续。';
+  $('#schoolFeedback').textContent=board.attempts<3?'再练 '+(3-board.attempts)+' 次，就可以点「我读完了」。':'认真练了三次啦！可以点「我读完了」。';
   return true;
 }
 async function handleVoice(arr){
+if(timeLocked())return;
+lastInput=Date.now();
 if(!arr.length)return micFail('没听清，再试试看。');
 if(scene==='chat'){micUI();$('#msg').value=arr[0].slice(0,160);sendChat($('#msg').value,'voice');return}
 if(scene==='school')return schoolVoice(arr);

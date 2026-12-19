@@ -1,0 +1,23 @@
+.timeShield{width:min(31em,93vw);max-height:92dvh;color:#ecf8ff;background:linear-gradient(155deg,#223e64,#172542 72%);border:2px solid #547096;border-radius:1.7em;text-align:center;padding:1.45em;box-shadow:0 18px 60px #050c2480;font-size:clamp(15px,1.45vw,21px);overflow:auto}
+.timeShield::backdrop{background:#050e21dd;backdrop-filter:blur(9px)}
+.timeShield h2{color:#ffebae;margin:.2em 0;font-size:1.45em;justify-content:center}
+.timeShield p{margin:.4em 0;color:#d1e2f1}
+.timeShield .row{justify-content:center;flex-wrap:wrap;margin:.75em 0 0}
+.timeShield button{min-height:44px}
+.timeShield .btn:not(.sky){color:#244460}
+.timeShield #timeLeft{display:block;font-size:2em;font-variant-numeric:tabular-nums;color:#a9eddc}
+.timeShield #timeHint,.timeShield .sub{font-size:.86em;color:#b8d0ea}
+.timeShield small{color:#ffda8e}
+.pauseScene{height:3.5em;display:flex;align-items:center;justify-content:center}
+.pauseScene .piece{width:4em;height:3.3em;object-fit:contain}
+.pauseScene .ic{width:2.6em;height:2.6em;color:#ffdb80;margin-left:-.8em;transform:rotate(-10deg)}
+#timePanel{margin-top:1em;border-top:1px solid #55718f;padding-top:.65em}
+#timePanel label,.timeFields label{display:flex;align-items:center;justify-content:space-between;gap:.4em;margin:.5em 0}
+#timePanel input,.timeFields input{background:#f1f9ff;border-radius:.7em;color:#183361;width:5.5em;min-height:44px;font-size:1em;text-align:center}
+.prefs .tabs{flex-wrap:wrap}
+@media(max-width:740px){html:not(.turn) .prefs .tabs [data-a="tab:4"]{grid-column:auto}}
+#schoolFeedback.praising{align-self:end;justify-self:center;background:#dbfaed;color:#066e57;font-size:max(15px,1em);font-weight:900;border-radius:2em;padding:0 1em;line-height:1.8}
+#schoolFeedback.praising .ic{vertical-align:middle;margin-right:.35em}
+.voiceDock{justify-content:center;flex-wrap:wrap;max-width:100%}
+.voiceDock .soloRead{font-size:.85em;min-height:44px}
+.voiceDock .self:disabled{opacity:.55}

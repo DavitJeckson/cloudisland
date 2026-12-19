@@ -53,6 +53,8 @@ function speechPlan(){
   }
   return [...entries.values()];
 }
+const tips=Object.entries(require('../assets/audio/tips.json')).map(([key,text],i)=>
+  ({key,text,file:i+'-Guide.mp3',role:'游戏旁白'}));
 const collectLines=()=>[...new Set(speechPlan().map(t=>t.text))];
 const poses=['待机','打招呼','回答','指物','看书','庆祝'];
 const pictures=[['logo','游戏标题'],['grade1','一年级标题小字'],['atlas','全年十二单元地图'],['wish-tree','星星灯愿望树'],['stroll','岛上散步 · 四组动作'],
@@ -61,12 +63,12 @@ const pictures=[['logo','游戏标题'],['grade1','一年级标题小字'],['atl
   ...poses.map((pose,i)=>['sun'+i,'Sunny · '+pose]),
   ...propsByName.map((word,i)=>['piece'+i,word]),['cards','学习册和贴纸簿备用图集']];
 const art=pictures.map(([key])=>key);
-module.exports={speechPlan,schoolUnits,revisions,hosts,collectLines,art,pictures};
+module.exports={speechPlan,schoolUnits,revisions,hosts,collectLines,art,pictures,tips};
 if (require.main === module) {
   const prompts = require('../assets/audio/prompts.json');
   const lines = collectLines();
   const missing = lines.filter(x => !prompts.includes(x));
-  const files=speechPlan().map(item=>item.file);
+  const files=speechPlan().concat(tips).map(item=>item.file);
   const missingFiles=files.filter(file=>!fs.existsSync(path.join(root,'assets/audio',file)));
   const unused = prompts.filter(x => !lines.includes(x));
   console.log(JSON.stringify({ covered: lines.length - missing.length, clips:files.length, missingFiles, missing, archived: unused.length }, null, 2));
