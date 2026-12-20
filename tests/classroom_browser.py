@@ -391,6 +391,39 @@ def restricted_playback(browser):
     print("PASS blocked autoplay retry and persisted mute", flush=True)
 
 
+def first_lesson_controls(browser):
+    page=browser.new_page(viewport=dict(width=844,height=390))
+    page.context.set_offline(True)
+    page.set_default_timeout(6000)
+    page.goto(GAME)
+    page.wait_for_selector('#atlas')
+    page.evaluate("""() => {
+      HTMLMediaElement.prototype.play=()=>Promise.reject(Error('Audio unavailable'));
+      act('begin');
+    }""")
+    page.wait_for_function("lecture && lecture.warned")
+    assert page.evaluate("""lecture.phase===0 && lecture.playing && !yearProgress().seen &&
+      $$('.performer b').every(b=>b.getBoundingClientRect().bottom<$('.film footer').getBoundingClientRect().top)""")
+    click(page,'teachPlay')
+    page.evaluate("act('teachSkip');act('teachMove');act('phase:3')")
+    assert page.evaluate("lecture.required && !lecture.playing && lecture.phase===0")
+    click(page,'teachPlay')
+    page.wait_for_function("lecture.phase===1",timeout=35000)
+    assert page.evaluate("lecture.index===0 && !yearProgress().seen")
+    click(page,'teachPlay')
+    page.locator('.film [data-a=chat]').click()
+    click(page,'returnTeacher')
+    assert page.evaluate("lecture.required && !lecture.playing && lecture.phase===1 && $('#phase3').disabled")
+    page.keyboard.press('Escape')
+    assert page.evaluate("scene==='map' && !yearProgress().seen")
+    page.reload()
+    page.wait_for_selector('#atlas')
+    click(page,'begin')
+    assert page.evaluate("lecture.phase===1 && lecture.required && $('#phase3').disabled")
+    page.close()
+    print('PASS audio fallback, first-time lock, pause, chat and exit without credit',flush=True)
+
+
 def playback(page):
     # Observe actual media playback without replacing the audio or its events.
     page.evaluate("""() => {
@@ -413,7 +446,10 @@ def playback(page):
     click(page, "begin")
     assert page.evaluate("radio.paused")
     page.wait_for_function("lecture && lecture.phase === 1", timeout=35000)
-    assert page.locator("[data-a=teachMove]").inner_text()=="下一句"
+    assert not page.locator("[data-a=teachMove],[data-a=teachSkip]").count()
+    assert page.is_disabled("#phase2") and page.is_disabled("#phase3")
+    page.evaluate("act('teachMove');act('phase:3');act('teachSkip')")
+    assert page.evaluate("lecture.phase===1 && lecture.required && !yearProgress().seen")
     page.wait_for_function("lecture && lecture.phase === 3", timeout=85000)
     assert page.evaluate("""beats.join(',') === '0,1,2' &&
         clips.length === 1 + 2 * lecture.rows.length && clips[0][1] === lecture.part.note &&
@@ -424,6 +460,29 @@ def playback(page):
     click(page, "teachExit")
     click(page, "map")
     assert page.evaluate("!pop.open && !lecture && !audioObj && !radio.paused && scene === 'map'")
+
+
+def advance_captions(page,phase,index):
+    # Exercise the muted route without waiting for every real-time reading interval.
+    page.evaluate("""([phase,index])=>{
+      pauseLecture();
+      const original=window.setTimeout,sound=data.sound;
+      data.sound=false;
+      try {
+        window.setTimeout=fn=>fn;
+        act('teachPlay');
+        for(let i=0;i<3+2*lecture.rows.length;i++){
+          if(lecture.phase===phase && lecture.index===index)break;
+          lectureTimer();
+        }
+        if(lecture.phase!==phase || lecture.index!==index)throw Error('Missing caption');
+      }finally{window.setTimeout=original;data.sound=sound;save()}
+    }""",[phase,index])
+
+
+def finish_silent_intro(page):
+    advance_captions(page,3,0)
+    click(page,"teachMove")
 
 
 def map_and_review(page, already_taught):
@@ -443,16 +502,16 @@ def map_and_review(page, already_taught):
         assert page.evaluate("sel") == i
     toggle_map_sound(page)
     click(page, "begin")
-    if already_taught:
-        # The earlier full playback unlocked this exercise. It should resume here.
-        assert page.evaluate("!lecture && scene === 'school' && yearProgress().seen === 1")
-        click(page, "review")
+    if not already_taught:
+        finish_silent_intro(page)
+    assert page.evaluate("!lecture && scene === 'school' && yearProgress().seen === 1")
+    click(page, "review")
     assert page.evaluate("!islandFrame && !clockTimer && lecture.phase === 0")
     click(page, "teachMove")
     click(page, "script")
     page.keyboard.press("Escape")
     assert page.evaluate("!!lecture && pop.open && $('.scriptPage').hidden")
-    page.evaluate("while(lecture) act('teachMove')")
+    click(page, "teachSkip")
     click(page, "left:1")
     click(page, "right:2")
     assert page.evaluate("board.picked.length === 0")
@@ -755,7 +814,7 @@ def unit_reporting(browser):
     assert page.evaluate("data.unitLock && sel===0")
     page.evaluate("""async () => {
         data.auto=data.sound=false;
-        act('begin');act('teachSkip');
+        yearProgress().seen=1;act('begin');
         act('left:0');act('right:1');act('right:0');
         const ready=async()=>{while(board.rewarding)await new Promise(r=>setTimeout(r,50))};
         for (const i of board.cards)if(i){await ready();act('left:'+i);act('right:'+i)}
@@ -827,7 +886,9 @@ def trial_feedback(browser):
         box=page.locator("[data-a=sample]").bounding_box()
         scale=page.evaluate("$('#app').getBoundingClientRect().width/$('#app').offsetWidth")
         assert min(box["width"],box["height"])>=44*scale-.01
+    page.evaluate("yearProgress().seen=1")
     click(page,"begin")
+    click(page,"review")
     assert "我读完了" in page.locator("#reel").inner_text()
     click(page,"phase:1")
     click(page,"teachMove")
@@ -836,6 +897,7 @@ def trial_feedback(browser):
     click(page,"teachMove")
     assert page.evaluate("lecture.index===2 && !lecture.playing && !audioObj")
     click(page,"teachExit")
+    click(page,"map")
     click(page,"chat")
     click(page,"chooseReply:0")
     for text in ["apple","banana"]:
@@ -930,7 +992,9 @@ def ask_teacher(browser):
     click(page, "send")
     assert page.evaluate("chatLast[0]==='Good morning.'")
     click(page, "returnTeacher")
+    page.evaluate("yearProgress().seen=1")
     click(page, "begin")
+    click(page, "review")
     click(page, "phase:1")
     click(page, "teachMove")
     page.locator(".film [data-a=chat]").click()
@@ -1126,14 +1190,17 @@ def feedback_and_audio(browser):
     }""")
     click(page, "album:0")
     click(page, "schoolStudy:0:1")
-    click(page, "phase:2")
-    click(page, "teachMove")
+    assert page.is_disabled("#phase2")
+    page.evaluate("act('phase:2');act('teachMove');act('teachSkip')")
+    assert page.evaluate("lecture.phase===0 && !lecture.playing && lecture.required")
+    advance_captions(page,2,1)
     click(page, "teachExit")
     page.reload()
     page.wait_for_selector("[data-a=begin]")
     click(page, "begin")
     assert page.evaluate("lecture.p===1 && lecture.phase===2 && lecture.index===1")
-    click(page, "teachSkip")
+    assert not page.locator("[data-a=teachSkip]").count()
+    finish_silent_intro(page)
     assert page.evaluate("board.game.type==='read'")
     click(page, "showClue")
     assert page.evaluate("audioObj.playbackRate < .7")
@@ -1183,7 +1250,8 @@ def feedback_and_audio(browser):
     assert page.evaluate("micAllowed")
     click(page, "festivals")
     click(page, "revision:1")
-    click(page, "teachSkip")
+    assert page.is_disabled("#phase3")
+    finish_silent_intro(page)
     assert page.evaluate("revision===1 && unitAt().id==='revision-2'")
     click(page, "map")
     page.evaluate("data.unit=0;run={p:2,g:2};schoolView()")
@@ -1209,6 +1277,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="chrome", headless=True,
                                      args=["--autoplay-policy=no-user-gesture-required"])
         mobile_screen(browser)
+        first_lesson_controls(browser)
         wish_tree(browser)
         unit_reporting(browser)
         trial_feedback(browser)

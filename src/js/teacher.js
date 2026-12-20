@@ -2,7 +2,7 @@
 let lecture=null,lectureTimer=0;
 function teach(part,caption,onReady=null){
   const rows=[...part.words,...part.lines];
-  lecture={part,rows,onReady,phase:0,index:0,playing:false,p:unitAt().parts.indexOf(part)};
+  lecture={part,rows,onReady,required:!!onReady,phase:0,index:0,playing:false,p:unitAt().parts.indexOf(part)};
   const mark=onReady&&yearProgress().marks[lecture.p];
   if(mark)[lecture.phase,lecture.index]=mark;
   modal(`<div class="film set${sel}">
@@ -30,7 +30,7 @@ function teach(part,caption,onReady=null){
       ${rows.map(([en,zh],i)=>button('teachHear:'+i,ic('sound')+'<b>'+esc(en)+'</b><span>'+esc(zh)+'</span>','scriptRow')).join('')}
     </section>
   </div>${wideHint()}`,'cinema');
-  if(data.auto&&data.sound&&lecture.phase!==3)playLecture();
+  if(data.auto&&(data.sound||lecture.required)&&lecture.phase!==3)playLecture();
   else drawLecture();
 }
 function drawLecture(){
@@ -38,6 +38,7 @@ function drawLecture(){
   const done=phase===3,wordCount=part.words.length;
   for(let j=0;j<4;j++){
     const el=$('#phase'+j);
+    el.disabled=t.required&&!done&&j>=phase;
     el.classList.toggle('done',j<phase);
     el.classList.toggle('now',j===phase);
   }
@@ -45,9 +46,16 @@ function drawLecture(){
   const [speaker,pose,art]=playMoment(part,phase,index-wordCount,rows[index]);
   const key=phase+'-'+index;
   if(key!==t.shot){
-    if(t.onReady){
-      yearProgress().marks[t.p]=[phase,index];
-      if(!index)save();
+    // A bookmark points to the current cue, never the next one. Only finishing
+    // both passes unlocks the section, even if the pupil replays it immediately.
+    if(t.required){
+      const record=yearProgress();
+      if(done){
+        record.seen|=1<<t.p;
+        record.marks[t.p]=null;
+        t.required=false;
+      }else record.marks[t.p]=[phase,index];
+      save();
     }
     $('.film').classList.remove('paused');
     t.shot=key;
@@ -62,9 +70,12 @@ function drawLecture(){
   $('#reel').innerHTML=done||phase===0?'<b class="selfTip">无麦可自主练习 3 次，再点「我读完了」</b>':
     `<b>${index<wordCount?'认词':'读句子'}　${index+1} / ${rows.length}</b><div>${rows.map((_,i)=>'<i class="'+(i<=index?'filled':'')+'"></i>').join('')}</div>`;
   const label=done?(t.onReady?'开始闯关':'返回练习'):phase===0?'读第一遍':index<rows.length-1?'下一句':phase===1?'读第二遍':'读完了';
-  const controls=(!done&&t.onReady?button('teachSkip','跳过讲解','skipCue'):'')+(phase&&!done?button('teachBack','上一句','backCue'):'')+
-    (data.sound?button('teachPlay',ic(playing?'stop':'play')+(playing?'暂停':done?'再听一遍':'自动播放'),'sky'):'')+
-    (playing&&!phase?'':button('teachMove',label,'primary'));
+  const controls=(t.required?'<span class="firstLesson">首次学习，请看完讲解</span>':
+      !done?button('teachSkip','跳过讲解','skipCue'):'')+
+    (phase&&!done?button('teachBack','上一句','backCue'):'')+
+    (data.sound||t.required?button('teachPlay',ic(playing?'stop':'play')+
+      (playing?'暂停':done?'再听一遍':data.sound?'自动播放':'播放动画'),'sky'):'')+
+    (t.required||playing&&!phase?'':button('teachMove',label,'primary'));
   if(t.controls!==controls){$('#teacherBtns').innerHTML=controls;t.controls=controls}
 }
 function stopLecture(){
@@ -80,18 +91,44 @@ function nextCue(t){
   if(t.phase&&t.index+1<t.rows.length)t.index++;
   else {t.index=0;t.phase++}
 }
+// A muted or unavailable track still presents each caption for reading time.
+// Use the lecture timer so pause, leaving the page and rest breaks stop it too.
+function playCaption(t,single){
+  const words=t.rows[t.index][0].trim().split(/\s+/).length;
+  const duration=t.phase?Math.max(2000,words*420+950)+(t.phase===2?850:0):
+    Math.max(4000,t.part.note.length*240);
+  const beats=t.phase?1:3;
+  let beat=0;
+  function step(){
+    if(lecture!==t||!t.playing)return;
+    if(++beat<beats){
+      narrateScene(t,beat/beats);
+      lectureTimer=setTimeout(step,duration/beats);
+      return;
+    }
+    if(!single)nextCue(t);
+    if(!single&&t.phase<3)return playLecture();
+    t.playing=false;drawLecture();
+  }
+  drawLecture();
+  lectureTimer=setTimeout(step,duration/beats);
+}
 function playLecture(single=false){
   const t=lecture;
-  if(!t||!data.sound)return;
+  if(!t||(!data.sound&&!t.required))return;
   if(t.phase===3){t.phase=0;t.index=0}
   t.shot='';t.beat=0;
   $('.film').classList.remove('paused');
   t.playing=true;
+  if(!data.sound)return playCaption(t,single);
   const first=t.index;
   const lines=t.phase?t.rows.slice(first).map(r=>r[0]):[t.part.note];
   function fail(){
-    if(t!==lecture)return;
-    pauseLecture();toast('声音暂时没有播完。可以看动画，点下一句跟读。');
+    if(t!==lecture||!t.playing)return;
+    if(!t.required){pauseLecture();toast('声音暂时没有播完。可以看动画，点下一句跟读。');return}
+    clearTimeout(lectureTimer);silence();
+    if(!t.warned){toast('这句暂时没有声音，请跟着字幕看。');t.warned=true}
+    playCaption(t,single);
   }
   speakQueue(single?lines.slice(0,1):lines,false,{
     role:i=>t.phase?rowRole(t,first+i):hosts[sel].role,
@@ -115,12 +152,13 @@ function playLecture(single=false){
 }
 function lectureAction(k,i){
   const t=lecture;
+  if(t.required&&(k==='teachSkip'||k==='teachMove'||k==='phase'&&i>=t.phase))return;
   if(k==='teachSkip'||(k==='phase'&&i===3)){
     stopLecture();lecture=null;closePop();t.onReady?.();return;
   }
   if(k==='phase'){
     stopLecture();t.phase=i;t.index=0;t.shot='';
-    if(data.sound&&data.auto)playLecture();else drawLecture();
+    if(data.auto&&(data.sound||t.required))playLecture();else drawLecture();
     return;
   }
   if(k==='teachExit')return closePop();

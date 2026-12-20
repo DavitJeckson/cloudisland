@@ -150,8 +150,7 @@ function schoolView(){
       </section>
     </div></section>`;
   renderSchoolGame();
-  const start=()=>{r.seen|=1<<p;r.marks[p]=null;save();startExercise(board)};
-  if(!(r.seen&(1<<p)))teach(part,schoolCaption(),start);
+  if(!(r.seen&(1<<p)))teach(part,schoolCaption(),()=>startExercise(board));
   else startExercise(board);
 }
 function initSchoolGame(){

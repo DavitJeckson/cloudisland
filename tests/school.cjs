@@ -65,7 +65,10 @@ for(let cycle=0;cycle<2;cycle++){
         assert.ok(lecture?.onReady);
         assert.ok(speechFiles[lecture.part.note]);
         for(const row of lecture.rows)assert.ok(speechFiles[row[0]],row[0]);
-        if(!id&&!n){act('teachMove');act('teachExit');assert.equal(scene,'map');act('begin');assert.equal(lecture.phase,1);act('phase:0')}
+        if(!id&&!n){
+          act('teachPlay');finishMutedCue();act('teachExit');assert.equal(scene,'map');
+          act('begin');assert.equal(lecture.phase,1);assert.equal(record.seen,0);act('phase:0');
+        }
         learnFirst();lectures++;
       }else assert.ok(!lecture);
       assert.ok(record.seen&(1<<p));
@@ -250,9 +253,16 @@ for(const [i,u] of schoolUnits.entries()){
 }
 data.year=newYear();selectUnit(0);
 act('schoolStudy:0:2');assert.equal(lecture.p,2);
-act('phase:2');act('teachMove');act('teachExit');act('begin');
+act('teachPlay');
+while(lecture.phase<2)finishMutedCue();
+finishMutedCue();act('teachExit');act('begin');
 assert.equal(lecture.phase,2);assert.equal(lecture.index,1);
-act('teachSkip');assert.ok(!lecture);assert.equal(board.p,2);act('map');
+act('teachSkip');assert.ok(lecture.required);assert.equal(board.p,2);
+act('teachPlay');
+while(lecture.phase<3)finishMutedCue();
+assert.equal(yearProgress().seen,4);
+act('teachMove');act('review');act('phase:2');act('teachMove');
+assert.equal(lecture.index,1);act('teachSkip');assert.ok(!lecture);act('map');
 data.year=newYear();
 // Verify the order and length of the automatic introduction independently of native speech.
 let originalQueue=speakQueue,said=[];

@@ -7,7 +7,7 @@ class Audio {
   async play(){this.paused=false}
   pause(){this.paused=true}
 }
-const context={Audio,document,Image:class{},location:{hostname:'test'},matchMedia:()=>({matches:false}),performance,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},btoa,console,window:{addEventListener(){}},assert,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},URL,AbortController,FormData,Blob,Math,Date,fetch:async()=>({ok:true,json:()=>({choices:[{message:{content:'["Wonderful! What color is it?","好呀！什么颜色？","Pink.","Blue."]'}}]})})}
+const context={Audio,document,Image:class{},location:{hostname:'test'},matchMedia:()=>({matches:false}),performance,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},btoa,console,window:{addEventListener(){}},assert,setTimeout(fn){return fn},clearTimeout(){},setInterval(){},clearInterval(){},URL,AbortController,FormData,Blob,Math,Date,fetch:async()=>({ok:true,json:()=>({choices:[{message:{content:'["Wonderful! What color is it?","好呀！什么颜色？","Pink.","Blue."]'}}]})})}
 const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/game.js'),'utf8').replace(/\ninit\(\);/,'\n');
 vm.runInNewContext(source+`
 data.auto=data.sound=false;map();
@@ -21,6 +21,19 @@ for(let i=0;i<schoolUnits.length;i++){
   openChat();assert.equal(chat.length,0);sendChat(chatLine(i)[2]);assert.equal(chat.length,2);
   map();
 }
+// Drive only the muted caption clock. Forward actions must leave it untouched.
+function finishMutedCue(){
+  assert.ok(lecture.playing && lecture.required && !data.sound);
+  const {phase,index}=lecture;
+  for(const a of ['teachSkip','teachMove','phase:3','phase:'+(phase+1)]){
+    act(a);
+    assert.ok(lecture && lecture.phase===phase && lecture.index===index && lecture.required);
+  }
+  assert.ok(!$('#teacherBtns').innerHTML.includes('teachMove'));
+  assert.ok(!$('#teacherBtns').innerHTML.includes('teachSkip'));
+  assert.ok($('#phase3').disabled);
+  for(let n=phase?1:3;n>0;n--)lectureTimer();
+}
 function learnFirst(){
   assert.ok(lecture && pop.open);
   assert.equal(lecture.phase,0);
@@ -28,13 +41,13 @@ function learnFirst(){
     narrateScene(lecture,fraction);
     assert.ok(!$('#actionArt').innerHTML.includes('undefined'));
   }
-  act('teachMove');
+  act('teachPlay');finishMutedCue();
   for(let phase=1;phase<=2;phase++){
     for(let index=0;index<lecture.rows.length;index++){
       assert.equal(lecture.phase,phase);assert.equal(lecture.index,index);
       assert.ok(!$('#actionArt').innerHTML.includes('undefined'));
       assert.ok($('#filmCaption').innerHTML.includes(esc(lecture.rows[index][0])));
-      act('teachMove');
+      finishMutedCue();
     }
   }
   assert.equal(lecture.phase,3);act('teachMove');assert.ok(!pop.open);

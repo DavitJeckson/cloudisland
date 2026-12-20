@@ -451,7 +451,8 @@ dialog.cinema:modal{animation:none}
 .filmTitle,.performer b{display:flex;align-items:center;gap:.9em;position:absolute;left:50%;translate:-50% 0;border:2px solid #fffffff2;border-radius:4em;box-shadow:0 4px 8px #203c6540;padding:.45em 1.35em;background:#144772e8;color:white;white-space:nowrap}
 .filmTitle small{color:#d2f7ff;font-size:.87em}
 .filmTitle b{color:#ffe392;letter-spacing:.05em}
-.performer{position:absolute;bottom:23%;width:26%;height:45%;display:flex;align-items:flex-end;justify-content:center;z-index:1}
+/* Leave room for the 44px playback controls on short landscape screens. */
+.performer{position:absolute;bottom:max(23%,calc(13% + 64px));width:26%;height:min(45%,calc(55% - 64px));display:flex;align-items:flex-end;justify-content:center;z-index:1}
 .performer:before{content:"";position:absolute;bottom:-1%;left:20%;width:60%;height:8%;background:#59371a5c;border-radius:50%;filter:blur(.32em)}
 .performer img{width:100%;height:100%;object-fit:contain;object-position:center bottom;position:relative;filter:drop-shadow(0 .18em .14em #59371a42);animation:breatheOnSet 3.4s ease-in-out infinite}
 .performer b{font-size:.84em;bottom:-6%;padding:.36em 1.15em}
@@ -481,6 +482,9 @@ dialog.cinema:modal{animation:none}
 .film footer{position:absolute;left:12%;right:12%;bottom:3.1%;padding:.56em 1.1em .76em;border-radius:1.56em;box-shadow:inset 0 0 0 3px #ffe4a5,0 .25em #e8af51,0 .42em #af7137,0 .75em 1em #59361247}
 .actBar{display:flex;gap:.2em}
 .actBar button{cursor:pointer;min-width:0;padding:.05em .18em;border:0;font-weight:800;flex:1;border-radius:2.5em;text-align:center;font-size:.83em;line-height:1.91;color:#4a7487;background:#e5eff2}
+.actBar button:disabled{cursor:default;opacity:1}
+.actBar button:disabled:not(.now){color:#687c8b;background:#edf2f4}
+.firstLesson{font-size:.85em;line-height:1.3;color:#27658b;text-align:center}
 .actBar .done{color:#087562;background:#bcefe1}
 .actBar .now{background:#138ac6;color:white;box-shadow:inset 0 -.14em #0966ac}
 .filmTools,#teacherBtns,#reel,#reel div{display:flex;align-items:center;gap:.65em}

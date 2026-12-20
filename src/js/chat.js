@@ -99,7 +99,7 @@ function leaveTeacher(){
   app.replaceChildren(...c.nodes);
   if(c.lecture){
     lecture=c.lecture;pop.className='cinema';pop.replaceChildren(...c.film);pop.showModal();
-    if(c.playing&&data.sound)playLecture();else drawLecture();
+    if(c.playing&&(data.sound||lecture.required))playLecture();else drawLecture();
   }else if(!correct){
     if(['read','hunt','trail','place','mole'].includes(board.game.type))renderSchoolGame();
     if(board.game.type!=='song')playQuestion(board);

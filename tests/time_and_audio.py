@@ -86,7 +86,7 @@ def test_limits(p):
     p.evaluate("tickLimits(false,(s,now)=>s.until=now-1)")
     assert p.evaluate("!shield.open && !timeLocked()")
     p.evaluate("""() => {
-      data.sound=false;act('begin');act('teachSkip');
+      data.sound=false;yearProgress().seen=1;act('begin');
       lastInput=Date.now()-61000;tickLimits();
     }""")
     used=p.evaluate('limits.used')
@@ -152,7 +152,7 @@ def test_prompts(p):
     p.goto(GAME)
     p.wait_for_selector('#atlas')
     for i in range(1,4):
-        p.evaluate("act('begin');if(lecture)act('teachSkip')")
+        p.evaluate("yearProgress().seen=1;act('begin')")
         p.wait_for_function('n=>data.tutorials?.match===n',arg=i)
         assert p.evaluate("audioObj.getAttribute('src')===speechFiles[gameTips.match]")
         if i==1:
