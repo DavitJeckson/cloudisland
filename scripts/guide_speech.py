@@ -133,7 +133,7 @@ def main():
         duration = len(ffmpeg(['-i', str(target)], '-f', 's16le', 'pipe:1')) / 48000
         # The rest message uses natural Mandarin erhua in the recording.
         spoken = heard.replace('一会儿', '一会') if name == 'rest' else heard
-        ok = clean(text) == clean(spoken) and 1 < duration < 14
+        ok = clean(text) == clean(spoken) and (0.35 if name == 'answer' else 1) < duration < 14
         print(i, name, round(duration, 2), heard, 'OK' if ok else 'REVIEW', flush=True)
         if ok:
             files.append((target, AUDIO / f'{i}-Guide.mp3'))

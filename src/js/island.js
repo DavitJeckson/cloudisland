@@ -13,7 +13,7 @@ function map(){
   app.innerHTML=`<div class="world islandYear">
     <header class="tophud"><div class="islandBrand"><img class="logo" src="${img.logo}" alt="云朵英语岛"><img class="gradeLogo" src="${img.grade1}" alt="一年级"></div>
       <nav>${button('wishTree',ic('star')+'<b>'+stars()+'</b><small>/ 36</small>','hud count','查看全岛星星')+
-      button('festivals',ic('star')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'问老师','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
+      button('festivals',ic('medal')+'复习','hud')+button('album',ic('book')+'学习册','hud')+button('chat',ic('chat')+'问老师','hud pink')+round('mapScreen',screenActive()?'shrink':'expand',screenActive()?'退出全屏':'全屏','mapScreen')+round('setup','gear','设置','gear')}</nav>
     </header>
     <div class="mapField">
     <img class="island" id="atlas" src="${img.atlas}" alt="云朵英语岛，十二个学习地点" draggable="false">

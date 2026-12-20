@@ -1,6 +1,15 @@
 
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)),app=$('#app'),pop=$('#popup'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+medal:`<g stroke-width="1.45">
+  <path fill="#ff5664" stroke="#ca3051" d="M6.7 11 1.9 21l4.5-.9 2.1 3.1L12 15l3.5 8.2 2.1-3.1 4.5.9-4.8-10Z"/>
+  <path stroke="#ffaba0" d="m7.1 14-2.2 4.6M16.9 14l2.2 4.6"/>
+  <circle cx="12" cy="9.5" r="8.6" fill="#ffcf32" stroke="#e58010"/>
+  <circle cx="12" cy="9.5" r="6.15" fill="#ffac12" stroke="#fff28b" stroke-width="1.15"/>
+  <path stroke="#fffcce" d="M5.5 6.7a7.1 7.1 0 0 1 5-4.1"/>
+  <path stroke="#a95209" stroke-width="2.65" d="m8.8 10 2.2 2.2 4.5-4.7"/>
+  <path stroke="#fffef3" stroke-width="2.35" d="m8.8 9.35 2.2 2.2 4.5-4.7"/>
+</g>`,
 lock:'<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 15v2"/>',
 keyboard:'<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/>',
 expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
@@ -48,9 +57,9 @@ function save(){
     tr.commit?.();
   }catch(e){toast('当前无法存档，请检查浏览器权限。')}
 }
-document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){pauseLecture();stopSong();stopBurrows();silence();cancelMic();stopMusic()}else{startBurrows();music()}});
-window.addEventListener('pagehide',()=>{pauseLecture();stopSong();stopBurrows();save();cancelMic();silence();stopMusic()});
-window.addEventListener('pageshow',e=>{if(e.persisted)startBurrows()});
+document.addEventListener('visibilitychange',()=>{save();if(scene==='map')syncTowerClock();if(document.hidden){board.pauseFeedback?.();pauseLecture();stopSong();stopBurrows();silence();cancelMic();stopMusic()}else{if(!timeLocked())board.resumeFeedback?.();startBurrows();music()}});
+window.addEventListener('pagehide',()=>{board.pauseFeedback?.();pauseLecture();stopSong();stopBurrows();save();cancelMic();silence();stopMusic()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden&&!timeLocked()){board.resumeFeedback?.();startBurrows()}});
 pop.addEventListener('close',()=>{if(!burrowTimer)startBurrows()});
 function toast(v){let el=$('#toasts');if(!el)return;if(pop.open){pop.append(el)}else document.body.append(el);el.textContent=v;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
 function modal(content,cls=''){
@@ -70,7 +79,7 @@ function stopAction(){
   }
 }
 function enter(name){
-  if(scene==='school')clearTimeout(board.rewardTimer);
+  if(scene==='school'){clearTimeout(board.rewardTimer);board.rewarding=false;board.pauseFeedback=board.resumeFeedback=null}
   stopIsland();
   stopAction();
   if(pop.open)closePop(false);

@@ -199,6 +199,22 @@ for(const i of schoolUnits.keys()){
   assert.ok(!JSON.stringify(reportRequest(e)).includes('wrong answer'));
 }
 assert.ok(!JSON.stringify(data.learning).includes('wrong answer'));
+// Exercise the portable format with a full school year, including actual mistakes.
+limits={...newLimits(Date.now()),daily:55,used:1024,extra:20};
+const portable=makeTransfer();
+const imported=readTransfer(JSON.parse(JSON.stringify(portable)));
+assert.deepEqual(imported.year,data.year);
+assert.deepEqual(imported.learning,portable.learning);
+assert.equal(imported.time.daily,55);
+assert.ok(!('extra' in imported.time||'used' in imported.time));
+assert.equal(imported.settings.musicVolume,data.musicVolume);
+assert.equal(imported.settings.rec,data.rec);
+assert.throws(()=>readTransfer({...portable,unit:12}));
+assert.throws(()=>readTransfer({...portable,time:{daily:9999,screen:20}}));
+assert.throws(()=>readTransfer({...portable,settings:{...portable.settings,musicVolume:101}}));
+assert.throws(()=>readTransfer({...portable,settings:{...portable.settings,llm:{enabled:true,url:'https://example.org/?key=secret',model:'test'}}}));
+assert.throws(()=>readTransfer({...portable,app:'unknown-format'}));
+limits=undefined;
 assert.equal(data.unitLock,true);
 assert.ok(!reviewLocked(3));
 assert.throws(()=>parseReport({choices:[{message:{content:{overview:'表现积极',speaking:'样本不足',practice:[{id:999,how:'跟着读'}]}}}]},[]));

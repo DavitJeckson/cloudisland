@@ -111,23 +111,23 @@ function reportRequest(e){
     {role:'user',content:JSON.stringify(evidence)}
   ]};
 }
+function reportProse(s){
+  if(typeof s!=='string'||!/[一-龥]/.test(s)||s.length>220||/[<>%％]|百分之|智商|多动症|学习障碍|发音[准标]|已经掌握全部|https?:|sk-/i.test(s))throw Error();
+  return s.trim();
+}
 function parseReport(body,items){
   const choice=body?.choices?.[0];
   if(!choice||['length','content_filter'].includes(choice.finish_reason))throw Error();
   const content=choice.message?.content;
   const v=typeof content==='string'?JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi,'')):content;
-  const prose=s=>{
-    if(typeof s!=='string'||!/[一-龥]/.test(s)||s.length>220||/[<>%％]|百分之|智商|多动症|学习障碍|发音[准标]|已经掌握全部|https?:|sk-/i.test(s))throw Error();
-    return s.trim();
-  };
   if(!Array.isArray(v?.practice)||v.practice.length<1||v.practice.length>3)throw Error();
   const used=new Set();
   const practice=v.practice.map(({id,how})=>{
     if(!Number.isInteger(id)||!items[id]||used.has(id))throw Error();
     used.add(id);
-    return {text:items[id].text,task:items[id].task,how:prose(how)};
+    return {text:items[id].text,task:items[id].task,how:reportProse(how)};
   });
-  return {overview:prose(v.overview),speaking:prose(v.speaking),practice};
+  return {overview:reportProse(v.overview),speaking:reportProse(v.speaking),practice};
 }
 async function generateReport(i){
   const e=unitEvidence(i),{u,a,r,items}=e;

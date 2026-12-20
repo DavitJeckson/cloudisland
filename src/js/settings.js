@@ -78,7 +78,7 @@ if(scene==='chat'&&thinking){abortChat();renderChat()}
 let checked=x=>x?' checked':'',selected=x=>x?' selected':'';
 const options=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}"${selected(v.voiceURI===data.voice)}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 modal(`<div class="modalTitle"><h2>${ic('gear')}游戏设置</h2>${button('fullscreen',screenLabel(),'screenToggle')}${round('close','close','取消')}</div>
-<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录'],[4,'对话记录'],[5,'护眼时间']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
+<div class="tabs">${[[1,'声音与练习'],[0,'AI 服务'],[2,'其他接口'],[3,'学习记录'],[4,'对话记录'],[5,'护眼时间'],[6,'数据迁移']].map(([i,x])=>button('tab:'+i,x,i===page?'active':'')).join('')}</div>
 <div id="parentGate" hidden><label id="gateQuestion" for="gateAnswer"></label>
 <input id="gateAnswer" type="text" inputmode="numeric" maxlength="3" autocomplete="off">${button('unlock','家长确认','sky')}<small id="gateHint" role="status"></small></div>
 <form id="prefs" autocomplete="off">
@@ -102,13 +102,13 @@ ${Object.entries(providers).map(([k,[name,path,hint]])=>`<fieldset><legend><labe
 <label><input type="checkbox" name="autoReport"${checked(data.autoReport)}>单元结束后自动生成 AI 解读</label>
 <p class="sub">已配置模型时，会发送课程词句及练习统计，可能计费。不发送录音、识别原文或聊天内容。未配置时仍有本机报告。</p>
 <h3>单元学习报告</h3><div id="unitReports"></div>
-<p class="sub">进度与报告仅存本机。导出只含进度，导入会清空本机报告和练习统计。</p>
-<div class="row">${button('backup',ic('save')+'导出进度','link')+button('restore','导入进度','link')}</div><input type="file" id="import" accept=".json,application/json" hidden></div>
+<div class="row">${button('tab:6',ic('save')+'导出或导入学习数据','link')}</div></div>
 <div id="reportDetail" hidden></div></section>
 <section class="pane" hidden><h3>问老师 · 对话记录</h3>
 <p class="sub">只保存在本浏览器，包括打字和语音识别后的文字。不会保存录音或密钥，也不会随学习进度导出。删除立即生效。</p>
 <div id="teacherHistory" aria-live="polite"></div></section>
 <section class="pane" hidden><h3>护眼与每日学习时间</h3>${timeFields(limits||newLimits(Date.now()))}</section>
+${transferPane()}
 <div class="row savebar">${button('close','取消')+button('save','保存设置','primary')}</div><small id="formNotice" role="status"></small>
 </form>`,'prefs');
 $('#gateAnswer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setupAction('unlock')}};
@@ -127,12 +127,14 @@ for(const k in providers){
   };
 }
 $('#prefs').onsubmit=e=>{e.preventDefault();saveSettings()};
-$('#import').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
-if(file.size>100000)throw Error();
-const year=readProgress(JSON.parse(await file.text()));
-if(!year)toast('这份旧文件没有一年级单元记录，现有进度已保留。');
-else if(confirm('导入将替换进度并清空本机练习统计与报告，确定继续吗？')){resetReports();data.year=year;save();map();toast('进度已恢复。')}
-}catch{toast('文件不符合本游戏的进度格式。')}e.target.value=''}
+$('#import').onchange=e=>previewTransfer(e.target)
+}
+function validServiceUrl(url){
+  try{
+    const u=new URL(url);
+    return (u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname))&&
+      !u.username&&!u.password&&!u.search&&!u.hash;
+  }catch{return false}
 }
 async function saveSettings(){
 if(writingKeys)return;
@@ -146,7 +148,7 @@ const secret=val('aiKey')||presetSecrets[service]||'';if(secret&&!validPresetKey
 for(const k in providers){
 let enabled=form.has(k+'On'),url=val(k+'Url'),model=val(k+'Id')||(k==='llm'?aliModels.llm:'');any||=enabled;
 if(enabled&&(!url||!model)){setupAction('tab',2);return toast('请填写 '+k.toUpperCase()+' 的完整地址和模型 ID。')}
-if(url){try{const u=new URL(url);if((u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))||u.username||u.password||u.search||u.hash)throw Error()}catch{setupAction('tab',2);return toast('请使用无密码、无查询参数的 HTTPS 或本机地址。')}}
+if(url&&!validServiceUrl(url)){setupAction('tab',2);return toast('请使用无密码、无查询参数的 HTTPS 或本机地址。')}
 configs[k]={enabled,url,model};if(k==='tts')configs[k].voice=val('ttsVoice')
 }
 if(any&&!form.has('consent')){setupAction('tab',2);return toast('请先确认自定义服务的数据使用说明。')}
@@ -200,7 +202,7 @@ if(parentOK&&k==='reports')return showReport();
 if(parentOK&&k==='makeReport'&&schoolUnits[i])return generateReport(i);
 if(k==='clearHistory'||k==='deleteHistory')return deleteTeacherHistory(k==='clearHistory',i);
 if(k==='save')saveSettings();
-if(k==='backup'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'CloudIsland-v1',year:data.year})],{type:'application/json'}));a.download='CloudIsland-Progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+if(k==='backup')return downloadTransfer();
 if(k==='restore')$('#import').click()
 }
 init();

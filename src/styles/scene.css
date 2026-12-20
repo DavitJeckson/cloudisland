@@ -124,3 +124,11 @@
   .parentStudy td,.parentStudy th{padding:.35em .18em}
   .parentStudy .metrics>div{padding:.6em}
 }
+.transferPane{font-size:.95em;line-height:1.55}
+.transferPane h3{margin:.4em 0;color:var(--deep)}
+.transferPane .row{gap:.7em;flex-wrap:wrap}
+.transferPane .btn{min-height:44px}
+#importPreview{margin-top:1em;padding:.8em 1em;background:#fff4cd;border:2px solid #f8d171;border-radius:1em;overflow-wrap:anywhere}
+#importPreview p{margin:.35em 0}
+#importPreview label{white-space:normal}
+#importPreview .row{margin-top:.75em}

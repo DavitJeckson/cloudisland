@@ -38,7 +38,7 @@ if(!parts.every(x=>Object.hasOwn(speechFiles,x))){if(!hooks.optional)voiceWarnin
 let j=0;
 function playPart(){if(seq!==voiceSeq)return;if(j>=parts.length){audioObj=null;complete();return}
 const a=audioObj=new Audio(courseClip(parts[j++],role));a.playbackRate=Math.max(.5,rate);a.onended=playPart;
-const failed=()=>{if(seq!==voiceSeq||audioObj!==a)return;audioObj=null;if(hooks.fail)return hooks.fail();voiceWarning();complete()};
+const failed=()=>{if(seq!==voiceSeq||audioObj!==a)return;audioObj=null;if(hooks.fail)return hooks.fail();if(!hooks.optional)voiceWarning();complete()};
 a.onerror=failed;playClip(a).catch(failed)}
 playPart()
 }

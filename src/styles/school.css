@@ -75,6 +75,9 @@
 .speakModel b{font-size:1.55em;line-height:1.3;color:#126991}
 .schoolWon{flex-direction:column;gap:1.2em;animation:panelIn .15s}
 .schoolWon>div{font-size:2.8em;line-height:1;color:#13a184}
+.answerRecap{display:grid;justify-items:center;gap:.65em;text-align:center;font-size:1.12em;color:#87501b}
+.answerRecap span{color:#06735a;font-size:.9em}
+.answerRecap strong{font-size:1.4em;line-height:1.32;color:#085b89;background:#e3f6ff;border-radius:.8em;padding:.42em .8em}
 .schoolWon>b{font-size:1.46em}
 .schoolWon .primary{min-width:8em;font-size:1.15em}
 /* Four spatial relationships, drawn with the same book and bag. */

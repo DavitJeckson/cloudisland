@@ -110,7 +110,7 @@ function startExercise(b){
     if(counts[key]!==played+1){counts[key]=played+1;save()}
   }});
 }
-function playQuestion(b,echo=[]){
+function playQuestion(b){
   if(timeLocked()||document.hidden||b.rewarding)return;
   if(['build','trail'].includes(b.game.type)){
     if(data.auto&&data.sound){
@@ -119,8 +119,7 @@ function playQuestion(b,echo=[]){
     }
     return;
   }
-  autoSpeak([...echo,...b.lines],i=>i<echo.length?answerRole(b.game):
-    b.lines[i-echo.length]===b.model?promptRole(b):hosts[sel].role);
+  autoSpeak(b.lines,i=>b.lines[i]===b.model?promptRole(b):hosts[sel].role);
 }
 function schoolView(){
   if(revision<0&&!allowUnit(data.unit))return map();
@@ -222,10 +221,23 @@ function prepareTurn(b){
 }
 const praiseWords=[['Super!','太棒啦！'],['Great!','真厉害！'],['Good!','做得好！']];
 let praiseIndex=0;
-// Leave the answered question in place. Never let an old clip advance a
-// different board, or wait indefinitely for a blocked audio device.
-function praise(b,after){
+// One queue owns the whole feedback interval. A question never speaks the previous answer.
+function praise(b,after,answer){
   const [en,zh]=praiseWords[praiseIndex++%praiseWords.length];
+  const {game:t}=b,teacher=hosts[sel].role;
+  const lines=[en],roles=[teacher];
+  if(answer){
+    if(t.type==='quiz'){
+      $('#activity').innerHTML=`<div class="answerRecap">
+        <div>${cueArt(b.clue)}</div><span>可以说</span><strong>${esc(answer)}</strong></div>`;
+      if(data.auto){lines.push(b.voice,gameTips.answer);roles.push(teacher,teacher)}
+    }
+    if(t.type==='build'){lines.push(b.tiles.at(-1));roles.push(teacher)}
+    if(data.auto){
+      lines.push(answer);
+      roles.push(t.type==='song'?lineRole(b.part,t.lyrics.at(-1)):answerRole(t));
+    }
+  }
   cancelMic();silence();stopBurrows();
   b.rewarding=true;
   const panel=$('#schoolFeedback');
@@ -235,7 +247,8 @@ function praise(b,after){
   const start=performance.now();
   function finish(){
     if(!b.rewarding)return;
-    b.rewarding=false;
+    clearTimeout(b.rewardTimer);
+    b.rewarding=false;b.pauseFeedback=b.resumeFeedback=null;
     if(board!==b||scene!=='school')return;
     paused.forEach(el=>el.disabled=false);
     panel.classList.remove('praising');panel.textContent='';
@@ -243,11 +256,31 @@ function praise(b,after){
   }
   const done=()=>{
     clearTimeout(b.rewardTimer);
-    b.rewardTimer=setTimeout(finish,Math.max(120,850-(performance.now()-start)));
+    b.rewardTimer=setTimeout(finish,Math.max(lines.length>1?320:120,850-(performance.now()-start)));
   };
   if(!data.sound)return done();
-  b.rewardTimer=setTimeout(finish,3500);
-  speakQueue([en],false,{bundled:true,role:hosts[sel].role,gap:60,end:done,fail:done});
+  // Only stalled playback needs a timeout. Long clips at the slow rate keep it alive.
+  function watch(){
+    clearTimeout(b.rewardTimer);
+    b.rewardTimer=setTimeout(()=>{
+      if(board!==b||!b.rewarding)return;
+      silence();done();
+    },5000);
+  }
+  // A break or a hidden tab interrupts audio. Resume at the interrupted clip,
+  // without silently advancing the question or awarding the answer twice.
+  let current=0;
+  function play(){
+    b.resumeFeedback=null;
+    const offset=current;
+    speakQueue(lines.slice(offset),false,{bundled:true,role:i=>roles[offset+i],gap:160,
+      start(i){current=offset+i;watch()},progress:watch,end:done,optional:true});
+  }
+  b.pauseFeedback=()=>{
+    clearTimeout(b.rewardTimer);
+    b.resumeFeedback=play;
+  };
+  play();
 }
 function finishTurn(answer){
   const b=board,t=b.game;
@@ -257,8 +290,8 @@ function finishTurn(answer){
   praise(b,()=>{
     prepareTurn(b);
     renderSchoolGame();
-    playQuestion(b,t.type==='quiz'?[answer]:[]);
-  });
+    playQuestion(b);
+  },t.type==='quiz'?answer:null);
 }
 // These activities update only the board. The modal pauses sound without replacing the board.
 function schoolPrompt(en,zh=''){
@@ -533,25 +566,26 @@ function schoolWin(answer){
   $('#trophy').innerHTML=sticker||cueArt(reward);
   $('#trophy').classList.toggle('platter',!sticker&&Array.from(reward).length>2);
   const revisited=b.game.check?b.rounds.length-b.total:0;
-  $('#activity').innerHTML=`<div class="schoolWon"><div>${newStar?ic('star'):ic('check')}</div>
+  const result=`<div class="schoolWon"><div>${newStar?ic('star'):ic('check')}</div>
     <h2>${newStar?'点亮一颗星！':sticker?'收到一张贴纸！':'答对啦！'}</h2>
     ${sticker&&newStar?'<span>收到了「'+esc(b.part.title)+'」贴纸！</span>':''}
     <b>${esc(answer)}</b>
     ${b.game.check?`<span>单元挑战 · ${b.total} 题全部完成${revisited?'，其中 '+revisited+' 题已重练':''}</span>`:''}
     ${button('schoolNext',finish?'领取奖励':b.back?'回到目录':last?'下一段讲解':'继续','primary')}</div>`;
+  const quiz=b.game.type==='quiz';
+  if(!quiz)$('#activity').innerHTML=result;
   praise(b,()=>{
-    if(timeLocked()||document.hidden||pop.open)return;
-    if(data.sound&&b.game.type==='build')speakQueue(data.auto?[b.tiles.at(-1),answer]:[b.tiles.at(-1)]);
-    else if(data.sound&&data.auto)say(answer,false,b.game.type==='song'?lineRole(b.part,b.game.lyrics.at(-1)):answerRole(b.game));
-  });
-  if(last)confetti();
+    if(quiz)$('#activity').innerHTML=result;
+    if(last)confetti();
+  },answer);
 }
+
 function schoolResult(){
   enter('schoolResult');
   const u=unitAt(),next=schoolUnits[data.unit+1],festival=revision<0&&(data.unit+1)%3===0;
   chime('win');confetti();
   app.innerHTML=backdrop()+`<section class="finish paper">${character(sel)}
-    <h1>${u.place} · 完成！</h1>${revision<0?starLine(yearProgress().stars):'<h2>'+piece(95,'cardArt')+' 阶段奖章</h2>'}
+    <h1>${u.place} · 完成！</h1>${revision<0?starLine(yearProgress().stars):'<h2>'+ic('medal')+' 阶段奖章</h2>'}
     <p>学完 ${u.parts.length} 段小课堂，完成 ${u.steps.length} 关。去学习册听听例句吧！</p>
     ${revision<0?'<small>家长可在「设置 → 学习记录」查看单元报告。</small>':''}
     <div class="row">${button('map','回到地图')+button('album',ic('book')+'学习册','sky')+

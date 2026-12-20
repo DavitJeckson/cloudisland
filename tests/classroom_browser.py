@@ -429,6 +429,9 @@ def playback(page):
 def map_and_review(page, already_taught):
     page.evaluate("data.unitLock=false;map()")
     assert page.locator(".spot").count() == 12
+    assert page.locator('[data-a="wishTree"] .i-star').is_visible()
+    assert page.locator('[data-a="festivals"] .i-medal').is_visible()
+    assert not page.locator('[data-a="festivals"] .i-star').count()
     assert page.locator(".spot .label strong").all_text_contents() == [str(i) for i in range(1, 13)]
     assert page.title() == "云朵英语岛 · Cloud Island"
     assert page.locator(".logo").get_attribute("alt") == "云朵英语岛"

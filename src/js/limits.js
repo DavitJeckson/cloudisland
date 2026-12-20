@@ -124,6 +124,9 @@ function timeFields(s){
 function readTimeFields(root){
   const screen=+root.querySelector('[name=screenLimit]').value;
   const daily=+root.querySelector('[name=dailyLimit]').value;
+  return checkedTimeValues(screen,daily);
+}
+function checkedTimeValues(screen,daily){
   return Number.isInteger(screen)&&screen>=1&&screen<=120&&Number.isInteger(daily)&&daily>=1&&daily<=720?{screen,daily}:null;
 }
 const timeError='请输入整数。连续看屏幕 1–120 分钟，每天学习 1–720 分钟。';
@@ -175,10 +178,11 @@ function displayLimit(mode){
       shield.close();shield.innerHTML='';lastInput=Date.now();
       silence();stopMusic();startBurrows();
       if(pop.open&&pop.classList.contains('wishView'))startWishBreeze();
+      if(!document.hidden)board.resumeFeedback?.();
       if(!pop.open&&scene==='school'&&!correct)playQuestion(board);
       music();return;
     }
-    pauseLecture();stopAction();stopMusic();stopProbe();stopWishBreeze();
+    board.pauseFeedback?.();pauseLecture();stopAction();stopMusic();stopProbe();stopWishBreeze();
     if(scene==='chat')renderChat();
     if(pop.open&&pop.classList.contains('prefs'))closePop(false);
     const rest=mode==='rest';
