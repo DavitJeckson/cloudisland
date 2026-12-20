@@ -50,7 +50,7 @@
 
 ## 素材制作
 
-先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 173 幅 WebP、1,023 段角色语音（846 条不同文本）和 12 首儿歌（每首含 Ogg 和 MP3 两个版本）分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
+先打开[素材索引](catalog.html) 查文件名。[原画和提示词](ART-PROMPTS.md)列出了原始 PNG 和对应的游戏图。普通构建使用 `scripts/course.cjs` 的清单，将当前课程使用的 173 幅 WebP、1,035 段角色语音（847 条不同文本）和 12 首儿歌（每首含 Ogg 和 MP3 两个版本）分别复制到 `dist/art/`、`dist/audio/`、`dist/music/`。`img`、`actorFiles`、`speechFiles`、`islandSongs` 保存相对于 dist 内入口的资源路径。
 
 更新 `assets/art/piece*.webp` 后，用安装了 FFmpeg 的环境运行 `node scripts/card-sheet.cjs`。它按道具编号打包 12 × 12 格的备用图集 `assets/art/cards.webp`。贴纸和词卡的单独图片加载失败时，`restoreCard` 按同一编号取图。
 
@@ -76,12 +76,13 @@
 
 ### 制作课程角色语音
 
-玩法和休息提示按 `assets/audio/tips.json` 的顺序对应 `数字-Guide.mp3`。前 14 条中文旁白使用百炼 `qwen3-tts-flash` 的 Cherry 音色，单声道 24 kHz，经 `qwen3-asr-flash` 回听核对。`14-Guide.mp3` 的“可以说”取自现有角色配音 `945.mp3` 的 4.623–5.112 秒，调整速度和首尾淡化。新增时在末尾追加，修改顺序时同步调整文件名。播放次数保存在本机进度的 `tutorials`，按类型统计，单元挑战独立计数。
+玩法和休息提示按 `assets/audio/tips.json` 的顺序对应 `数字-Guide.mp3`。14 条中文旁白使用百炼 `qwen3-tts-flash` 的 Cherry 音色，单声道 24 kHz，经 `qwen3-asr-flash` 回听核对。新增时在末尾追加，修改顺序时同步调整文件名。播放次数保存在本机进度的 `tutorials`，按类型统计，单元挑战独立计数。
 
 在安装了 Python、requests 和 FFmpeg 的环境中执行 `python -B scripts/guide_speech.py sample` 生成打地鼠样音，`generate` 生成其余提示并转写。两项操作使用北京地域百炼 Key，可能计费。脚本从环境变量 `DASHSCOPE_API_KEY` 或终端隐藏输入读取密钥。音频与转写缓存位于 `work/guide-speech/`。试听确认后执行 `python -B scripts/guide_speech.py install`，仅在全部通过核对后覆盖提示音。最后运行 `npm run assets:catalog`、`npm run assets:check` 和 `npm test`。
 
 游戏使用百炼 `qwen-audio-3.1-tts-plus` 预先合成的本地 MP3。地图音乐、麦克风回放和在线即兴对话仍走各自的播放流程。默认优先播放课程音频，开通在线对话后也不会逐句重新请求已有示范。
 
+- 情境挑战与单元挑战中的“可以说”是角色台词，由本单元老师朗读，阶段复习沿用对应老师。单独重制时使用 `python -B scripts/bailian_speech.py generate --text "可以说"`，试听后用 `python -B scripts/bailian_speech.py install --text "可以说"` 校验并安装这 12 条录音。
 - `assets/audio/cast.json` 为每个角色指定基础音色、音高倍率和表演提示。13 个角色共用四种基础音色。英文使用美式英语提示，中文使用普通话提示。语速由游戏控制。
 - `src/js/roles.js` 决定讲解时由谁开口。台词本、学习册和歌谣使用相同规则。闯关时老师读提示，Sunny 示范回答。复习沿用该阶段最后一位老师。
 - `scripts/course.cjs` 的 `speechPlan()` 按角色和原文去重。原文索引来自 `assets/audio/prompts.json`，新台词追加到末尾。第一次遇到的角色使用数字文件名，其他角色带英文名后缀。更改角色分配或课程顺序后需重新核对整份计划。

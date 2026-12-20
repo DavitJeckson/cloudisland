@@ -23,6 +23,7 @@ function speechPlan(){
   const child=text=>add('Sunny',text);
   for(const [i,u] of [...schoolUnits,...revisions].entries()){
     const teacher=text=>add(hosts[i<12?i:(i-12)*3+2].role,text);
+    teacher('可以说');
     if(u.chat){
       teacher(u.title);teacher("I'm "+hosts[i].role+".");
       teacher('See you soon!');teacher('Great!');

@@ -3,6 +3,40 @@ import json
 from classroom_browser import GAME, click, sync_playwright
 
 
+def check_teacher_bridges(page):
+    page.goto(GAME)
+    page.wait_for_selector("#atlas")
+    assert page.evaluate("""() => {
+      const speak=speakQueue;
+      let count=0;
+      try {
+        data.unitLock=false;
+        for(const [i,u] of allCourses.entries()){
+          const host=i<12?i:(i-12)*3+2;
+          const teacher=hosts[host].role;
+          data.unit=host;
+          revision=i<12?-1:i-12;
+          yearProgress().seen=(1<<u.parts.length)-1;
+          for(const {p,g,game} of u.steps.filter(s=>s.game.type==='quiz')){
+            run={p,g};
+            let cast;
+            speakQueue=(lines,slow,hooks)=>{
+              if(lines.includes('可以说'))cast=lines.map((text,j)=>courseClip(text,hooks.role(j)));
+            };
+            schoolView();
+            const clue=board.voice,answer=board.model;
+            act('pick:'+board.options.indexOf(answer));
+            if(!cast||cast[1]!==actorFiles[teacher][clue]||
+               cast[2]!==actorFiles[teacher]['可以说']||cast[3]!==actorFiles.Sunny[answer])return false;
+            count++;
+          }
+        }
+        return count===allCourses.reduce((n,u)=>n+u.steps.filter(s=>s.game.type==='quiz').length,0);
+      } finally {speakQueue=speak;map()}
+    }""")
+    print('PASS teacher-specific audio for all units and reviews')
+
+
 def check_feedback(page):
     page.goto(GAME)
     page.wait_for_selector("#atlas")
@@ -24,7 +58,7 @@ def check_feedback(page):
         run={p,g};schoolView();clips.length=0;
       };
       practice('quiz');
-      window.expected=[courseClip('Super!'),courseClip(board.voice),speechFiles[gameTips.answer],courseClip(board.model,'Sunny')];
+      window.expected=[courseClip('Super!'),courseClip(board.voice),courseClip('可以说',hosts[sel].role),courseClip(board.model,'Sunny')];
       window.choose=()=>act('pick:'+board.options.indexOf(board.model));
       choose();
     }""")
@@ -148,6 +182,7 @@ if __name__=='__main__':
             p.set_default_timeout(8000)
             p.on('pageerror',lambda e:errors.append(str(e)))
         check_transfer(*pages[:2])
+        check_teacher_bridges(pages[2])
         check_feedback(pages[2])
         assert not errors,errors
         browser.close()

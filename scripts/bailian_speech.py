@@ -111,6 +111,14 @@ def render(item):
     x = np.fromfile(raw, dtype='<i2').astype(float)
     if len(x)<4800 or np.max(np.abs(x))<200:
         raise RuntimeError('Short or silent clip')
+    if item['text'] == '可以说':
+        # Fade the quiet breath after the last voiced syllable before the answer.
+        frames = x[:len(x)//480*480].reshape(-1,480)
+        rms = np.sqrt(np.mean(frames**2,axis=1))
+        end = (np.flatnonzero(rms > rms.max()*.07)[-1]+1)*480
+        tail = min(len(x)-end,1440)
+        x[end:end+tail] *= np.linspace(1,0,tail)
+        x[end+tail:] = 0
     pitch = CAST[item['role']][1]
     # Small pitch shifts separate characters using the same base voice.
     # Limit peaks and add a short protective tail for mobile playback.
@@ -189,7 +197,14 @@ def install():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=['sample','generate','install'])
+    parser.add_argument('--text', help='Generate or install only this exact course line across the cast.')
     args = parser.parse_args()
+    if args.text is not None:
+        if args.mode == 'sample':
+            parser.error('--text is only supported for generate and install')
+        PLAN = [item for item in PLAN if item['text'] == args.text]
+        if not PLAN:
+            parser.error('No matching course line')
     if not all(re.fullmatch(r'\d+(-[A-Za-z]+)?\.mp3',x['file']) for x in PLAN):
         sys.exit('Check prompts.json and cast before generating clips.')
     if args.mode=='install':

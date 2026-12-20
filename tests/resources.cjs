@@ -52,8 +52,11 @@ const plan=speechPlan();
 const {tips}=require('../scripts/course.cjs');
 assert.deepEqual(fs.readdirSync(path.join(root,'dist/audio')).filter(f=>f.endsWith('.mp3')).sort(),
   plan.concat(tips).map(({file})=>file).sort(), 'Published speech files must match the current course and guide manifest');
-assert.equal(tips.length,15);
-assert.equal(tips.at(-1).text,'可以说');
+assert.equal(tips.length,14);
+const connectors=plan.filter(x=>x.text==='可以说');
+assert.deepEqual(connectors.map(x=>x.role),Array.from(require('../scripts/course.cjs').hosts,h=>h.role));
+assert.equal(new Set(connectors.map(({file})=>read('assets/audio/'+file).toString('base64'))).size,12);
+for(const {file} of connectors)assert.deepEqual(read('assets/audio/'+file),read('dist/audio/'+file));
 for(const {file} of tips)assert.ok(read('assets/audio/'+file).length>2500);
 for(const {unit,file,fallback} of songs){
   assert.ok(file.startsWith('u'+String(unit).padStart(2,'0')+'-') && file.endsWith('.ogg'),file);

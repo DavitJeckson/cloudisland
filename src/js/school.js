@@ -230,7 +230,7 @@ function praise(b,after,answer){
     if(t.type==='quiz'){
       $('#activity').innerHTML=`<div class="answerRecap">
         <div>${cueArt(b.clue)}</div><span>可以说</span><strong>${esc(answer)}</strong></div>`;
-      if(data.auto){lines.push(b.voice,gameTips.answer);roles.push(teacher,teacher)}
+      if(data.auto){lines.push(b.voice,'可以说');roles.push(teacher,teacher)}
     }
     if(t.type==='build'){lines.push(b.tiles.at(-1));roles.push(teacher)}
     if(data.auto){
