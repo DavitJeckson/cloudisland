@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1] / "dist"
 PAGE = (ROOT / "index.html").read_bytes().replace(
     b"<head>", b'<head><meta name="cloud-bridge" content="local-v2">', 1
 )
-STATIC = re.compile(r"/(?:game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+(?:-[A-Za-z]+)?\.mp3|music/[\w-]+\.(?:ogg|mp3))", re.ASCII)
+STATIC = re.compile(r"/(?:favicon\.svg|game\.(?:css|js)|art/[\w-]+\.webp|audio/\d+(?:-[A-Za-z]+)?\.mp3|music/[\w-]+\.(?:ogg|mp3))", re.ASCII)
 MIME = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-        ".webp": "image/webp", ".mp3": "audio/mpeg", ".ogg": "audio/ogg"}
+        ".svg": "image/svg+xml", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ogg": "audio/ogg"}
 HOSTS = {"cn": "dashscope.aliyuncs.com"}
 CHAT = "/compatible-mode/v1/chat/completions"
 TARGETS = {

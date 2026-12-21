@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img">
+  <title>云朵英语岛 · 云朵纸飞机 · 眨眼</title>
+  <defs>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop offset="0.00" stop-color="#ffffff"/>
+      <stop offset="0.33" stop-color="#ffffff"/>
+      <stop offset="0.67" stop-color="#defaff"/>
+      <stop offset="1.00" stop-color="#80dfff"/>
+    </linearGradient>
+    <linearGradient id="shine" x2="0" y2="1">
+      <stop offset="0.00" stop-color="#fff796"/>
+      <stop offset="0.50" stop-color="#ffdb16"/>
+      <stop offset="1.00" stop-color="#ffa211"/>
+    </linearGradient>
+    <linearGradient id="cheek" x2="0" y2="1">
+      <stop offset="0.00" stop-color="#ffae97"/>
+      <stop offset="1.00" stop-color="#ff7880"/>
+    </linearGradient>
+    <linearGradient id="eye" x2="0" y2="1">
+      <stop offset="0.00" stop-color="#101f53"/>
+      <stop offset="1.00" stop-color="#174b93"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 58Q11 47 21 45C22 32 36 24 48 27L82 5Q88 2 88 10L81 42L72 46Q87 46 90 61C93 74 82 83 72 83Q62 96 44 89Q30 94 21 84Q3 81 7 58Z" fill="#fff" stroke="#fff" stroke-width="10"/>
+    <path d="M22 45C7 46-1 69 14 80Q18 83 24 84Q33 94 46 88Q60 95 71 84C93 85 99 54 78 48Q75 33 57 34C46 20 23 25 22 45Z" fill="#1195ec" stroke="#07377c" stroke-width="5"/>
+    <path d="M24 47C6 47 4 75 27 78Q35 88 46 82Q60 89 70 78C89 80 94 54 76 50Q73 35 56 36C45 24 25 28 24 47Z" fill="url(#cloud)"/>
+    <path d="M14 48Q21 43 29 46M73 49Q79 47 84 52" fill="none" stroke="#07377c" stroke-width="4.3"/>
+    <ellipse cx="31" cy="56" rx="6.3" ry="7.7" fill="url(#eye)"/>
+    <circle cx="29" cy="53" r="2.9" fill="white"/>
+    <circle cx="33.7" cy="59.3" r="1.35" fill="#92edff"/>
+    <path d="M59 58Q64 49 70 57" fill="none" stroke="#0a326c" stroke-width="5.3"/>
+    <g fill="url(#cheek)">
+      <ellipse cx="24" cy="67" rx="6.6" ry="4.2"/><ellipse cx="73" cy="66" rx="6.6" ry="4.2"/>
+    </g>
+    <path d="M40 64Q48 66 56 63C55 81 42 82 40 64Z" fill="#943151" stroke="#103265" stroke-width="3.4"/>
+    <path d="M43 70Q48 66 53 70Q48 79 43 70Z" fill="#ff9390"/>
+    <path d="M18 8Q19 19 29 20Q19 22 18 33Q15 22 5 21Q15 19 18 8Z" stroke="#fff" stroke-width="7" fill="#fff"/>
+    <path d="M18 8Q19 19 29 20Q19 22 18 33Q15 22 5 21Q15 19 18 8Z" stroke="#0b387d" stroke-width="3.6" fill="url(#shine)"/>
+    <path d="M39 22L83 6Q88 4 87 10L77 43Q76 47 72 45L60 38L50 44L51 33L39 28Q34 25 39 22Z" stroke="#07377c" fill="url(#shine)" stroke-width="4.8"/>
+    <path d="M50 43L51 33L78 14L59 37Z" fill="#ff8117" stroke="#07377c" stroke-width="3.5"/>
+    <path d="M44 25L62 18" stroke="#fffdf0" stroke-width="3.5"/>
+  </g>
+</svg>

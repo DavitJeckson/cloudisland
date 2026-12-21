@@ -83,6 +83,7 @@ function build() {
   fs.writeFileSync(path.join(root, 'dist/game.js'), script);
   fs.writeFileSync(path.join(root, 'dist/game.css'), styles);
   const page = read('src/template.html')
+    .replace('./favicon.svg', publishAsset('favicon.svg'))
     .replace('./game.js', versioned('game.js', script))
     .replace('./game.css', versioned('game.css', styles));
   fs.writeFileSync(path.join(root, 'dist/index.html'), page);

@@ -22,6 +22,7 @@ class LauncherTests(unittest.TestCase):
         for file, mime in [
             ("game.js", "text/javascript; charset=utf-8"),
             ("game.css", "text/css; charset=utf-8"),
+            ("favicon.svg", "image/svg+xml"),
             ("art/atlas.webp", "image/webp"),
             ("audio/" + next((game.ROOT / "audio").glob("*-*.mp3")).name, "audio/mpeg"),
             ("music/u01-hello.ogg", "audio/ogg"),

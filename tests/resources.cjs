@@ -86,6 +86,8 @@ const page = read('dist/index.html').toString();
 const versioned = file => './'+file+'?v='+require('node:crypto').createHash('sha256')
   .update(read('dist/'+file)).digest('hex').slice(0,12);
 assert.ok(page.includes('href="'+versioned('game.css')+'"') && page.includes('src="'+versioned('game.js')+'"'));
+assert.ok(page.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="'+versioned('favicon.svg')+'">'));
+assert.ok(read('dist/favicon.svg').equals(read('assets/favicon.svg')));
 assert.doesNotMatch(page, /<style|<script>|data:|base64|\.\.\//i);
 assert.ok(!fs.existsSync(path.join(root, 'index.html')));
 const script = read('dist/game.js').toString();
@@ -113,6 +115,7 @@ console.log('PASS root page, external JS, CSS and', media.length, 'published med
 const preview = require('../scripts/dev.cjs');
 for (const [method, url, expected, mime] of [
   ['GET', '/', 200, 'text/html'], ['GET', '/game.js?v=1', 200, 'text/javascript'],
+  ['GET', versioned('favicon.svg').slice(1), 200, 'image/svg+xml'], ['GET', '/other.svg', 404],
   ['GET', '/game.css', 200, 'text/css'], ['GET', '/art/atlas.webp', 200, 'image/webp'],
   ['GET', '/music/u01-hello.ogg', 200, 'audio/ogg'],
   ['HEAD', '/music/u12-yummy.mp3', 200, 'audio/mpeg'],
