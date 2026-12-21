@@ -95,7 +95,7 @@ function leaveTeacher(){
   if(!classroom)return map();
   const c=classroom;
   stopAction();clearChat();
-  scene='school';board=c.board;correct=c.correct;
+  scene='school';board=c.board;correct=c.correct;preload.schedule();
   app.replaceChildren(...c.nodes);
   if(c.lecture){
     lecture=c.lecture;pop.className='cinema';pop.replaceChildren(...c.film);pop.showModal();

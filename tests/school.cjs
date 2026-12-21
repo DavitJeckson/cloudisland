@@ -8,6 +8,37 @@ praise=(b,next)=>{
     realPraise(b,next);
   }finally{setTimeout=savedTimer}
 };
+// Simulate cache pressure without downloading media.
+{
+  const cache=assetCache(12,2);
+  cache.keep('a',{size:2});cache.keep('b',{size:2});cache.touch('a');
+  cache.keep('c',{size:2});
+  assert.ok(!cache.touch('b')&&cache.touch('a'));
+  cache.keep('pic',{naturalWidth:3,naturalHeight:1});
+  assert.ok(cache.touch('pic')&&!cache.touch('a')&&!cache.touch('c'));
+  cache.discard('pic');assert.ok(!cache.touch('pic'));
+}
+function checkPlan(){
+  const progress=JSON.stringify(yearProgress()),before=JSON.stringify(board);
+  const muted=lessonAssets(false);
+  assert.ok([...muted].every(url=>url.startsWith('./art/')));
+  data.sound=true;
+  const plan=lessonAssets(false);
+  assert.ok(lessonAssets(true).size<=6);
+  assert.ok(plan.has(courseClip(gameTips.rest)));
+  assert.ok([...plan].every(url=>url.startsWith('./art/')||url.startsWith('./audio/')));
+  if(lecture)assert.ok(plan.has(courseClip(lecture.part.note)));
+  if(!lecture&&!correct&&board.game.type==='quiz'){
+    assert.ok(plan.has(courseClip('可以说')));
+    assert.ok(plan.has(courseClip(board.voice)));
+  }
+  if(correct&&board.last&&!board.back&&!board.finish&&!(yearProgress().seen&(1<<run.p))){
+    assert.ok(plan.has(courseClip(unitAt().parts[run.p].note)));
+  }
+  data.sound=false;
+  assert.equal(JSON.stringify(yearProgress()),progress);
+  assert.equal(JSON.stringify(board),before);
+}
 function practiceThree(){
   while(!(board.attempts>=3)){
     const before=board.picked.length;
@@ -69,11 +100,12 @@ for(let cycle=0;cycle<2;cycle++){
           act('teachPlay');finishMutedCue();act('teachExit');assert.equal(scene,'map');
           act('begin');assert.equal(lecture.phase,1);assert.equal(record.seen,0);act('phase:0');
         }
-        learnFirst();lectures++;
+        checkPlan();learnFirst();lectures++;
       }else assert.ok(!lecture);
       assert.ok(record.seen&(1<<p));
       if(!cycle&&id<12&&n===1){act('map');act('begin');assert.ok(!lecture);assert.equal(record.pos,n)}
       assert.ok(!app.innerHTML.includes('undefined')&&!$('#activity').innerHTML.includes('undefined'));
+      checkPlan();
       board.lines.forEach(en=>assert.ok(speechFiles[en],en));
       function checkReview(){
         const before=JSON.stringify(board);
@@ -181,7 +213,7 @@ for(let cycle=0;cycle<2;cycle++){
       assert.equal(correct,true,[unit.id,n,goal].join(' '));
       if(!cycle&&n+1<unit.steps.length)assert.ok(record.stars<3);
       assert.equal(record.pos,cycle?unit.steps.length:n+1);
-      act('schoolNext');games++;
+      checkPlan();act('schoolNext');games++;
     }
     assert.equal(record.stars,id<12?3:0);assert.equal(record.finished,cycle+1);
     assert.equal(scene,'schoolResult');

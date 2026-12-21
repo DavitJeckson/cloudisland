@@ -1,14 +1,41 @@
 // Keep one element across tracks and map visits, including browsers that grant
 // playback permission per element. A lesson pauses the song at its current time.
 let radio=null,songIndex=-1,mapReading=false,songBag=[];
-function nextTrack(){
+function nextSongUrl(){
   if(!songBag.length){
     songBag=mix(islandSongs.map((_,i)=>i));
     if(songBag.length>1&&songBag.at(-1)===songIndex){
       [songBag[0],songBag[songBag.length-1]]=[songBag.at(-1),songBag[0]];
     }
   }
+  const format=radio.canPlayType?.('audio/ogg; codecs="opus"')?'file':'fallback';
+  return islandSongs[songBag.at(-1)][format];
+}
+function songEnding(){
+  if(!radio||radio.paused||!radio.duration)return false;
+  const seconds=Number.isFinite(radio.duration)?radio.duration:islandSongs[songIndex].seconds;
+  return seconds-radio.currentTime<=20;
+}
+function nextTrack(){
+  const url=nextSongUrl();
   songIndex=songBag.pop();
+  if(radio.src?.startsWith('blob:'))URL.revokeObjectURL(radio.src);
+  radio.asset=url;
+  let requested=false;
+  radio.ontimeupdate=()=>{
+    if(!requested&&songEnding()){
+      requested=true;preload.schedule();
+    }
+  };
+  preload.sound(url,blob=>{
+    if(radio.asset!==url)return;
+    radio.onerror=blob?()=>{
+      URL.revokeObjectURL(radio.src);preload.discard(url);
+      radio.onerror=null;radio.src=url;music();
+    }:null;
+    radio.src=blob?URL.createObjectURL(blob):url;
+    music();
+  });
 }
 // Preview the draft while the map sound pane is visible. Closing without
 // saving automatically restores the stored settings on the same player.
@@ -32,14 +59,8 @@ function music(){
   if(!wantsMusic(preview))return;
   if(!radio){
     radio=new Audio();
-    nextTrack();
-    const format=radio.canPlayType?.('audio/ogg; codecs="opus"')?'file':'fallback';
-    radio.src=islandSongs[songIndex][format];
-    radio.onended=()=>{
-      nextTrack();
-      radio.src=islandSongs[songIndex][format];
-      music();
-    };
+    radio.onended=nextTrack;
+    return nextTrack();
   }
   const level=(preview?preview.musicVolume.valueAsNumber:data.musicVolume)/100;
   if(radio.volume!==level)radio.volume=level;

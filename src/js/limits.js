@@ -173,7 +173,7 @@ function parentTimeAction(action){
 }
 function displayLimit(mode){
   if(limitMode!==mode){
-    limitMode=mode;timeAnswer=0;restSpeaking=false;
+    limitMode=mode;timeAnswer=0;restSpeaking=false;preload.schedule();
     if(!mode){
       shield.close();shield.innerHTML='';lastInput=Date.now();
       silence();stopMusic();startBurrows();

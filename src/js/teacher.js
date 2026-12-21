@@ -58,7 +58,7 @@ function drawLecture(){
       save();
     }
     $('.film').classList.remove('paused');
-    t.shot=key;
+    t.shot=key;preload.schedule();
     $('#filmCast').className=speaker;
     $('#filmKid').src=img['sun'+pose];
     $('#actionArt').innerHTML=art;

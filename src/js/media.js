@@ -37,9 +37,28 @@ const parts=Object.hasOwn(speechFiles,line)?[line]:line.replace(/[.]$/,'').split
 if(!parts.every(x=>Object.hasOwn(speechFiles,x))){if(!hooks.optional)voiceWarning();complete();return}
 let j=0;
 function playPart(){if(seq!==voiceSeq)return;if(j>=parts.length){audioObj=null;complete();return}
-const a=audioObj=new Audio(courseClip(parts[j++],role));a.playbackRate=Math.max(.5,rate);a.onended=playPart;
-const failed=()=>{if(seq!==voiceSeq||audioObj!==a)return;audioObj=null;if(hooks.fail)return hooks.fail();if(!hooks.optional)voiceWarning();complete()};
-a.onerror=failed;playClip(a).catch(failed)}
+const url=courseClip(parts[j++],role);
+function playAsset(blob){
+  if(seq!==voiceSeq)return;
+  const src=blob?URL.createObjectURL(blob):url;
+  const a=audioObj=new Audio(src);
+  a.asset=url;a.playbackRate=Math.max(.5,rate);
+  function finish(failed){
+    if(seq!==voiceSeq||audioObj!==a)return;
+    if(blob)URL.revokeObjectURL(src);
+    audioObj=null;
+    if(!failed)return playPart();
+    if(blob){preload.discard(url);return playAsset()}
+    if(hooks.fail)return hooks.fail();
+    if(!hooks.optional)voiceWarning();
+    complete();
+  }
+  a.onended=()=>finish(false);
+  a.onerror=()=>finish(true);
+  playClip(a).catch(a.onerror);
+}
+preload.sound(url,playAsset);
+}
 playPart()
 }
 function native(){if(seq!==voiceSeq)return;try{

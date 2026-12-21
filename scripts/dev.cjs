@@ -26,6 +26,9 @@ function preview(req, res) {
     }
     const file = page ? 'index.html' : route.slice(1);
     const result = fs.readFileSync(path.join(root, 'dist', file));
+    if (!page && /\?v=[a-f0-9]{12}$/.test(req.url)) {
+      res.setHeader('Cache-Control', 'private, max-age=604800');
+    }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)], 'Content-Length': result.length });
     res.end(req.method === 'GET' ? result : undefined);
   } catch (error) {

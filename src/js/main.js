@@ -66,9 +66,9 @@ function modal(content,cls=''){
   stopWishBreeze();stopAction();
   if($('#toasts'))document.body.append($('#toasts'));
   pop.className=cls;pop.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0;
-  syncMusic();
+  syncMusic();preload.schedule();
 }
-function closePop(resumeMusic=true){stopWishBreeze();const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';if(leave)return map();if(resumeMusic&&wantsMusic())music();else stopMusic()}
+function closePop(resumeMusic=true){stopWishBreeze();const leave=lecture?.onReady;if(lecture){stopLecture();lecture=null}stopProbe();pendingMic=null;silence();let t=$('#toasts');if(t)document.body.append(t);pop.close();pop.innerHTML='';preload.schedule();if(leave)return map();if(resumeMusic&&wantsMusic())music();else stopMusic()}
 pop.addEventListener('cancel',e=>{e.preventDefault();if(lecture&&!$('.scriptPage').hidden)return lectureAction('script');closePop()});
 pop.addEventListener('click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()}});
 function stopAction(){
@@ -83,7 +83,7 @@ function enter(name){
   stopIsland();
   stopAction();
   if(pop.open)closePop(false);
-  scene=name;sel=data.unit;stopMusic();save();
+  scene=name;sel=data.unit;stopMusic();save();preload.schedule();
 }
 const stars=()=>schoolUnits.reduce((s,u)=>s+data.year[u.id].stars,0);
 const starLine=n=>`<div class="starline">${[1,2,3].map(i=>`<span class="${n<i?'dim':''}">${ic('star')}</span>`).join('')}</div>`;
@@ -125,7 +125,7 @@ case 'mapScreen':return toggleScreen();
 case 'setup':return settings();
 case 'sound':
   stopSong();
-  data.sound=!data.sound;save();
+  data.sound=!data.sound;save();preload.schedule();
   if(!data.sound){silence();stopMusic();}else{music();chime('pick')}
   if(scene==='school'&&!correct&&['read','hunt','trail','mole','place'].includes(board.game.type)){
     renderSchoolGame();playQuestion(board);

@@ -85,7 +85,10 @@ class Handler(BaseHTTPRequestHandler):
     def answer(self, code, payload=b"{}", mime="application/json"):
         self.send_response(code)
         self.send_header("Content-Type", mime)
-        self.send_header("Cache-Control", "no-store")
+        versioned = (code == 200 and self.command in ("GET", "HEAD")
+                     and STATIC.fullmatch(self.path.partition("?")[0])
+                     and re.fullmatch(r"v=[a-f0-9]{12}", self.path.partition("?")[2]))
+        self.send_header("Cache-Control", "private, max-age=604800" if versioned else "no-store")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")

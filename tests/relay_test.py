@@ -12,8 +12,8 @@ import start_game as game
 class LauncherTests(unittest.TestCase):
     def test_local_bridge(self):
         self.assertEqual(game.PAGE.count(b'<meta name="cloud-bridge" content="local-v2">'), 1)
-        self.assertIn(b'src="./game.js"', game.PAGE)
-        self.assertIn(b'href="./game.css"', game.PAGE)
+        self.assertIn(b'src="./game.js?v=', game.PAGE)
+        self.assertIn(b'href="./game.css?v=', game.PAGE)
 
     def test_release_routes(self):
         handler = Mock()

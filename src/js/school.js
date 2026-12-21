@@ -153,6 +153,8 @@ function schoolView(){
   if(!(r.seen&(1<<p)))teach(part,schoolCaption(),()=>startExercise(board));
   else startExercise(board);
 }
+const numberWords=['one','two','three','four','five','six','seven','eight','nine','ten'];
+const countChoices=total=>total<=5?numberWords.slice(0,5):numberWords.slice(5);
 function initSchoolGame(){
   const b=board,{game:t,part:{lines,words}}=b;
   const ids=t.words||Array.from({length:b.part.base},(_,i)=>i);
@@ -173,9 +175,8 @@ function initSchoolGame(){
     b.cards=mix(b.tiles.map((_,i)=>i));
   }
   if(t.type==='count'){
-    const nums=['one','two','three','four','five','six','seven','eight','nine','ten'];
-    b.options=mix(nums.slice(t.total<=5?0:5,t.total<=5?5:10));
-    b.model=nums[t.total-1];
+    b.options=mix(countChoices(t.total));
+    b.model=numberWords[t.total-1];
   }
   if(t.type==='trail'){b.order=t.order;return relayGroup(b)}
   if(t.type==='hunt'||t.type==='mole')b.prompt=words[b.order[0]][0];
@@ -191,6 +192,7 @@ function initSchoolGame(){
 // Work on a per-game queue. Missed items return once at the end, without changing
 // the source lesson, progress on the island, or the state saved during a review.
 function prepareTurn(b){
+  if(b.game.rounds)preload.schedule();
   const {part:{lines,words},game:t}=b;
   b.turn=b.picked.length;b.hintTarget=null;
   b.reveal=false;
@@ -557,7 +559,7 @@ function schoolWin(answer){
   if(board.game.type==='song')captureStudy((a,s)=>s.song++);
   correct=true;cancelMic();silence();chime('yes');
   const b=board;
-  stopSong();saveRound(b);
+  stopSong();saveRound(b);preload.schedule();
   const {last,star:newStar,finish}=b;
   const sticker=last&&revision<0?piece(stickerPieces[sel][b.p],'cardArt'):'';
   const prize=b.game.prize||b.game.icon||(b.game.type==='build'?'🚂':b.part.words[b.picked.at(-1)]?.[2])||'⭐';

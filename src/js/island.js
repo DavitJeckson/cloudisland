@@ -54,7 +54,7 @@ function selectUnit(index){
     <div class="progressInfo">${step?`<b>${step.title} · ${r.pos}/${unit.steps.length}</b><progress max="${unit.steps.length}" value="${r.pos}"></progress>`:starLine(r.stars)}</div>
     ${button('album:'+sel,'选小节','hud chapters')}
     ${button('begin',ic('play')+(!step?'再玩一次':r.pos||r.seen||r.marks.some(Boolean)?'继续学习':'开始学习'),'primary start')}`;
-  save();
+  save();preload.schedule(650);
 }
 // The painted clock has fixed hands. Cover just the dial inside its gold rim.
 function towerClock(){

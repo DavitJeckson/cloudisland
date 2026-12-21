@@ -83,7 +83,9 @@ console.log('PASS', schoolUnits.length, 'unit structures,', art.length, 'art lin
 
 // The contents of dist/ must work as a self-contained, relocatable release.
 const page = read('dist/index.html').toString();
-assert.ok(page.includes('href="./game.css"') && page.includes('src="./game.js"'));
+const versioned = file => './'+file+'?v='+require('node:crypto').createHash('sha256')
+  .update(read('dist/'+file)).digest('hex').slice(0,12);
+assert.ok(page.includes('href="'+versioned('game.css')+'"') && page.includes('src="'+versioned('game.js')+'"'));
 assert.doesNotMatch(page, /<style|<script>|data:|base64|\.\.\//i);
 assert.ok(!fs.existsSync(path.join(root, 'index.html')));
 const script = read('dist/game.js').toString();
@@ -102,7 +104,7 @@ const media = [
   ...tracks.map(file=>'music/'+file)
 ];
 for (const asset of media) {
-  assert.ok(script.includes('"./'+asset+'"'), 'Missing URL '+asset);
+  assert.ok(script.includes('"'+versioned(asset)+'"'), 'Missing URL '+asset);
   assert.ok(read('dist/'+asset).equals(read('assets/'+asset)), 'Copy mismatch '+asset);
 }
 console.log('PASS root page, external JS, CSS and', media.length, 'published media files');

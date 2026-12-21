@@ -9,11 +9,15 @@ const read = file => bytes(file).toString('utf8').replace(/\r\n/g, '\n');
 // The last file calls init(). Preserve the order when adding a module.
 const modules = [
   'curriculum', 'practice', 'bailian', 'media', 'radio', 'main', 'island', 'wishes', 'wildlife', 'houses',
-  'direction', 'roles', 'teacher', 'school', 'songs', 'history', 'credentials', 'chat', 'reports', 'limits', 'transfer', 'settings'
+  'direction', 'roles', 'teacher', 'school', 'songs', 'history', 'credentials', 'chat', 'reports', 'limits', 'transfer', 'preload', 'settings'
 ];
 const sheets = ['main', 'scene', 'school', 'cinema', 'wishes', 'limits'];
 
 // Paths are relative to index.html so the same release works over file:// and HTTP.
+function versioned(file, content) {
+  const hash = require('node:crypto').createHash('sha256').update(content).digest('hex').slice(0, 12);
+  return './' + file + '?v=' + hash;
+}
 function publishAsset(file) {
   const source = path.join(root, 'assets', file);
   const target = path.join(root, 'dist', file);
@@ -23,7 +27,16 @@ function publishAsset(file) {
   if (!fs.existsSync(target) || !content.equals(fs.readFileSync(target))) {
     fs.writeFileSync(target, content);
   }
-  return './' + file;
+  return versioned(file, content);
+}
+
+// Some static servers don't serve byte ranges. Chrome then treats Ogg as a
+// stream (duration = Infinity). Opus granules count 48 kHz samples.
+function songDuration(file) {
+  const audio = bytes('assets/music/' + file);
+  const head = audio.indexOf('OpusHead'), tail = audio.lastIndexOf('OggS');
+  if (head < 0 || tail < head || tail + 14 > audio.length) return undefined;
+  return (Number(audio.readBigUInt64LE(tail + 6)) - audio.readUInt16LE(head + 10)) / 48000;
 }
 
 function build() {
@@ -51,6 +64,7 @@ function build() {
   }
   for(const {text,file} of tips)audio[text]=publishAsset('audio/'+file);
   const songs = JSON.parse(read('assets/music/playlist.json')).map(({file, fallback}) => ({
+    seconds: songDuration(file),
     file: publishAsset('music/' + file), fallback: publishAsset('music/' + fallback)
   }));
   const styles = sheets.map(f => read('src/styles/' + f + '.css')).join('\n');
@@ -68,7 +82,10 @@ function build() {
   new vm.Script(script, { filename: 'dist/game.js', displayErrors: false });
   fs.writeFileSync(path.join(root, 'dist/game.js'), script);
   fs.writeFileSync(path.join(root, 'dist/game.css'), styles);
-  fs.copyFileSync(path.join(root, 'src/template.html'), path.join(root, 'dist/index.html'));
+  const page = read('src/template.html')
+    .replace('./game.js', versioned('game.js', script))
+    .replace('./game.css', versioned('game.css', styles));
+  fs.writeFileSync(path.join(root, 'dist/index.html'), page);
   console.log('dist/index.html', art.length, 'images,', plan.length+tips.length, 'speech clips and', songs.length, 'songs');
 }
 module.exports = { build, root };
